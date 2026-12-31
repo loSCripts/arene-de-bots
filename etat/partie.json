@@ -4,7 +4,7 @@
  "statut": "en_cours",
  "debut": 1798727429071,
  "fin": 1799332229071,
- "vu_jusqua": 1798727400000,
+ "vu_jusqua": 1798730700000,
  "dernier_creneau": 0,
  "config": {
   "capital_par_bot": 1000,
@@ -188,7 +188,7 @@
    "cerveau": "regles",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.7299298402355,
+   "especes": 999.7276862764058,
    "positions": {
     "BTC": {
      "qte": 0.0015684583035162874,
@@ -245,17 +245,17 @@
    },
    "bloques": {},
    "frais": 0.27007015976441917,
-   "financement": 0.0,
+   "financement": -0.0022435638297022783,
    "ordres": 7,
-   "sommet": 1000,
-   "pire_baisse": 0.0003401933610173158,
+   "sommet": 1000.5539674029507,
+   "pire_baisse": 0.004031271049929841,
    "arret": null
   },
   "opinion_prudent": {
    "cerveau": "opinion",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.8649875958416,
+   "especes": 999.8649615335908,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.3665286075578199,
@@ -288,17 +288,17 @@
    },
    "bloques": {},
    "frais": 0.1350124041583679,
-   "financement": 0.0,
+   "financement": -2.6062250850242958e-05,
    "ordres": 3,
-   "sommet": 1000,
-   "pire_baisse": 0.00015630412311928854,
+   "sommet": 1000.3835865755336,
+   "pire_baisse": 0.0004294435941175623,
    "arret": null
   },
   "copie_prudent": {
    "cerveau": "copie",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.8199426321311,
+   "especes": 999.8178063838451,
    "positions": {
     "BTC": {
      "qte": 0.0019605728793953593,
@@ -343,17 +343,17 @@
    },
    "bloques": {},
    "frais": 0.18005736786900037,
-   "financement": 0.0,
+   "financement": -0.002136248286046999,
    "ordres": 5,
    "sommet": 1000,
-   "pire_baisse": 0.00027387905722076056,
+   "pire_baisse": 0.004243088334903833,
    "arret": null
   },
   "ia_rapide_prudent": {
    "cerveau": "ia_rapide",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.7524390131697,
+   "especes": 999.750295602239,
    "positions": {
     "BTC": {
      "qte": 0.0009802864396976797,
@@ -416,17 +416,17 @@
    },
    "bloques": {},
    "frais": 0.2475609868304257,
-   "financement": 0.0,
+   "financement": -0.0021434109308824663,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.00032223231231753857,
+   "pire_baisse": 0.003855493079191641,
    "arret": null
   },
   "ia_reflechie_prudent": {
    "cerveau": "ia_reflechie",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.7524390131697,
+   "especes": 999.750295602239,
    "positions": {
     "BTC": {
      "qte": 0.0009802864396976797,
@@ -489,17 +489,17 @@
    },
    "bloques": {},
    "frais": 0.2475609868304257,
-   "financement": 0.0,
+   "financement": -0.0021434109308824663,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.00032223231231753857,
+   "pire_baisse": 0.003855493079191641,
    "arret": null
   },
   "ia_memoire_prudent": {
    "cerveau": "ia_memoire",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.7524390131697,
+   "especes": 999.750295602239,
    "positions": {
     "BTC": {
      "qte": 0.0009802864396976797,
@@ -562,17 +562,17 @@
    },
    "bloques": {},
    "frais": 0.2475609868304257,
-   "financement": 0.0,
+   "financement": -0.0021434109308824663,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.00032223231231753857,
+   "pire_baisse": 0.003855493079191641,
    "arret": null
   },
   "apprenti_prudent": {
    "cerveau": "apprenti",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.9099754756262,
+   "especes": 999.9090502068501,
    "positions": {
     "BTC": {
      "qte": 0.0009802864396976797,
@@ -617,17 +617,17 @@
    },
    "bloques": {},
    "frais": 0.09002452437387246,
-   "financement": 0.0,
+   "financement": -0.0009252687760584168,
    "ordres": 5,
-   "sommet": 1000,
-   "pire_baisse": 0.00013794854357473962,
+   "sommet": 1000.0928225678219,
+   "pire_baisse": 0.001980646752481885,
    "arret": null
   },
   "tranquille_prudent": {
    "cerveau": "tranquille",
    "profil": "prudent",
    "capital": 1000,
-   "especes": 999.7299183354353,
+   "especes": 999.7272829419938,
    "positions": {
     "BTC": {
      "qte": 0.001307048586263573,
@@ -681,17 +681,17 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.2700816645645709,
-   "financement": 0.0,
+   "financement": -0.002635393441348621,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.0004094655791779811,
+   "pire_baisse": 0.005263520002405153,
    "arret": null
   },
   "regles_equilibre": {
    "cerveau": "regles",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.3248242359094,
+   "especes": 999.3192153263352,
    "positions": {
     "BTC": {
      "qte": 0.003921145758790719,
@@ -748,17 +748,17 @@
    },
    "bloques": {},
    "frais": 0.6751757640905847,
-   "financement": 0.0,
+   "financement": -0.0056089095742556955,
    "ordres": 7,
-   "sommet": 1000,
-   "pire_baisse": 0.0008512941661932283,
+   "sommet": 1001.3841077437269,
+   "pire_baisse": 0.010069822886874302,
    "arret": null
   },
   "opinion_equilibre": {
    "cerveau": "opinion",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.6624689896041,
+   "especes": 999.6624038339769,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.9163215188945498,
@@ -791,17 +791,17 @@
    },
    "bloques": {},
    "frais": 0.3375310103959198,
-   "financement": 0.0,
+   "financement": -6.515562712560742e-05,
    "ordres": 3,
-   "sommet": 1000,
-   "pire_baisse": 0.00039076030779827686,
+   "sommet": 1000.9589664388342,
+   "pire_baisse": 0.0010729918441203523,
    "arret": null
   },
   "copie_equilibre": {
    "cerveau": "copie",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.5498562156474,
+   "especes": 999.5445155949324,
    "positions": {
     "BTC": {
      "qte": 0.004901432198488398,
@@ -846,17 +846,17 @@
    },
    "bloques": {},
    "frais": 0.4501437843525993,
-   "financement": 0.0,
+   "financement": -0.0053406207151174955,
    "ordres": 5,
    "sommet": 1000,
-   "pire_baisse": 0.0006855084079504525,
+   "pire_baisse": 0.010608531602158577,
    "arret": null
   },
   "ia_rapide_equilibre": {
    "cerveau": "ia_rapide",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.3810971682444,
+   "especes": 999.3757386409172,
    "positions": {
     "BTC": {
      "qte": 0.002450716099244199,
@@ -919,17 +919,17 @@
    },
    "bloques": {},
    "frais": 0.6189028317556179,
-   "financement": 0.0,
+   "financement": -0.005358527327206165,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.0008063915444816994,
+   "pire_baisse": 0.009639543461667732,
    "arret": null
   },
   "ia_reflechie_equilibre": {
    "cerveau": "ia_reflechie",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.3810971682444,
+   "especes": 999.3757386409172,
    "positions": {
     "BTC": {
      "qte": 0.002450716099244199,
@@ -992,17 +992,17 @@
    },
    "bloques": {},
    "frais": 0.6189028317556179,
-   "financement": 0.0,
+   "financement": -0.005358527327206165,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.0008063915444816994,
+   "pire_baisse": 0.009639543461667732,
    "arret": null
   },
   "ia_memoire_equilibre": {
    "cerveau": "ia_memoire",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.3810971682444,
+   "especes": 999.3757386409172,
    "positions": {
     "BTC": {
      "qte": 0.002450716099244199,
@@ -1065,17 +1065,17 @@
    },
    "bloques": {},
    "frais": 0.6189028317556179,
-   "financement": 0.0,
+   "financement": -0.005358527327206165,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.0008063915444816994,
+   "pire_baisse": 0.009639543461667732,
    "arret": null
   },
   "apprenti_equilibre": {
    "cerveau": "apprenti",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.7749383243876,
+   "especes": 999.7726251524474,
    "positions": {
     "BTC": {
      "qte": 0.002450716099244199,
@@ -1120,17 +1120,17 @@
    },
    "bloques": {},
    "frais": 0.22506167561253307,
-   "financement": 0.0,
+   "financement": -0.002313171940146042,
    "ordres": 5,
-   "sommet": 1000,
-   "pire_baisse": 0.0003456821188414505,
+   "sommet": 1000.2312456596505,
+   "pire_baisse": 0.004950931621550025,
    "arret": null
   },
   "tranquille_equilibre": {
    "cerveau": "tranquille",
    "profil": "equilibre",
    "capital": 1000,
-   "especes": 999.3247954739084,
+   "especes": 999.3182069903048,
    "positions": {
     "BTC": {
      "qte": 0.003267621465658932,
@@ -1184,17 +1184,17 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.6752045260916786,
-   "financement": 0.0,
+   "financement": -0.00658848360337155,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.0010244747131836762,
+   "pire_baisse": 0.013159610771251384,
    "arret": null
   },
   "regles_agressif": {
    "cerveau": "regles",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 997.9744703029726,
+   "especes": 997.9576435742499,
    "positions": {
     "BTC": {
      "qte": 0.011763437276372156,
@@ -1251,17 +1251,17 @@
    },
    "bloques": {},
    "frais": 2.0255296970274492,
-   "financement": 0.0,
+   "financement": -0.016826728722767085,
    "ordres": 7,
-   "sommet": 1000,
-   "pire_baisse": 0.002577104007932318,
+   "sommet": 1004.129101721828,
+   "pire_baisse": 0.030126884848030833,
    "arret": null
   },
   "opinion_agressif": {
    "cerveau": "opinion",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 998.9874069688124,
+   "especes": 998.9872115019309,
    "positions": {
     "xyz:NVDA": {
      "qte": -2.7489645566836494,
@@ -1294,17 +1294,17 @@
    },
    "bloques": {},
    "frais": 1.0125930311877593,
-   "financement": 0.0,
+   "financement": -0.00019546688137682215,
    "ordres": 3,
-   "sommet": 1000,
-   "pire_baisse": 0.0011722809233948306,
+   "sommet": 1002.8768993165027,
+   "pire_baisse": 0.0032128194637447427,
    "arret": null
   },
   "copie_agressif": {
    "cerveau": "copie",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 998.6495597366668,
+   "especes": 998.6335378745214,
    "positions": {
     "BTC": {
      "qte": 0.014704296595465195,
@@ -1349,17 +1349,17 @@
    },
    "bloques": {},
    "frais": 1.3504402633331485,
-   "financement": 0.0,
+   "financement": -0.01602186214535249,
    "ordres": 5,
    "sommet": 1000,
-   "pire_baisse": 0.0020682362615745964,
+   "pire_baisse": 0.03183730584419908,
    "arret": null
   },
   "ia_rapide_agressif": {
    "cerveau": "ia_rapide",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 998.1432911482344,
+   "especes": 998.1272155662527,
    "positions": {
     "BTC": {
      "qte": 0.0073521482977325974,
@@ -1422,17 +1422,17 @@
    },
    "bloques": {},
    "frais": 1.8567088517655128,
-   "financement": 0.0,
+   "financement": -0.016075581981618497,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.002428849781684783,
+   "pire_baisse": 0.02892830553324266,
    "arret": null
   },
   "ia_reflechie_agressif": {
    "cerveau": "ia_reflechie",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 998.1432911482344,
+   "especes": 998.1272155662527,
    "positions": {
     "BTC": {
      "qte": 0.0073521482977325974,
@@ -1495,17 +1495,17 @@
    },
    "bloques": {},
    "frais": 1.8567088517655128,
-   "financement": 0.0,
+   "financement": -0.016075581981618497,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.002428849781684783,
+   "pire_baisse": 0.02892830553324266,
    "arret": null
   },
   "ia_memoire_agressif": {
    "cerveau": "ia_memoire",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 998.1432911482344,
+   "especes": 998.1272155662527,
    "positions": {
     "BTC": {
      "qte": 0.0073521482977325974,
@@ -1568,17 +1568,17 @@
    },
    "bloques": {},
    "frais": 1.8567088517655128,
-   "financement": 0.0,
+   "financement": -0.016075581981618497,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.002428849781684783,
+   "pire_baisse": 0.02892830553324266,
    "arret": null
   },
   "apprenti_agressif": {
    "cerveau": "apprenti",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 999.3248144869216,
+   "especes": 999.3178749711011,
    "positions": {
     "BTC": {
      "qte": 0.0073521482977325974,
@@ -1623,17 +1623,17 @@
    },
    "bloques": {},
    "frais": 0.6751855130784434,
-   "financement": 0.0,
+   "financement": -0.006939515820438124,
    "ordres": 5,
-   "sommet": 1000,
-   "pire_baisse": 0.001038127377974818,
+   "sommet": 1000.692655957501,
+   "pire_baisse": 0.014845946375794061,
    "arret": null
   },
   "tranquille_agressif": {
    "cerveau": "tranquille",
    "profil": "agressif",
    "capital": 1000,
-   "especes": 997.9743792863937,
+   "especes": 997.9546138355836,
    "positions": {
     "BTC": {
      "qte": 0.009802864396976797,
@@ -1687,12 +1687,12 @@
    "niveaux": {},
    "bloques": {},
    "frais": 2.0256207136062967,
-   "financement": 0.0,
+   "financement": -0.019765450810114653,
    "ordres": 8,
    "sommet": 1000,
-   "pire_baisse": 0.003086954847684509,
+   "pire_baisse": 0.03949236302188763,
    "arret": null
   }
  },
- "dernier_passage": 1798727534802
+ "dernier_passage": 1798730714004
 }
