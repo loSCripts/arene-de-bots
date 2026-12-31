@@ -1,38 +1,38 @@
 # Arène de bots : en cours
 
 Argent **fictif**. Partie d’essai, du 31/12 16:07 UTC au 07/01 16:07 UTC.
-Dernier passage : **31/12 16:09 UTC**. Passages : 1 sur 1 attendus. Décisions : 1.
+Dernier passage : **31/12 16:22 UTC**. Passages : 2 sur 2 attendus. Décisions : 1.
 
 ## Crypto
 
-Total des 21 bots : **-7,96 $**.
+Total des 21 bots : **-11,44 $**.
 
 | | Bot | Gain | Pire baisse | Frais | Argent |
 |---|---|---|---|---|---|
-| 1 | Opinion · Prudent | -0,00 % | 0,00 % | 0,03 $ | 999,96 $ |
-| 2 | Apprenti · Prudent | -0,00 % | 0,00 % | 0,04 $ | 999,96 $ |
-| 3 | Opinion · Équilibré | -0,01 % | 0,01 % | 0,07 $ | 999,90 $ |
-| 4 | IA rapide · Prudent | -0,01 % | 0,01 % | 0,09 $ | 999,90 $ |
-| 5 | IA réfléchie · Prudent | -0,01 % | 0,01 % | 0,09 $ | 999,90 $ |
-| 6 | IA à mémoire · Prudent | -0,01 % | 0,01 % | 0,09 $ | 999,90 $ |
-| 7 | Apprenti · Équilibré | -0,01 % | 0,01 % | 0,11 $ | 999,90 $ |
-| 8 | Règles · Prudent | -0,01 % | 0,01 % | 0,15 $ | 999,86 $ |
-| 9 | Copie · Prudent | -0,01 % | 0,01 % | 0,15 $ | 999,86 $ |
-| 10 | Tranquille · Prudent | -0,02 % | 0,02 % | 0,18 $ | 999,83 $ |
-| 11 | IA rapide · Équilibré | -0,03 % | 0,03 % | 0,22 $ | 999,73 $ |
-| 12 | IA réfléchie · Équilibré | -0,03 % | 0,03 % | 0,22 $ | 999,73 $ |
-| 13 | IA à mémoire · Équilibré | -0,03 % | 0,03 % | 0,22 $ | 999,73 $ |
-| 14 | Apprenti · Agressif | -0,03 % | 0,03 % | 0,34 $ | 999,69 $ |
-| 15 | Opinion · Agressif | -0,03 % | 0,03 % | 0,22 $ | 999,67 $ |
-| 16 | Règles · Équilibré | -0,03 % | 0,03 % | 0,37 $ | 999,65 $ |
-| 17 | Copie · Équilibré | -0,03 % | 0,03 % | 0,37 $ | 999,65 $ |
-| 18 | Tranquille · Équilibré | -0,04 % | 0,04 % | 0,45 $ | 999,58 $ |
-| 19 | IA rapide · Agressif | -0,10 % | 0,10 % | 0,67 $ | 999,05 $ |
-| 20 | IA réfléchie · Agressif | -0,10 % | 0,10 % | 0,67 $ | 999,05 $ |
-| 21 | IA à mémoire · Agressif | -0,10 % | 0,10 % | 0,67 $ | 999,05 $ |
-| 22 | Règles · Agressif | -0,10 % | 0,10 % | 1,12 $ | 998,96 $ |
-| 23 | Copie · Agressif | -0,10 % | 0,10 % | 1,12 $ | 998,96 $ |
-| 24 | Tranquille · Agressif | -0,12 % | 0,12 % | 1,35 $ | 998,75 $ |
+| 1 | IA rapide · Agressif | +0,48 % | 0,15 % | 0,67 $ | 1004,79 $ |
+| 2 | IA réfléchie · Agressif | +0,48 % | 0,15 % | 0,67 $ | 1004,79 $ |
+| 3 | IA à mémoire · Agressif | +0,48 % | 0,15 % | 0,67 $ | 1004,79 $ |
+| 4 | IA rapide · Équilibré | +0,16 % | 0,05 % | 0,22 $ | 1001,64 $ |
+| 5 | IA réfléchie · Équilibré | +0,16 % | 0,05 % | 0,22 $ | 1001,64 $ |
+| 6 | IA à mémoire · Équilibré | +0,16 % | 0,05 % | 0,22 $ | 1001,64 $ |
+| 7 | IA rapide · Prudent | +0,07 % | 0,02 % | 0,09 $ | 1000,66 $ |
+| 8 | IA réfléchie · Prudent | +0,07 % | 0,02 % | 0,09 $ | 1000,66 $ |
+| 9 | IA à mémoire · Prudent | +0,07 % | 0,02 % | 0,09 $ | 1000,66 $ |
+| 10 | Opinion · Agressif | +0,04 % | 0,11 % | 0,22 $ | 1000,36 $ |
+| 11 | Opinion · Équilibré | +0,01 % | 0,04 % | 0,07 $ | 1000,13 $ |
+| 12 | Opinion · Prudent | +0,01 % | 0,01 % | 0,03 $ | 1000,05 $ |
+| 13 | Apprenti · Prudent | -0,04 % | 0,04 % | 0,04 $ | 999,58 $ |
+| 14 | Apprenti · Équilibré | -0,11 % | 0,11 % | 0,11 $ | 998,94 $ |
+| 15 | Règles · Prudent | -0,13 % | 0,13 % | 0,15 $ | 998,70 $ |
+| 16 | Copie · Prudent | -0,13 % | 0,13 % | 0,15 $ | 998,70 $ |
+| 17 | Tranquille · Prudent | -0,17 % | 0,17 % | 0,18 $ | 998,30 $ |
+| 18 | Apprenti · Agressif | -0,32 % | 0,32 % | 0,34 $ | 996,82 $ |
+| 19 | Règles · Équilibré | -0,33 % | 0,33 % | 0,37 $ | 996,75 $ |
+| 20 | Copie · Équilibré | -0,33 % | 0,33 % | 0,37 $ | 996,75 $ |
+| 21 | Tranquille · Équilibré | -0,42 % | 0,42 % | 0,45 $ | 995,75 $ |
+| 22 | Règles · Agressif | -0,98 % | 1,00 % | 1,12 $ | 990,25 $ |
+| 23 | Copie · Agressif | -0,98 % | 1,00 % | 1,12 $ | 990,25 $ |
+| 24 | Tranquille · Agressif | -1,27 % | 1,27 % | 1,35 $ | 987,26 $ |
 
 **Verdict provisoire**, sur le profil Équilibré :
 
@@ -48,34 +48,34 @@ Total des 21 bots : **-7,96 $**.
 
 ## Actions
 
-Total des 21 bots : **-13,61 $**.
+Total des 21 bots : **-6,49 $**.
 
 | | Bot | Gain | Pire baisse | Frais | Argent |
 |---|---|---|---|---|---|
-| 1 | Apprenti · Prudent | -0,01 % | 0,01 % | 0,07 $ | 999,93 $ |
-| 2 | IA rapide · Prudent | -0,01 % | 0,01 % | 0,14 $ | 999,87 $ |
-| 3 | IA à mémoire · Prudent | -0,01 % | 0,01 % | 0,14 $ | 999,87 $ |
-| 4 | Apprenti · Équilibré | -0,02 % | 0,02 % | 0,17 $ | 999,84 $ |
-| 5 | IA réfléchie · Prudent | -0,02 % | 0,02 % | 0,18 $ | 999,82 $ |
-| 6 | Opinion · Prudent | -0,02 % | 0,02 % | 0,18 $ | 999,82 $ |
-| 7 | Copie · Prudent | -0,02 % | 0,02 % | 0,18 $ | 999,81 $ |
-| 8 | IA rapide · Équilibré | -0,03 % | 0,03 % | 0,34 $ | 999,67 $ |
-| 9 | IA à mémoire · Équilibré | -0,03 % | 0,03 % | 0,34 $ | 999,67 $ |
-| 10 | Règles · Prudent | -0,04 % | 0,04 % | 0,36 $ | 999,65 $ |
-| 11 | Tranquille · Prudent | -0,04 % | 0,04 % | 0,36 $ | 999,61 $ |
-| 12 | IA réfléchie · Équilibré | -0,04 % | 0,04 % | 0,45 $ | 999,56 $ |
-| 13 | Opinion · Équilibré | -0,05 % | 0,05 % | 0,45 $ | 999,54 $ |
-| 14 | Copie · Équilibré | -0,05 % | 0,05 % | 0,45 $ | 999,51 $ |
-| 15 | Apprenti · Agressif | -0,05 % | 0,05 % | 0,51 $ | 999,51 $ |
-| 16 | Règles · Équilibré | -0,09 % | 0,09 % | 0,90 $ | 999,11 $ |
-| 17 | Tranquille · Équilibré | -0,10 % | 0,10 % | 0,90 $ | 999,04 $ |
-| 18 | IA rapide · Agressif | -0,10 % | 0,10 % | 1,01 $ | 999,02 $ |
-| 19 | IA à mémoire · Agressif | -0,10 % | 0,10 % | 1,01 $ | 999,02 $ |
-| 20 | IA réfléchie · Agressif | -0,13 % | 0,13 % | 1,35 $ | 998,67 $ |
-| 21 | Opinion · Agressif | -0,14 % | 0,14 % | 1,35 $ | 998,62 $ |
-| 22 | Copie · Agressif | -0,15 % | 0,15 % | 1,35 $ | 998,54 $ |
-| 23 | Règles · Agressif | -0,27 % | 0,27 % | 2,70 $ | 997,34 $ |
-| 24 | Tranquille · Agressif | -0,29 % | 0,29 % | 2,70 $ | 997,10 $ |
+| 1 | Opinion · Prudent | -0,00 % | 0,02 % | 0,18 $ | 999,96 $ |
+| 2 | Apprenti · Prudent | -0,00 % | 0,01 % | 0,07 $ | 999,95 $ |
+| 3 | IA réfléchie · Prudent | -0,01 % | 0,02 % | 0,18 $ | 999,93 $ |
+| 4 | IA rapide · Prudent | -0,01 % | 0,01 % | 0,14 $ | 999,91 $ |
+| 5 | IA à mémoire · Prudent | -0,01 % | 0,01 % | 0,14 $ | 999,91 $ |
+| 6 | Opinion · Équilibré | -0,01 % | 0,06 % | 0,45 $ | 999,90 $ |
+| 7 | Apprenti · Équilibré | -0,01 % | 0,02 % | 0,17 $ | 999,88 $ |
+| 8 | Copie · Prudent | -0,01 % | 0,03 % | 0,18 $ | 999,88 $ |
+| 9 | Règles · Prudent | -0,01 % | 0,04 % | 0,36 $ | 999,87 $ |
+| 10 | IA réfléchie · Équilibré | -0,02 % | 0,04 % | 0,45 $ | 999,83 $ |
+| 11 | IA rapide · Équilibré | -0,02 % | 0,03 % | 0,34 $ | 999,77 $ |
+| 12 | IA à mémoire · Équilibré | -0,02 % | 0,03 % | 0,34 $ | 999,77 $ |
+| 13 | Opinion · Agressif | -0,03 % | 0,19 % | 1,35 $ | 999,71 $ |
+| 14 | Copie · Équilibré | -0,03 % | 0,08 % | 0,45 $ | 999,70 $ |
+| 15 | Règles · Équilibré | -0,03 % | 0,09 % | 0,90 $ | 999,67 $ |
+| 16 | Apprenti · Agressif | -0,03 % | 0,05 % | 0,51 $ | 999,65 $ |
+| 17 | IA réfléchie · Agressif | -0,05 % | 0,13 % | 1,35 $ | 999,50 $ |
+| 18 | IA rapide · Agressif | -0,07 % | 0,10 % | 1,01 $ | 999,31 $ |
+| 19 | IA à mémoire · Agressif | -0,07 % | 0,10 % | 1,01 $ | 999,31 $ |
+| 20 | Tranquille · Prudent | -0,07 % | 0,07 % | 0,36 $ | 999,25 $ |
+| 21 | Copie · Agressif | -0,09 % | 0,25 % | 1,35 $ | 999,09 $ |
+| 22 | Règles · Agressif | -0,10 % | 0,27 % | 2,70 $ | 999,00 $ |
+| 23 | Tranquille · Équilibré | -0,19 % | 0,19 % | 0,90 $ | 998,13 $ |
+| 24 | Tranquille · Agressif | -0,56 % | 0,56 % | 2,70 $ | 994,39 $ |
 
 **Verdict provisoire**, sur le profil Équilibré :
 
@@ -91,34 +91,34 @@ Total des 21 bots : **-13,61 $**.
 
 ## Mélange
 
-Total des 21 bots : **-17,10 $**.
+Total des 21 bots : **-9,96 $**.
 
 | | Bot | Gain | Pire baisse | Frais | Argent |
 |---|---|---|---|---|---|
-| 1 | Apprenti · Prudent | -0,01 % | 0,01 % | 0,10 $ | 999,90 $ |
-| 2 | IA rapide · Prudent | -0,02 % | 0,02 % | 0,20 $ | 999,79 $ |
-| 3 | IA à mémoire · Prudent | -0,02 % | 0,02 % | 0,20 $ | 999,79 $ |
-| 4 | Opinion · Prudent | -0,02 % | 0,02 % | 0,20 $ | 999,79 $ |
-| 5 | Apprenti · Équilibré | -0,02 % | 0,02 % | 0,25 $ | 999,76 $ |
-| 6 | IA réfléchie · Prudent | -0,03 % | 0,03 % | 0,25 $ | 999,75 $ |
-| 7 | Règles · Prudent | -0,03 % | 0,03 % | 0,27 $ | 999,74 $ |
-| 8 | Tranquille · Prudent | -0,03 % | 0,03 % | 0,27 $ | 999,72 $ |
-| 9 | Copie · Prudent | -0,03 % | 0,03 % | 0,27 $ | 999,72 $ |
-| 10 | IA rapide · Équilibré | -0,05 % | 0,05 % | 0,51 $ | 999,48 $ |
-| 11 | IA à mémoire · Équilibré | -0,05 % | 0,05 % | 0,51 $ | 999,48 $ |
-| 12 | Opinion · Équilibré | -0,05 % | 0,05 % | 0,51 $ | 999,47 $ |
-| 13 | IA réfléchie · Équilibré | -0,06 % | 0,06 % | 0,62 $ | 999,36 $ |
-| 14 | Règles · Équilibré | -0,07 % | 0,07 % | 0,67 $ | 999,35 $ |
-| 15 | Tranquille · Équilibré | -0,07 % | 0,07 % | 0,68 $ | 999,31 $ |
-| 16 | Copie · Équilibré | -0,07 % | 0,07 % | 0,68 $ | 999,30 $ |
-| 17 | Apprenti · Agressif | -0,07 % | 0,07 % | 0,76 $ | 999,27 $ |
-| 18 | Opinion · Agressif | -0,16 % | 0,16 % | 1,52 $ | 998,38 $ |
-| 19 | IA rapide · Agressif | -0,17 % | 0,17 % | 1,52 $ | 998,32 $ |
-| 20 | IA à mémoire · Agressif | -0,17 % | 0,17 % | 1,52 $ | 998,32 $ |
-| 21 | Règles · Agressif | -0,20 % | 0,20 % | 2,02 $ | 998,05 $ |
-| 22 | IA réfléchie · Agressif | -0,20 % | 0,20 % | 1,86 $ | 997,98 $ |
-| 23 | Tranquille · Agressif | -0,21 % | 0,21 % | 2,03 $ | 997,93 $ |
-| 24 | Copie · Agressif | -0,21 % | 0,21 % | 2,03 $ | 997,91 $ |
+| 1 | IA réfléchie · Agressif | +0,31 % | 0,20 % | 1,86 $ | 1003,11 $ |
+| 2 | IA rapide · Agressif | +0,29 % | 0,17 % | 1,52 $ | 1002,92 $ |
+| 3 | IA à mémoire · Agressif | +0,29 % | 0,17 % | 1,52 $ | 1002,92 $ |
+| 4 | IA réfléchie · Équilibré | +0,11 % | 0,06 % | 0,62 $ | 1001,07 $ |
+| 5 | IA rapide · Équilibré | +0,10 % | 0,05 % | 0,51 $ | 1001,01 $ |
+| 6 | IA à mémoire · Équilibré | +0,10 % | 0,05 % | 0,51 $ | 1001,01 $ |
+| 7 | IA réfléchie · Prudent | +0,04 % | 0,03 % | 0,25 $ | 1000,43 $ |
+| 8 | IA rapide · Prudent | +0,04 % | 0,02 % | 0,20 $ | 1000,40 $ |
+| 9 | IA à mémoire · Prudent | +0,04 % | 0,02 % | 0,20 $ | 1000,40 $ |
+| 10 | Opinion · Équilibré | +0,00 % | 0,09 % | 0,51 $ | 1000,00 $ |
+| 11 | Opinion · Prudent | +0,00 % | 0,04 % | 0,20 $ | 1000,00 $ |
+| 12 | Opinion · Agressif | -0,00 % | 0,27 % | 1,52 $ | 999,98 $ |
+| 13 | Apprenti · Prudent | -0,04 % | 0,04 % | 0,10 $ | 999,64 $ |
+| 14 | Règles · Prudent | -0,08 % | 0,08 % | 0,27 $ | 999,15 $ |
+| 15 | Copie · Prudent | -0,09 % | 0,09 % | 0,27 $ | 999,10 $ |
+| 16 | Apprenti · Équilibré | -0,09 % | 0,09 % | 0,25 $ | 999,09 $ |
+| 17 | Tranquille · Prudent | -0,12 % | 0,12 % | 0,27 $ | 998,78 $ |
+| 18 | Règles · Équilibré | -0,21 % | 0,21 % | 0,67 $ | 997,88 $ |
+| 19 | Copie · Équilibré | -0,23 % | 0,23 % | 0,68 $ | 997,75 $ |
+| 20 | Apprenti · Agressif | -0,27 % | 0,27 % | 0,76 $ | 997,27 $ |
+| 21 | Tranquille · Équilibré | -0,31 % | 0,31 % | 0,68 $ | 996,94 $ |
+| 22 | Règles · Agressif | -0,64 % | 0,64 % | 2,02 $ | 993,65 $ |
+| 23 | Copie · Agressif | -0,68 % | 0,68 % | 2,03 $ | 993,24 $ |
+| 24 | Tranquille · Agressif | -0,92 % | 0,92 % | 2,03 $ | 990,83 $ |
 
 **Verdict provisoire**, sur le profil Équilibré :
 
