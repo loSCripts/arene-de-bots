@@ -302,8 +302,8 @@ function bandeau() {
 
 /* Avant la toute première ouverture : ce que chaque bot a décidé d'acheter. */
 function premiers() {
-  const p = prochaine();
-  return el("section", {}, el("h2", {}, `Premiers achats ${p ? bientot(p[1]) : "bientôt"}`), el("p", { class: "phrase", style: "margin:6px 0 8px" }, "Tes bots ont déjà choisi. Leurs ordres partiront à l'ouverture de la bourse de New York."),
+  const p = prochaine(), frais = 0.002 * somme(prevus(miens()).map((a) => Math.abs(a[2])));
+  return el("section", {}, el("h2", {}, `Premiers achats ${p ? bientot(p[1]) : "bientôt"}`), el("p", { class: "phrase", style: "margin:6px 0 8px" }, `Tes bots ont déjà choisi. Leurs ordres partiront à l'ouverture de la bourse de New York. Au début, tu verras une petite perte, environ ${argent(frais, frais < 1 ? 2 : 0)} : ce sont les frais d'achat.`),
     el("ul", { class: "liste" }, miens().map((n) => { const l = prevus([n]), noms = l.map((a) => titre(a[1])); return el("li", {}, el("button", { class: "rang sans-trace", type: "button", onclick: () => aller("bot/" + n) }, medaillon(quel(n)),
       el("span", {}, el("strong", {}, nomBot(n)), el("span", { class: "doux" }, noms.length > 4 ? `${noms.slice(0, 3).join(", ")} et ${noms.length - 3} autres` : lister(noms) || "Reste à l'abri pour l'instant")), el("span", { class: "droite" }, el("strong", {}, argent(somme(l.map((a) => a[2])), 0))))); })));
 }
