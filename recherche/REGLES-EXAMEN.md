@@ -69,3 +69,21 @@ la moitié de ces mises, le profil Agressif une fois et demie, avec un emprunt q
 
 Une méthode refusée n'est pas utilisée, même si elle a beaucoup gagné. Tout ce qui a été essayé est listé dans le
 rapport, réussites et échecs.
+
+## Les bots open source passent le même examen
+
+*Ajouté le 31/12/2026 à la demande de l'utilisateur, toujours avant le premier résultat.*
+
+18 règles de 7 projets connus : pysystemtrade (Rob Carver), Lean (QuantConnect), Zipline, awesome-systematic-trading
+(d'après Quantpedia), quant-trading (je-suis-tm), QuantResearch (letianzj) et Qlib (Microsoft). Leurs règles sont recopiées
+dans `libres.py` avec les réglages trouvés dans leur code. Certains parient aussi à la baisse : on les joue comme leurs auteurs.
+
+- **Mêmes épreuves, mêmes frais, mêmes périodes.** Pour les bots qui mélangent actions et obligations, les dividendes sont
+  comptés des deux côtés (bot et marché), sinon les obligations seraient défavorisées.
+- **Meilleur que nous** veut dire : reçu à l'examen, et plus de gain pour le même risque (gain moyen divisé par l'agitation)
+  que notre meilleure méthode reçue, sur la période d'examen.
+- **Beaucoup d'essais** : avec 27 candidats, le hasard seul peut en faire passer un ou deux à l'épreuve 3. Le rapport le dit.
+
+**Non testés, et pourquoi** : freqtrade, Jesse, Hummingbot et OctoBot sont faits pour les cryptos. Les bots pilotés par une IA
+qui discute (TradingAgents, ai-hedge-fund, Vibe-Trading...) ne peuvent pas être testés honnêtement sur le passé : l'IA a déjà
+lu la suite de l'histoire. FinRL demande un entraînement lourd dont le résultat change d'une fois à l'autre.

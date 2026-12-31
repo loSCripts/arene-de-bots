@@ -2,6 +2,7 @@
 import numpy as np
 
 from arene import methodes as m
+from recherche import libres as l
 from recherche import moteur
 
 
@@ -56,6 +57,40 @@ def test_aucun_regard_vers_le_futur():
             coupe = f(n)
             # le dernier jour d'une histoire coupée peut être une fin de mois encore inconnue : on compare la veille
             assert np.allclose(coupe[n - 2], entier[n - 2], equal_nan=True), (nom, n)
+
+
+def test_les_bots_open_source_non_plus():
+    O, H, B, C = marche()
+    V = np.random.default_rng(1).uniform(1e6, 5e6, C.shape)
+    essais = {
+        "carver": lambda n: l.carver(C[:n]), "rotation": lambda n: l.rotation(C[:n], JOURS[:n]), "macd": lambda n: l.macd(C[:n]), "croisement": lambda n: l.croisement(C[:n]),
+        "ibs": lambda n: l.ibs(H[:n], B[:n], C[:n], 1), "moyennes": lambda n: l.deux_moyennes(C[:n], 50, 150), "rsi": lambda n: l.rsi_extremes(C[:n], 15, 1), "olmar": lambda n: l.olmar(C[:n]),
+        "classes": lambda n: l.classes(C[:n], JOURS[:n], 100), "balance": lambda n: l.balance(C[:n], JOURS[:n]), "options": lambda n: l.semaine_options(C[:n], JOURS[:n]),
+        "retournement": lambda n: l.retour_court(C[:n], JOURS[:n], 1), "calmes": lambda n: l.peu_agitees(C[:n], JOURS[:n], 0.5, 126), "heikin": lambda n: l.heikin_ashi(O[:n], H[:n], B[:n], C[:n]),
+        "sar": lambda n: l.sar(H[:n], B[:n], C[:n]), "tortue": lambda n: l.tortue(H[:n], B[:n], C[:n]),
+        "qlib": lambda n: l.topk(l.predire(O[:n], H[:n], B[:n], C[:n], V[:n], JOURS[:n], 2017, 2015), 2, 1),
+    }
+    for nom, f in essais.items():
+        entier = f(len(C))
+        assert np.nansum(np.abs(entier)) > 0, nom
+        for n in (612, 777, 899):
+            assert np.allclose(f(n)[n - 2], entier[n - 2], equal_nan=True), (nom, n)
+
+
+def test_indicateurs_de_qlib():
+    """Quelques-uns des 158 indicateurs, recalculés à la main sur un jour."""
+    O, H, B, C = marche(200)
+    V = np.random.default_rng(1).uniform(1e6, 5e6, C.shape)
+    X = l._bloc(O, H, B, C, V)
+    assert X.shape[-1] == 158
+    t, i, x = 150, 0, C[131:151, 0]  # 20 derniers jours
+    rang = lambda nom, d: 13 + 5 * "ROC MA STD BETA RSQR RESI MAX MIN QTLU QTLD RANK RSV IMAX IMIN IMXD CORR CORD CNTP CNTN CNTD SUMP SUMN SUMD VMA VSTD WVMA VSUMP VSUMN VSUMD".split().index(nom) + (5, 10, 20, 30, 60).index(d)
+    pente, base = np.polyfit(np.arange(20), x, 1)
+    attendu = {"ROC": C[130, 0] / x[-1], "MA": x.mean() / x[-1], "STD": x.std(ddof=1) / x[-1], "BETA": pente / x[-1], "RESI": (x[-1] - base - 19 * pente) / x[-1], "RSQR": np.corrcoef(np.arange(20), x)[0, 1] ** 2,
+               "QTLU": np.quantile(x, 0.8) / x[-1], "QTLD": np.quantile(x, 0.2) / x[-1], "RANK": (x <= x[-1]).mean(), "IMAX": (H[131:151, 0].argmax() + 1) / 20, "CORR": np.corrcoef(x, np.log(V[131:151, 0] + 1))[0, 1],
+               "CNTP": (np.diff(C[130:151, 0]) > 0).mean(), "VSTD": V[131:151, 0].std(ddof=1) / V[150, 0]}
+    for nom, v in attendu.items():
+        assert np.isclose(X[t, i, rang(nom, 20)], v, rtol=2e-4, atol=2e-5), (nom, X[t, i, rang(nom, 20)], v)
 
 
 def test_fin_de_mois_suit_le_calendrier():

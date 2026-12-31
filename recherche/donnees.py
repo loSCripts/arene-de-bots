@@ -16,6 +16,8 @@ import numpy as np
 CACHE = Path(__file__).parent / "cache"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
 INDICES = ["^GSPC", "^NDX", "^IXIC", "^DJI", "^RUT", "SPY", "QQQ", "IWM", "DIA", "EFA", "EEM", "EWJ", "EWG", "EWU", "EWZ", "EWY", "FXI", "INDA"]
+PAYS = "ECH EEM EFA EPHE EPP EWA EWC EWG EWH EWI EWJ EWL EWM EWO EWP EWQ EWS EWT EWU EWY EWZ EZA FXI GXG IDX ILF QQQ RSX SPY THD".split()
+FONDS = "MDY IEV ILF EPP EDV SHY EFA IEF VNQ GSG AGG SPY EEM TLT GLD".split()  # actions, obligations, immobilier, matières premières
 SECTEURS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY", "XLRE", "XLC", "SMH", "IBB"]
 # Les grandes entreprises américaines du début des années 2000, gagnantes comme perdantes : choisies sans regarder la suite.
 GRANDES_2000 = """MSFT GE CSCO XOM WMT INTC C IBM ORCL PFE HD KO T MRK BMY JNJ AIG PG VZ JPM BAC TXN QCOM ABT AMGN LLY CVX WFC MO DIS HPQ F GM PEP AXP MCD
@@ -69,7 +71,7 @@ def actions():
             return s, int(fini.sum())
         except Exception as e:
             return s, str(e)[:100]
-    tout = list(dict.fromkeys([*INDICES, *SECTEURS, *GRANDES_2000, *DIRECT]))
+    tout = list(dict.fromkeys([*INDICES, *SECTEURS, *PAYS, *FONDS, *GRANDES_2000, *DIRECT]))
     with ThreadPoolExecutor(4) as ex:
         r = dict(ex.map(un, tout))
     print("actions :", sum(isinstance(v, int) and v > 0 for v in r.values()), "gardées sur", len(tout), "| ratées :", {k: v for k, v in r.items() if isinstance(v, str)})
@@ -84,27 +86,28 @@ def noms(dossier):
     return sorted(p.stem for p in (CACHE / dossier).glob("*.npz"))
 
 
-def grille(liste, debut=None, copie=False):
+def grille(liste, debut=None, copie=False, dividendes=False):
     """Prix [jours × titres] sur le calendrier de la bourse américaine : ouverture, haut, bas, clôture.
 
     Avant la cotation, nan. Un jour isolé sans cotation garde le dernier prix.
+    dividendes : les ajoute aux prix (utile aux obligations, dont presque tout le gain vient de là).
     copie : l'ouverture qui n'est qu'une copie de la clôture de la veille est remplacée par la clôture du jour.
     """
     jours = lire("actions", "^GSPC")["jour"]
     jours = jours[jours >= (debut or 0)]
-    g = {k: np.full((len(jours), len(liste)), np.nan) for k in ("ouverture", "haut", "bas", "cloture")}
+    g = {k: np.full((len(jours), len(liste)), np.nan) for k in ("ouverture", "haut", "bas", "cloture", "volume")}
     for i, n in enumerate(liste):
         d = lire("actions", n)
         ici = np.searchsorted(jours, d["jour"])
         bon = (ici < len(jours)) & (jours[np.minimum(ici, len(jours) - 1)] == d["jour"])
+        aj = d["ajuste"] / d["cloture"] if dividendes else 1.0
         for k in g:
-            g[k][ici[bon], i] = d[k][bon]
+            g[k][ici[bon], i] = (d[k] * (aj if k != "volume" else 1.0))[bon]
         c = g["cloture"][:, i]
         cotes = np.flatnonzero(np.isfinite(c))
-        for t in range(cotes[0] + 1, cotes[-1]):
-            if not np.isfinite(c[t]):
-                for k in g:
-                    g[k][t, i] = c[t - 1]
+        for t in cotes[0] + np.flatnonzero(~np.isfinite(c[cotes[0] : cotes[-1]])):
+            for k in g:
+                g[k][t, i] = 0.0 if k == "volume" else c[t - 1]
         if copie:
             meme = np.append(False, np.abs(g["ouverture"][1:, i] / c[:-1] - 1) < 1e-6)
             g["ouverture"][meme, i] = c[meme]

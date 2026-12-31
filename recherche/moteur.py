@@ -14,26 +14,28 @@ def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, dispariti
     """
     T, N = cloture.shape
     frais = np.broadcast_to(np.asarray(frais, float), N)
+    avant = np.concatenate([np.full((1, N), np.nan), cloture[:-1]])
+    existe = np.isfinite(cloture) & np.isfinite(avant) & np.isfinite(ouverture)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        nuit, jour = np.where(existe, ouverture / avant - 1, 0.0), np.where(existe, cloture / ouverture - 1, 0.0)
+    cibles = np.where(existe[1:], np.nan_to_num(poids[:-1]), 0.0)
+    trous = ~existe.all(1)
     w, net, tourne, brut = np.zeros(N), np.zeros(T), np.zeros(T), np.zeros(T)
     for t in range(1, T):
-        avant = cloture[t - 1]
-        existe = np.isfinite(cloture[t]) & np.isfinite(avant) & np.isfinite(ouverture[t])
-        perdu = (w != 0) & ~existe
         gain = 1.0
-        if perdu.any():  # l'actif n'est plus coté : on sort au dernier prix, avec une pénalité
-            gain -= np.abs(w[perdu]).sum() * disparition
-            w = np.where(perdu, 0.0, w)
-        nuit = np.where(existe, ouverture[t] / np.where(existe, avant, 1) - 1, 0.0)
-        g = 1 + w @ nuit
-        w, gain = w * (1 + nuit) / g, gain * g
-        cible = np.where(existe & np.isfinite(poids[t - 1]), poids[t - 1], 0.0)
-        bouge = (np.abs(cible - w) > bande * np.maximum(np.abs(cible), np.abs(w))) | ((cible == 0) & (w != 0))
-        delta = np.where(bouge, cible - w, 0.0)
-        cout = np.abs(delta) @ frais
-        w, gain, tourne[t] = w + delta, gain * (1 - cout), np.abs(delta).sum()
-        jour = np.where(existe, cloture[t] / np.where(existe, ouverture[t], 1) - 1, 0.0)
-        g = 1 + w @ jour - max(0.0, np.abs(w).sum() - 1) * interet / AN
-        w, gain, brut[t] = w * (1 + jour) / g, gain * g, np.abs(w).sum()
+        if trous[t]:
+            perdu = (w != 0) & ~existe[t]
+            if perdu.any():  # l'actif n'est plus coté : on sort au dernier prix, avec une pénalité
+                gain -= np.abs(w[perdu]).sum() * disparition
+                w = np.where(perdu, 0.0, w)
+        g = 1 + w @ nuit[t]
+        w, gain, cible = w * (1 + nuit[t]) / g, gain * g, cibles[t - 1]
+        delta = cible - w
+        delta[np.abs(delta) <= bande * np.maximum(np.abs(cible), np.abs(w))] = 0.0
+        tourne[t] = np.abs(delta).sum()
+        w, gain = w + delta, gain * (1 - np.abs(delta) @ frais)
+        g = 1 + w @ jour[t] - max(0.0, np.abs(w).sum() - 1) * interet / AN
+        w, gain, brut[t] = w * (1 + jour[t]) / g, gain * g, np.abs(w).sum()
         net[t] = gain - 1
         if gain <= 0:
             net[t:] = 0
@@ -75,14 +77,20 @@ def jumeaux(poids, cloture, nombre=1000, graine=1):
     debut = int(np.argmax(np.abs(w).sum(1) > 0))
     w, r, C = w[debut:], np.nan_to_num(r[debut:]), cloture[debut:]
     T, N = w.shape
-    naissance = np.argmax(np.isfinite(C), 0)
-    vie = np.isfinite(C).sum(0)
-    t, col = np.arange(T)[:, None], np.arange(N)
-    dedans = (t >= naissance) & (t < naissance + vie)
+    naissance, vie = np.argmax(np.isfinite(C), 0), np.isfinite(C).sum(0)
+    plein = vie == T
+    wp, rp, autres = w[:, plein], r[:, plein], np.flatnonzero(~plein & (vie > 0) & (np.abs(w).sum(0) > 0))
+
+    def decale(e):
+        """Résultat quotidien des mêmes mises, face aux rendements de e jours plus tard (en boucle sur la vie de chaque titre)."""
+        x = np.concatenate([np.einsum("ij,ij->i", wp[: T - e], rp[e:]), np.einsum("ij,ij->i", wp[T - e :], rp[:e])])
+        for c in autres:
+            d, v = naissance[c], vie[c]
+            x[d : d + v] += w[d : d + v, c] * np.roll(r[d : d + v, c], -(e % v))
+        return x
     note = lambda x: (x.mean() / x.std() if x.std() > 0 else 0.0, x.mean())
     vrai = note(np.einsum("ij,ij->i", w, r))
-    ecarts = np.random.default_rng(graine).integers(60, T - 60, nombre)
-    faux = np.array([note(np.einsum("ij,ij->i", w, np.where(dedans, r[np.minimum(naissance + (t - naissance + e) % np.maximum(vie, 1), T - 1), col], 0.0))) for e in ecarts])
+    faux = np.array([note(decale(int(e))) for e in np.random.default_rng(graine).integers(60, T - 60, nombre)])
     return {"battus": float((faux[:, 0] < vrai[0]).mean()), "battus_gain": float((faux[:, 1] < vrai[1]).mean())}
 
 
