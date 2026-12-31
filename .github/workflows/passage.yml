@@ -3,7 +3,7 @@ name: 2 - Passage des bots
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *" # minutes creuses : GitHub est surchargé aux heures rondes
+    - cron: "7,22,37,52 * * * *" # en secours : GitHub en oublie beaucoup. C'est le travail « suivant », plus bas, qui tient le rythme
   push: # le PC de secours a envoyé des résultats, ou l'application a changé
     branches: [main]
     paths: ["etat/**", "appli/**", "arene/appli.py", ".github/workflows/passage.yml"]
@@ -21,11 +21,7 @@ on:
 
 permissions:
   contents: write # enregistrer les résultats
-  actions: write # éteindre ce réveil à la fin de la partie
-
-concurrency:
-  group: arene
-  cancel-in-progress: false
+  actions: write # préparer le passage suivant, et tout éteindre à la fin de la partie
 
 defaults:
   run:
@@ -39,10 +35,16 @@ jobs:
   passage:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    concurrency: # un seul passage à la fois
+      group: arene
+      cancel-in-progress: false
     outputs:
       appli: ${{ steps.appli.outputs.prete }}
+      partie: ${{ steps.fin.outputs.partie }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # l'état le plus récent, même si ce passage a attendu la fin d'un autre
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15.2"
@@ -95,10 +97,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/appli
       - name: Éteindre le réveil quand la partie est finie
+        id: fin
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(python -m arene.moteur a-faire)" = finie ]; then
+          partie=$(python -m arene.moteur a-faire)
+          echo "partie=$partie" | tee -a "$GITHUB_OUTPUT"
+          if [ "$partie" = finie ]; then
             gh workflow disable passage.yml
           fi
       - name: Prévenir par mail si une IA n'a pas répondu
@@ -125,3 +131,31 @@ jobs:
     steps:
       - id: envoi
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Chaque passage prépare le suivant. La pause de 13 minutes est réglée dans l'environnement « pause » (Settings, Environments) :
+  # pendant ce temps, aucune machine de GitHub n'est occupée.
+  suivant:
+    name: Préparer le passage suivant
+    needs: passage
+    if: ${{ !cancelled() && needs.passage.outputs.partie != 'finie' && needs.passage.outputs.partie != 'aucune' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: pause
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          dernier=$(gh run list --workflow passage.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ "$dernier" != "$GITHUB_RUN_ID" ]; then
+            echo "Un passage plus récent prend la suite."
+            exit 0
+          fi
+          age=$(gh run view "$GITHUB_RUN_ID" --json createdAt --jq '(now - (.createdAt | fromdate)) | floor')
+          if [ "$age" -lt 600 ]; then # sans la pause, les passages s'enchaîneraient sans fin
+            echo "::error::La pause de 13 minutes manque dans Settings, Environments, « pause »."
+            exit 1
+          fi
+          gh workflow run passage.yml

@@ -18,7 +18,7 @@ class Appli(unittest.TestCase):
         dossier = Path(self.tmp.name) / "site"
         appli.publier(dossier)
         d, b = json.loads((dossier / "donnees.json").read_text("utf-8")), bilan.calculer()
-        self.assertEqual(len(d["bots"]), 24)
+        self.assertEqual(len(d["bots"]), 72)
         self.assertLessEqual(len(d["t"]), appli.POINTS + 1)
         for l in b["lignes"]:
             r = d["bots"][l["nom"]]
@@ -32,6 +32,16 @@ class Appli(unittest.TestCase):
             self.assertFalse(o[1].startswith("tranquille"))
             self.assertLess(o[7], len(d["motifs"]))
         self.assertEqual(d["ordres"], sorted(d["ordres"], key=lambda o: -o[0]))
+
+    def test_paniers_separes(self):
+        moteur.nouvelle_partie("essai", self.m, T0)
+        self.jouer([T0])
+        d = appli.resume()
+        self.assertEqual(list(d["paniers"]), ["crypto", "actions", "mixte"])
+        for b in d["bots"].values():
+            self.assertLessEqual({p[0] for p in b["positions"]}, set(d["paniers"][b["panier"]]))
+        for panier in d["paniers"]:  # chaque partie de l'application a ses propres derniers ordres
+            self.assertTrue(any(d["bots"][o[1]]["panier"] == panier for o in d["ordres"]))
 
     def test_sans_partie(self):
         self.assertIsNone(appli.resume()["partie"])

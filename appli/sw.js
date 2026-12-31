@@ -1,5 +1,5 @@
 // Garde l'application et les derniers résultats sur le téléphone, pour l'ouvrir même sans réseau.
-const CACHE = "arene-1";
+const CACHE = "arene-3";
 const COQUILLE = ["./", "app.css", "app.js", "manifest.webmanifest", "icones/icone-192.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting())));

@@ -1,5 +1,6 @@
 """Prépare les résultats pour l'application du téléphone. Usage : python -m arene.appli DOSSIER [--etat DOSSIER]"""
 import argparse
+import hashlib
 import shutil
 import time
 from pathlib import Path
@@ -8,7 +9,7 @@ from . import bilan, moteur
 from .cerveaux import apprenti
 
 SOURCE = moteur.ETAT.parent / "appli"
-POINTS, ORDRES, ORDRES_PAR_BOT = 360, 80, 8
+POINTS, ORDRES, ORDRES_PAR_BOT = 240, 80, 8  # derniers ordres gardés : par panier, puis par bot
 
 
 def _alleger(liste, maximum):
@@ -18,23 +19,35 @@ def _alleger(liste, maximum):
     return [liste[round(i * (len(liste) - 1) / (maximum - 1))] for i in range(maximum)]
 
 
-def _ordres(journal):
-    """Les derniers ordres de tous les bots, plus les derniers de chacun. Les raisons, souvent répétées, sont rangées à part."""
+def _ordres(journal, panier_de):
+    """Les derniers ordres de chaque panier, plus les derniers de chacun. Les raisons, souvent répétées, sont rangées à part."""
     journal = sorted(journal, key=lambda l: -l["t"])
     vus, garde = {}, []
-    for i, l in enumerate(l for l in journal if not l["bot"].startswith("tranquille")):
-        vus[l["bot"]] = vus.get(l["bot"], 0) + 1
-        if i < ORDRES or vus[l["bot"]] <= ORDRES_PAR_BOT:
+    for l in (l for l in journal if not l["bot"].startswith("tranquille")):
+        panier = panier_de[l["bot"]]
+        vus[l["bot"]], vus[panier] = vus.get(l["bot"], 0) + 1, vus.get(panier, 0) + 1
+        if vus[panier] <= ORDRES or vus[l["bot"]] <= ORDRES_PAR_BOT:
             garde.append(l)
     motifs = {}
     return [[l["t"], l["bot"], l["actif"], l["sens"], round(l["montant"], 2), l["prix"], round(l["gain"], 2),
              motifs.setdefault(l["motif"], len(motifs))] for l in garde], list(motifs)
 
 
+def version():
+    """Numéro de la dernière application Android en ligne, pour proposer la mise à jour."""
+    return moteur.lire_json(SOURCE / "version.json", {"apk": 0})["apk"]
+
+
+def interface():
+    """La liste des écrans et leur empreinte : l'application Android s'en sert pour se mettre à jour sans réinstaller."""
+    fichiers = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(SOURCE.iterdir()) if f.suffix in (".html", ".css", ".js") and f.name != "sw.js"}
+    return {"version": hashlib.sha256("".join(fichiers.values()).encode()).hexdigest()[:16], "fichiers": fichiers}
+
+
 def resume():
     d = bilan.calculer()
     if not d:
-        return {"maj": int(time.time() * 1000), "partie": None}
+        return {"maj": int(time.time() * 1000), "partie": None, "apk": version()}
     partie, courbes = moteur.lire_json(moteur.ETAT / "partie.json"), moteur.lire_lignes("courbes.jsonl")
     config, prix = partie["config"], courbes[-1]["prix"] if courbes else {}
     points = _alleger(courbes, POINTS)
@@ -42,7 +55,7 @@ def resume():
     for l in d["lignes"]:
         b = partie["bots"][l["nom"]]
         bots[l["nom"]] = {
-            **{k: l[k] for k in ("cerveau", "profil", "capital", "ordres", "arret")},
+            **{k: l[k] for k in ("cerveau", "profil", "panier", "capital", "ordres", "arret")},
             **{k: round(l[k], 3) for k in ("valeur", "pire_baisse_pct", "frais", "engage_pct")},
             "especes": round(b["especes"], 4),
             "valeurs": [l["capital"], *(round(c["valeurs"][l["nom"]], 2) for c in points)],
@@ -52,7 +65,7 @@ def resume():
     avis = {}
     for a in moteur.lire_lignes("avis.jsonl"):
         avis[a["cerveau"]] = {"t": a["t"], "niveaux": a["niveaux"], "raisons": a["raisons"]}
-    ordres, motifs = _ordres(moteur.lire_lignes("journal.jsonl"))
+    ordres, motifs = _ordres(moteur.lire_lignes("journal.jsonl"), {n: b["panier"] for n, b in bots.items()})
     memoire, appris = moteur.lire_memoire(), {}
     if "apprenti" in config["cerveaux"]:
         joue = memoire["apprenti"]["maitre"]["joue"]
@@ -61,10 +74,11 @@ def resume():
         jeu = next((j for j in memoire["ia"]["jeux"] if j["id"] == memoire["ia"]["actif"]), None)
         appris["lecons"] = jeu["lecons"] if jeu else []
     return {
-        "maj": int(time.time() * 1000), "partie": d["partie"], "decisions": d["sante"]["decisions"], "actifs": moteur.tous_actifs(config), "duree_jours": config["duree_jours"],
+        "maj": int(time.time() * 1000), "apk": version(), "partie": d["partie"], "decisions": d["sante"]["decisions"], "actifs": moteur.tous_actifs(config),
+        "paniers": {p: [a for m in marches for a in config["actifs"][m]] for p, marches in moteur.paniers(config).items()}, "prix": prix, "duree_jours": config["duree_jours"],
         "cerveaux": config["cerveaux"], "profils": config["profils"], "t": [partie["debut"], *(c["t"] for c in points)],
         "bots": bots, "avis": avis, "ordres": ordres, "motifs": motifs, "appris": appris,
-        "verdicts": [{k: v[k] for k in ("cerveau", "verdict")} for v in d["verdicts"]],
+        "verdicts": [{k: v[k] for k in ("cerveau", "panier", "verdict")} for v in d["verdicts"]],
     }
 
 
@@ -72,8 +86,9 @@ def publier(dossier):
     """Copie l'application dans `dossier` et y ajoute les derniers résultats."""
     dossier = Path(dossier)
     if dossier.resolve() != SOURCE.resolve():
-        shutil.copytree(SOURCE, dossier, dirs_exist_ok=True, ignore=shutil.ignore_patterns("donnees.json"))
+        shutil.copytree(SOURCE, dossier, dirs_exist_ok=True, ignore=shutil.ignore_patterns("donnees.json", "interface.json"))
     moteur.ecrire_json(dossier / "donnees.json", resume(), serre=True)
+    moteur.ecrire_json(dossier / "interface.json", interface(), serre=True)
 
 
 if __name__ == "__main__":

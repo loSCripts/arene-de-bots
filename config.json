@@ -8,6 +8,7 @@
     "crypto": ["BTC", "ETH", "SOL"],
     "actions": ["xyz:NVDA", "xyz:AAPL", "xyz:GOOGL", "xyz:AMZN", "xyz:TSLA"]
   },
+  "paniers": {"crypto": ["crypto"], "actions": ["actions"], "mixte": ["crypto", "actions"]},
   "cerveaux": ["regles", "opinion", "copie", "ia_rapide", "ia_reflechie", "ia_memoire", "apprenti"],
   "profils": {
     "prudent": {"part_max": 0.4, "part_max_actif": 0.1, "arret": 0.05},

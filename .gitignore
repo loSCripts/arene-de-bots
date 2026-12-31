@@ -4,3 +4,7 @@ etat/.verrou
 etat/.pc
 etat/pc.log
 etat/historique.json
+
+# Application Android
+android/cle/
+android/sortie/

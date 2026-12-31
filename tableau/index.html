@@ -152,6 +152,7 @@ details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); 
       <p class="note">Une partie d'essai sert à vérifier que tout marche. Le départ officiel remet tout à zéro et lance la semaine qui compte.</p>
     </section>
     <p class="alerte" id="alerte" role="alert" hidden></p>
+    <div class="choix" id="paniers" role="group" aria-label="Partie" style="margin-bottom:16px" hidden></div>
     <div id="accueil" hidden>
       <section class="carte resume" style="margin-top:0">
         <h2 id="bilan-titre"></h2>
@@ -256,7 +257,8 @@ const EFFORTS = { low: "Faible", medium: "Moyen", high: "Élevé", xhigh: "Très
 const avis = (n) => { const m = Math.abs(n); return m === 0 ? "Neutre" : (m >= 2 ? "Forte " : m === 0.5 ? "Légère " : m === 1.5 ? "Nette " : "") + (n > 0 ? "hausse" : "baisse"); };
 const maj = (t) => t[0].toUpperCase() + t.slice(1);
 const $ = (id) => document.getElementById(id);
-let donnees = null, detail = false, profil = "equilibre", config = null;
+const PANIERS = { crypto: "Crypto", actions: "Actions", mixte: "Mélange" };
+let donnees = null, detail = false, profil = "equilibre", panier = null, config = null;
 
 function el(nom, attributs = {}, ...enfants) {
   const e = document.createElement(nom);
@@ -521,7 +523,7 @@ async function agir(action, confirmation) {
 }
 
 async function ouvrir(nom) {
-  const f = await fetch("/api/bot?nom=" + encodeURIComponent(nom)).then((r) => r.json()), l = donnees.lignes.find((q) => q.nom === nom), d = $("fiche");
+  const f = await fetch(`/api/bot?nom=${encodeURIComponent(nom)}&panier=${encodeURIComponent(donnees.panier)}`).then((r) => r.json()), l = donnees.lignes.find((q) => q.nom === nom), d = $("fiche");
   const tableau = (titres, lignes) => el("div", { class: "defile" }, el("table", {}, el("thead", {}, el("tr", {}, ...titres.map(([t, n]) => el("th", { class: n ? "n" : null }, t)))), el("tbody", {}, ...lignes)));
   const td = (t, n) => el("td", { class: n ? "n" : null }, t);
   d.replaceChildren(...[
@@ -547,6 +549,8 @@ function dessiner() {
   $("accueil").hidden = $("voir-detail").hidden = !partie; $("detail").hidden = !ouvert;
   $("voir-detail").textContent = ouvert ? "Cacher le détail" : "Voir tout le détail"; $("voir-detail").setAttribute("aria-expanded", String(ouvert));
   document.querySelector(".cadre").classList.toggle("simple", !ouvert && !$("course").hidden);
+  $("paniers").hidden = !partie || d.paniers.length < 2;
+  if (partie) $("paniers").replaceChildren(...d.paniers.map((p) => el("button", { type: "button", "aria-pressed": String(p === d.panier), onclick: () => { panier = p; charger(); } }, PANIERS[p] || p)));
   $("vide").hidden = partie; $("contenu").hidden = !partie; $("apprentissage").hidden = !partie;
   if (partie) {
     if (!d.zones[profil]) profil = Object.keys(d.zones)[0];
@@ -557,8 +561,9 @@ function dessiner() {
 }
 async function charger() {
   try {
-    const r = await fetch("/api/etat"), d = await r.json();
+    const voulu = panier, r = await fetch("/api/etat" + (voulu ? "?panier=" + encodeURIComponent(voulu) : "")), d = await r.json();
     if (d.erreur) throw new Error(d.erreur);
+    if (voulu !== panier) return; // une autre partie a été choisie entre-temps
     donnees = d; $("alerte").hidden = true; dessiner();
   } catch (e) { $("alerte").textContent = `Le tableau de bord ne répond plus. Ferme cette page et relance « Ouvrir le tableau de bord.bat ». (${e.message})`; $("alerte").hidden = false; }
 }

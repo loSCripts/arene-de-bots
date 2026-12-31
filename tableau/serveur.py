@@ -51,16 +51,22 @@ def apprentissage(cerveaux):
     return sortie
 
 
-def etat():
+def etat(panier=None):
+    """Tout ce que la page affiche, pour un seul panier. Les noms des bots y sont donnés sans le panier."""
     d = bilan.calculer()
     base = {"github": GITHUB, "travail": travail, "maintenant": int(time.time() * 1000), "backtest": moteur.lire_json(moteur.ETAT / "backtest.json")}
     if not d:
         return {**base, "partie": None}
     courbes, config = moteur.lire_lignes("courbes.jsonl"), moteur.lire_json(moteur.ETAT / "partie.json")["config"]
+    paniers = list(moteur.paniers(config))
+    panier = panier if panier in paniers else paniers[0]
+    d["lignes"] = [{**l, "nom": moteur.nom_bot(l["cerveau"], l["profil"])} for l in d["lignes"] if l["panier"] == panier]
+    d["verdicts"] = [v for v in d["verdicts"] if v["panier"] == panier]
+    complet = {l["nom"]: moteur.nom_bot(l["cerveau"], l["profil"], panier) for l in d["lignes"]}
     capitaux = {l["nom"]: l["capital"] for l in d["lignes"]}
     pas = max(1, len(courbes) // 700)
     points = [c for i, c in enumerate(courbes) if i % pas == 0 or i == len(courbes) - 1]
-    d["courbes"] = {"t": [c["t"] for c in points], "gains": {n: [round(100 * (c["valeurs"][n] / k - 1), 3) for c in points] for n, k in capitaux.items()}}
+    d["courbes"] = {"t": [c["t"] for c in points], "gains": {n: [round(100 * (c["valeurs"][complet[n]] / k - 1), 3) for c in points] for n, k in capitaux.items()}}
     # Zone du hasard : un repère par créneau de décision.
     reperes, zones = {}, {}
     for c in courbes:
@@ -68,23 +74,26 @@ def etat():
     instants = [*reperes.values(), courbes[-1]] if courbes else []
     for profil in config["profils"]:
         noms = [f"{c}_{profil}" for c in config["cerveaux"]]
-        series = [(bilan.variations_par_creneau(courbes, n), [c["frais"][n] for c in instants[1:]], capitaux[n]) for n in noms]
+        series = [(bilan.variations_par_creneau(courbes, complet[n]), [c["frais"][complet[n]] for c in instants[1:]], capitaux[n]) for n in noms]
         zones[profil] = [[c["t"], *z] for c, z in zip(instants[1:], temoins.zone(series))]
-    return {**base, **d, "zones": zones, "cerveaux": config["cerveaux"], "profils": config["profils"], "apprentissage": apprentissage(config["cerveaux"]), "creneaux_total": int(config["duree_jours"] * 24 / config["decision_heures"])}
+    return {**base, **d, "panier": panier, "paniers": paniers, "zones": zones, "cerveaux": config["cerveaux"], "profils": config["profils"], "apprentissage": apprentissage(config["cerveaux"]), "creneaux_total": int(config["duree_jours"] * 24 / config["decision_heures"])}
 
 
-def fiche(nom):
+def fiche(nom, panier):
     partie = moteur.lire_json(moteur.ETAT / "partie.json")
+    nom += "" if panier == moteur.MIXTE else f"_{panier}"
     if not partie or nom not in partie["bots"]:
         return None
     b, courbes = partie["bots"][nom], moteur.lire_lignes("courbes.jsonl")
     prix = courbes[-1]["prix"] if courbes else {}
     avis = [a for a in moteur.lire_lignes("avis.jsonl") if a["cerveau"] == b["cerveau"]]
+    config = partie["config"]
+    permis = {a for m in moteur.paniers(config)[b.get("panier", moteur.MIXTE)] for a in config["actifs"][m]}
     return {
         "nom": nom, "suivis": partie["copie"].get("traders") if b["cerveau"] == "copie" else None,
         "positions": [{"actif": a, "montant": p["qte"] * prix[a], "entree": p["entree"], "prix": prix[a], "coupure": p["coupure"],
                        "gain": p["qte"] * (prix[a] - p["entree"])} for a, p in b["positions"].items()],
-        "avis": avis[-1] if avis else None, "nb_avis": len(avis),
+        "avis": {**avis[-1], "niveaux": {a: n for a, n in avis[-1]["niveaux"].items() if a in permis}} if avis else None, "nb_avis": len(avis),
         "journal": [l for l in moteur.lire_lignes("journal.jsonl") if l["bot"] == nom][-80:][::-1],
     }
 
@@ -139,11 +148,11 @@ class Page(BaseHTTPRequestHandler):
             if u.path == "/":
                 return self.repondre((RACINE / "tableau/index.html").read_bytes(), genre="text/html")
             if u.path == "/api/etat":
-                return self.repondre(etat())
+                return self.repondre(etat(parse_qs(u.query).get("panier", [None])[0]))
             if u.path == "/api/reglages":
                 return self.repondre(moteur.lire_json(RACINE / "config.json"))
             if u.path == "/api/bot":
-                f = fiche(parse_qs(u.query).get("nom", [""])[0])
+                f = fiche(*(parse_qs(u.query).get(k, [d])[0] for k, d in (("nom", ""), ("panier", moteur.MIXTE))))
                 return self.repondre(f or {"erreur": "bot inconnu"}, 200 if f else 404)
         except Exception as e:
             return self.repondre({"erreur": f"{type(e).__name__} : {e}"}, 500)

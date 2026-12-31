@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from arene import bilan, moteur, temoins
+from arene import bilan, moteur, temoins, risque
 from arene.donnees import SourceIndisponible
 
 H, MN = moteur.HEURE, moteur.MINUTE
@@ -112,7 +112,7 @@ class Partie(unittest.TestCase):
         self.jouer(range(T0, T0 + 7 * 24 * H + 15 * MN, 15 * MN))
         p, courbes, journal = self.partie(), moteur.lire_lignes("courbes.jsonl"), moteur.lire_lignes("journal.jsonl")
         self.assertEqual(p["statut"], "terminee")
-        self.assertEqual(len(p["bots"]), 24)
+        self.assertEqual(len(p["bots"]), 72)
         self.assertEqual(len(moteur.lire_lignes("avis.jsonl")), 42 * 7)
         for nom, b in p["bots"].items():
             self.assertEqual(b["positions"], {}, nom)
@@ -228,7 +228,41 @@ class Partie(unittest.TestCase):
         self.jouer([T0])
         engage = moteur.lire_lignes("courbes.jsonl")[0]["engage"]
         for profil, attendu in (("prudent", 400), ("equilibre", 1000), ("agressif", 3000)):
-            self.assertAlmostEqual(engage[f"tranquille_{profil}"], attendu, delta=1)
+            for panier in ("", "_crypto", "_actions"):
+                self.assertAlmostEqual(engage[f"tranquille_{profil}{panier}"], attendu, delta=1)
+
+    def test_paniers_separes(self):
+        """Un bot Crypto n'achète jamais d'action, un bot Actions jamais de crypto, et chacun respecte ses limites."""
+        moteur.nouvelle_partie("essai", self.m, T0)
+        self.jouer(range(T0, T0 + 24 * H, 4 * H))
+        p, journal = self.partie(), moteur.lire_lignes("journal.jsonl")
+        marches = {n: {risque.marche(l["actif"]) for l in journal if l["bot"] == n} for n in p["bots"]}
+        for nom, b in p["bots"].items():
+            self.assertLessEqual(marches[nom], set(p["config"]["paniers"][b["panier"]]), nom)
+        for panier, attendu in (("crypto", {"crypto"}), ("actions", {"actions"}), ("mixte", {"crypto", "actions"})):
+            self.assertEqual(set().union(*(marches[n] for n, b in p["bots"].items() if b["panier"] == panier)), attendu)
+        for ligne in moteur.lire_lignes("courbes.jsonl"):
+            for nom, b in p["bots"].items():
+                self.assertLess(ligne["engage"][nom], 1.15 * p["config"]["profils"][b["profil"]]["part_max"] * ligne["valeurs"][nom] + 1, nom)
+
+    def test_meme_avis_meme_sens_dans_chaque_panier(self):
+        """Les trois paniers suivent le même avis : seule la mise change."""
+        moteur.nouvelle_partie("essai", self.m, T0)
+        self.jouer([T0])
+        bots = self.partie()["bots"]
+        for panier in ("crypto", "actions"):
+            for a, q in bots[f"regles_equilibre_{panier}"]["positions"].items():
+                self.assertGreater(q["qte"] * bots["regles_equilibre"]["positions"][a]["qte"], 0)
+
+    def test_ancienne_partie_sans_paniers(self):
+        """Une partie lancée avant la séparation continue comme avant."""
+        moteur.nouvelle_partie("essai", self.m, T0)
+        p = self.partie()
+        del p["config"]["paniers"]
+        p["bots"] = {n: {k: v for k, v in b.items() if k != "panier"} for n, b in p["bots"].items() if b["panier"] == "mixte"}
+        moteur.ecrire_json(moteur.ETAT / "partie.json", p)
+        self.jouer([T0, T0 + 4 * H])
+        self.assertEqual({v["panier"] for v in bilan.calculer()["verdicts"]}, {"mixte"})
 
     def test_partie_officielle_protegee_et_ancienne_archivee(self):
         p = moteur.nouvelle_partie("essai", self.m, T0)

@@ -16,9 +16,20 @@ def marche(actif):
     return "actions" if ":" in actif else "crypto"
 
 
+def du_panier(profil, config, marches):
+    """Le profil de risque adapté à un panier. Avec un seul marché, toute la mise permise peut y aller ; le panier mélangé garde moitié-moitié."""
+    if len(marches) > 1:
+        return {**profil, "part_marche": config["part_max_par_marche"]}
+    return {**profil, "part_marche": 1.0, "part_max_actif": max(profil["part_max_actif"], profil["part_max"] / len(config["actifs"][marches[0]]))}
+
+
+def _part_marche(profil, config):
+    return profil.get("part_marche", config["part_max_par_marche"])
+
+
 def _plafonner(montants, profil, config, equite):
     """Réduit les mises d'un marché si elles dépassent sa part autorisée."""
-    limite = profil["part_max"] * config["part_max_par_marche"] * equite
+    limite = profil["part_max"] * _part_marche(profil, config) * equite
     totaux = {}
     for a, m in montants.items():
         totaux[marche(a)] = totaux.get(marche(a), 0) + abs(m)
@@ -42,7 +53,7 @@ def ordres(pf, niveaux, prix, profil, config, equite):
     actuelles = {a: pf["positions"][a]["qte"] * prix[a] if a in pf["positions"] else 0.0 for a in niveaux}
     change = {a for a in niveaux if retenus[a] != pf["niveaux"].get(a, 0)}
     prevues = {a: visees[a] if a in change else actuelles[a] for a in niveaux}
-    limite = profil["part_max"] * config["part_max_par_marche"] * equite
+    limite = profil["part_max"] * _part_marche(profil, config) * equite
     for m in {marche(a) for a in niveaux}:
         if sum(abs(v) for a, v in prevues.items() if marche(a) == m) > 1.05 * limite:
             for a in niveaux:

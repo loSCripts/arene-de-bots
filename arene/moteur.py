@@ -24,6 +24,7 @@ RACINE = Path(__file__).parent.parent
 ETAT = Path(os.environ.get("ARENE_ETAT", RACINE / "etat"))
 MINUTE, HEURE = 60_000, 3_600_000
 TEMOIN = "tranquille"
+MIXTE = "mixte"  # le panier où crypto et actions partagent le même argent
 FICHIERS_DE_PARTIE = ["partie.json", "journal.jsonl", "avis.jsonl", "courbes.jsonl", "passages.jsonl"]
 
 
@@ -54,6 +55,15 @@ def tous_actifs(config):
     return config["actifs"]["crypto"] + config["actifs"]["actions"]
 
 
+def paniers(config):
+    """Les parties séparées et les marchés de chacune. Chaque panier a ses propres bots et son propre argent."""
+    return config.get("paniers") or {MIXTE: ["crypto", "actions"]}
+
+
+def nom_bot(cerveau, profil, panier=MIXTE):
+    return f"{cerveau}_{profil}" + ("" if panier == MIXTE else f"_{panier}")
+
+
 def nouvelle_partie(genre, src=sources, maintenant=None):
     maintenant = maintenant or int(time.time() * 1000)
     config = lire_json(RACINE / "config.json")
@@ -72,11 +82,11 @@ def nouvelle_partie(genre, src=sources, maintenant=None):
         if (ETAT / "memoire.json").exists():  # ce qui a été appris continue de servir ; on en garde seulement une photo
             shutil.copy(ETAT / "memoire.json", archive / "memoire.json")
     bots = {}
-    for profil in config["profils"]:
-        for cerveau in [*config["cerveaux"], TEMOIN]:
-            nom = f"{cerveau}_{profil}"
-            capital = config["capitaux_speciaux"].get(nom, config["capital_par_bot"])
-            bots[nom] = {"cerveau": cerveau, "profil": profil, **courtier.nouveau_portefeuille(capital)}
+    for panier in paniers(config):
+        for profil in config["profils"]:
+            for cerveau in [*config["cerveaux"], TEMOIN]:
+                capital = config["capitaux_speciaux"].get(f"{cerveau}_{profil}", config["capital_par_bot"])
+                bots[nom_bot(cerveau, profil, panier)] = {"cerveau": cerveau, "profil": profil, "panier": panier, **courtier.nouveau_portefeuille(capital)}
     partie = {
         "id": f"{datetime.fromtimestamp(maintenant / 1000, timezone.utc):%Y%m%d-%H%M%S}-{genre}", "genre": genre, "statut": "en_cours",
         "debut": maintenant, "fin": maintenant + int(config["duree_jours"] * 24 * HEURE), "vu_jusqua": maintenant // (5 * MINUTE) * 5 * MINUTE,
@@ -198,17 +208,18 @@ def appliquer(partie, avis, agitations, ctx, carnets, maintenant, journal, premi
     for nom, bot in partie["bots"].items():
         if bot["arret"]:
             continue
-        profil, temoin = config["profils"][bot["profil"]], bot["cerveau"] == TEMOIN
+        marches = paniers(config)[bot.get("panier", MIXTE)]
+        profil, temoin = risque.du_panier(config["profils"][bot["profil"]], config, marches), bot["cerveau"] == TEMOIN
         equite = courtier.valeur(bot, prix)
         if temoin:
             if not premier:
                 continue
-            part = profil["part_max"] * config["part_max_par_marche"] * equite
-            voulu = {a: part / len(liste) for liste in config["actifs"].values() for a in liste}
+            part = profil["part_max"] * profil["part_marche"] * equite
+            voulu = {a: part / len(config["actifs"][m]) for m in marches for a in config["actifs"][m]}
             niveaux, motif = {}, {a: "achat de départ, gardé jusqu'à la fin" for a in voulu}
         elif bot["cerveau"] in avis:
-            brut, motif, _ = avis[bot["cerveau"]]
-            voulu, niveaux = risque.ordres(bot, brut, prix, profil, config, equite)
+            brut, motif, _ = avis[bot["cerveau"]]  # le même avis sert aux trois paniers : l'IA n'est pas consultée plus souvent
+            voulu, niveaux = risque.ordres(bot, {a: n for a, n in brut.items() if risque.marche(a) in marches}, prix, profil, config, equite)
         else:
             continue
         for a, montant in voulu.items():

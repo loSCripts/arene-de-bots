@@ -6,7 +6,15 @@ Aucun vrai ordre n'est possible : le programme n'a ni portefeuille, ni clé, ni 
 
 ## 1. Les bots
 
-Il y a 7 cerveaux, chacun joué avec 3 niveaux de risque, donc 21 bots. Un huitième concurrent, « Tranquille », achète tout au départ et ne fait plus rien : c'est le témoin à battre.
+Le jeu a **3 parties séparées**, chacune avec son propre argent :
+
+- **Crypto** : les bots n'achètent que du Bitcoin, de l'Ethereum et du Solana.
+- **Actions** : ils n'achètent que Nvidia, Apple, Google, Amazon et Tesla.
+- **Mélange** : ils ont les deux, moitié-moitié au maximum.
+
+Dans chaque partie, il y a 7 cerveaux, chacun joué avec 3 niveaux de risque : 21 bots de 1 000 $, donc 63 en tout. Un huitième concurrent, « Tranquille », achète tout au départ et ne fait plus rien : c'est le témoin à battre. Un cerveau donne le même avis dans les trois parties, donc l'IA ne coûte pas plus cher.
+
+Chaque bot peut parier à la hausse ou à la baisse.
 
 | Cerveau | Comment il décide | Il apprend ? |
 |---|---|---|
@@ -62,15 +70,16 @@ Donc ce qui améliore s'améliore aussi. Mais il y a trois limites :
 GitHub réveille les bots même quand ton PC est éteint.
 
 1. **Crée un compte** sur github.com, si tu n'en as pas.
-2. **Crée un dépôt** sur github.com/new : nom `arene-de-bots`, coche **Private**, n'ajoute aucun fichier.
+2. **Crée un dépôt** sur github.com/new : nom `arene-de-bots`, coche **Public**, n'ajoute aucun fichier. En privé, l'application et la pause entre deux passages ne marchent pas gratuitement.
 3. **Envoie les fichiers.** Claude peut le faire avec ton accord. Une fenêtre GitHub s'ouvrira pour que tu te connectes.
 4. **Crée le jeton de l'IA.** Dans un terminal, lance `claude setup-token` et suis les étapes. Le jeton ne s'affiche qu'une fois. **Ne le colle jamais dans une discussion** : il donne accès à ton abonnement.
 5. **Range le jeton dans GitHub.** Dans ton dépôt : Settings, Secrets and variables, Actions, New repository secret. Nom : `CLAUDE_CODE_OAUTH_TOKEN`. Valeur : le jeton.
-6. **Teste les sources.** Onglet Actions, « 1 - Test des sources », Run workflow. Tout doit être « OK ».
-7. **Lance la répétition.** Onglet Actions, « 2 - Passage des bots », Run workflow, choisis « nouvelle essai ». Laisse tourner 24 h.
-8. **Lance la vraie partie** de la même façon, avec « nouvelle officielle ».
+6. **Règle la pause entre deux passages.** Settings, Environments, New environment. Nom : `pause`. Coche « Wait timer », écris 13, enregistre.
+7. **Teste les sources.** Onglet Actions, « 1 - Test des sources », Run workflow. Tout doit être « OK ».
+8. **Lance la répétition.** Onglet Actions, « 2 - Passage des bots », Run workflow, choisis « nouvelle essai ». Laisse tourner 24 h.
+9. **Lance la vraie partie** de la même façon, avec « nouvelle officielle ».
 
-Avant l'étape 8, vérifie après 24 h :
+Avant l'étape 9, vérifie après 24 h :
 
 - au moins 80 % des passages sont arrivés ;
 - aucune décision de 4 h n'a été manquée ;
@@ -78,17 +87,31 @@ Avant l'étape 8, vérifie après 24 h :
 
 **Sur téléphone,** ouvre l'application (section 6) : elle est mise à jour à chaque passage. `RESULTATS.md`, dans le dépôt, dit la même chose en texte.
 
+**Le rythme :** chaque passage prépare le suivant, environ 15 minutes plus tard. GitHub a aussi des réveils programmés, mais il en oublie beaucoup : ils servent de secours.
+
 **À la fin de la partie,** le réveil s'éteint tout seul. Pour en lancer une autre : onglet Actions, « 2 - Passage des bots », **Enable workflow**, puis Run workflow.
 
 ## 6. L'application du téléphone
 
-Elle montre en grand ce que tu as gagné, en vert, ou perdu, en rouge. Elle s'ouvre même sans connexion, avec les derniers résultats reçus.
+Elle montre en grand ce que tu as gagné, en vert, ou perdu, en rouge. Le chiffre bouge avec les vrais prix. En haut, trois boutons : **Crypto**, **Actions** et **Mélange**.
 
-1. **Rends le dépôt public.** Settings, General, Danger Zone, Change visibility. L'offre gratuite de GitHub ne met en ligne que les dépôts publics. Tout le monde peut alors voir le code et les résultats, mais personne ne voit le jeton de l'IA.
-2. **Allume la page.** Settings, Pages, Source : **GitHub Actions**.
-3. **Lance un passage.** Onglet Actions, « 2 - Passage des bots », Run workflow.
-4. **Ouvre le lien** affiché dans Settings, Pages.
-5. **Mets-la sur ton écran d'accueil.** iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil ». Android, dans Chrome : les trois points, puis « Installer ».
+En haut à droite, c'est le **mouvement du moment** : ce que tu viens de gagner ou de perdre dans la dernière minute. Il peut être vert alors que ton total est rouge, et l'inverse.
+
+**L'installer sur Android**
+
+1. Sur ton téléphone, ouvre `https://loscripts.github.io/arene-de-bots/arene.apk`. Le fichier se télécharge.
+2. Ouvre-le. Si Android bloque, autorise ton navigateur à installer des applications, puis reviens.
+3. Touche « Installer », ouvre l'application et accepte les notifications.
+4. Dans l'onglet **Alertes**, touche « La laisser active ». Sinon, Android peut l'endormir écran éteint.
+
+**Les notifications**
+
+- **Suivi en direct** : une notification noire reste affichée, avec une case par partie, et change toute seule. Écran allumé, toutes les 3 secondes en Wi-Fi et toutes les 15 secondes avec ton forfait mobile. Écran éteint, toutes les 2 minutes environ.
+- **Alertes** : un son quand une partie ou un bot bouge beaucoup, quand tu passes de la perte au gain ou l'inverse, quand un autre bot prend la tête, quand un bot s'arrête, et quand tes bots achètent ou vendent. Tu règles la sensibilité dans l'onglet Alertes.
+
+**Sur iPhone** : ouvre `https://loscripts.github.io/arene-de-bots/` dans Safari, puis Partager, « Sur l'écran d'accueil ». Il n'y a pas de notifications.
+
+**La refabriquer** : `python android/construire.py`. Il faut les outils Android dans `../outils-android`. La clé `android/cle/` signe l'application : garde-la, sinon il faudra désinstaller l'application avant d'installer une nouvelle version. Pour proposer une mise à jour, augmente le numéro dans `appli/version.json` avant de la fabriquer. Les écrans, eux, se mettent à jour tout seuls.
 
 Si tu passes sur le PC de secours, l'application s'arrête aux derniers résultats envoyés à GitHub.
 
@@ -113,7 +136,7 @@ Le verdict se fait sur le profil Équilibré, avec une règle fixée avant le d�
 |---|---|
 | Éliminé | Il perd de l'argent, ou fait moins bien que Tranquille |
 | À prolonger | Il gagne et bat Tranquille, mais ça peut être de la chance |
-| Prometteur | Il gagne, bat Tranquille et bat 99,3 % de ses jumeaux au hasard |
+| Prometteur | Il gagne, bat Tranquille et bat 99,8 % de ses jumeaux au hasard |
 
 Un « jumeau au hasard » mise autant et au même moment que le bot, mais tire la direction au sort. La zone grise du graphique montre où finissent 9 jumeaux sur 10. Tant qu'une courbe reste dedans, son gain peut n'être que de la chance.
 

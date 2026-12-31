@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Arène de bots</string>
+    <color name="nuit">#000000</color>
+    <color name="texte">#f5f6f8</color>
+    <color name="texte2">#a4a7b1</color>
+    <color name="bleu">#7aabff</color>
+    <style name="Arene" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nuit</item>
+        <item name="android:colorBackground">@color/nuit</item>
+        <item name="android:colorAccent">@color/bleu</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

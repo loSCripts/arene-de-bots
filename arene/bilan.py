@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from . import moteur, temoins
 from .cerveaux import apprenti
 from .donnees import symbole
+from .risque import marche
 
 NOMS = {"regles": "Règles", "opinion": "Opinion", "copie": "Copie", "ia_rapide": "IA rapide", "ia_reflechie": "IA réfléchie", "ia_memoire": "IA à mémoire", "apprenti": "Apprenti", "tranquille": "Tranquille"}
 PROFILS = {"prudent": "Prudent", "equilibre": "Équilibré", "agressif": "Agressif"}
+PANIERS = {"crypto": "Crypto", "actions": "Actions", "mixte": "Mélange"}
 PROFIL_JUGE, SEUIL = "equilibre", 0.99  # règle fixée avant le départ
 TROP_TOT = 24 * moteur.HEURE  # avant ça, un verdict provisoire ne montrerait que les frais d'entrée
 
@@ -24,7 +26,7 @@ def variations_par_creneau(courbes, nom):
 
 
 def justesse(avis, courbes):
-    """Part des avis non neutres qui se sont révélés justes 24 h plus tard."""
+    """Part des avis non neutres qui se sont révélés justes 24 h plus tard, par cerveau et par marché : {(cerveau, marché): [justes, total]}."""
     notes, i = {}, 0
     for a in sorted(avis, key=lambda x: x["t"]):
         cible = a["t"] + 24 * moteur.HEURE
@@ -36,15 +38,20 @@ def justesse(avis, courbes):
             continue
         for actif, n in a["niveaux"].items():
             if n:
-                note = notes.setdefault(a["cerveau"], [0, 0])
+                note = notes.setdefault((a["cerveau"], marche(actif)), [0, 0])
                 note[0] += (courbes[i]["prix"][actif] - a["prix"][actif]) * n > 0
                 note[1] += 1
-    return {c: {"justes": j, "total": t, "part": j / t} for c, (j, t) in notes.items()}
+    return notes
 
 
-def seuil(nombre_de_cerveaux):
-    """5 % de chances en tout qu'un cerveau sans talent passe pour bon, quel que soit le nombre de cerveaux jugés."""
-    return 1 - (1 - SEUIL) * 5 / max(nombre_de_cerveaux, 5)
+def _note(notes, cerveau, marches):
+    j, t = (sum(notes.get((cerveau, m), (0, 0))[i] for m in marches) for i in (0, 1))
+    return {"justes": j, "total": t, "part": j / t} if t else None
+
+
+def seuil(nombre_de_juges):
+    """5 % de chances en tout qu'un bot sans talent passe pour bon, quel que soit le nombre de bots jugés."""
+    return 1 - (1 - SEUIL) * 5 / max(nombre_de_juges, 5)
 
 
 def verdict(gain, gain_tranquille, battus, exige=SEUIL):
@@ -69,7 +76,7 @@ def calculer(dossier=None):
         valeur = derniere["valeurs"][nom] if derniere else b["capital"]
         gain = valeur - b["capital"]
         lignes.append({
-            "nom": nom, "cerveau": b["cerveau"], "profil": b["profil"], "titre": f"{NOMS[b['cerveau']]} · {PROFILS.get(b['profil'], b['profil'])}",
+            "nom": nom, "cerveau": b["cerveau"], "profil": b["profil"], "panier": b.get("panier", moteur.MIXTE), "titre": f"{NOMS[b['cerveau']]} · {PROFILS.get(b['profil'], b['profil'])}",
             "capital": b["capital"], "valeur": valeur, "gain": gain, "gain_pct": 100 * gain / b["capital"], "pire_baisse_pct": 100 * b["pire_baisse"],
             "gain_par_risque": gain / b["capital"] / b["pire_baisse"] if b["pire_baisse"] > 1e-4 else None,
             "frais": b["frais"], "financement": b["financement"], "ordres": b["ordres"], "arret": b["arret"],
@@ -78,17 +85,18 @@ def calculer(dossier=None):
     par_nom = {l["nom"]: l for l in lignes}
     ecoule = (derniere["t"] if derniere else partie["debut"]) - partie["debut"]
     notes, verdicts = justesse(avis, courbes), []
-    for cerveau in partie["config"]["cerveaux"]:
-        l = par_nom[f"{cerveau}_{PROFIL_JUGE}"]
-        t = par_nom[f"tranquille_{PROFIL_JUGE}"]
+    paniers, cerveaux = moteur.paniers(partie["config"]), partie["config"]["cerveaux"]
+    for panier, cerveau in ((p, c) for p in paniers for c in cerveaux):
+        l = par_nom[moteur.nom_bot(cerveau, PROFIL_JUGE, panier)]
+        t = par_nom[moteur.nom_bot(moteur.TEMOIN, PROFIL_JUGE, panier)]
         v = variations_par_creneau(courbes, l["nom"])
         battus = temoins.part_battue(l["gain"], v, l["frais"])
         # Comparaison en % : les capitaux peuvent être différents d'un bot à l'autre.
-        etiquette, raison = verdict(l["gain_pct"], t["gain_pct"], battus, seuil(len(partie["config"]["cerveaux"])))
+        etiquette, raison = verdict(l["gain_pct"], t["gain_pct"], battus, seuil(len(cerveaux) * len(paniers)))
         if partie["statut"] != "terminee" and ecoule < TROP_TOT:
             etiquette, raison = "Trop tôt", "première tendance après 24 h de jeu"
-        verdicts.append({"cerveau": cerveau, "titre": NOMS[cerveau], "gain_pct": l["gain_pct"], "tranquille_pct": t["gain_pct"],
-                         "jumeaux_battus": battus, "verdict": etiquette, "raison": raison, "justesse": notes.get(cerveau)})
+        verdicts.append({"cerveau": cerveau, "panier": panier, "titre": NOMS[cerveau], "gain_pct": l["gain_pct"], "tranquille_pct": t["gain_pct"],
+                         "jumeaux_battus": battus, "verdict": etiquette, "raison": raison, "justesse": _note(notes, cerveau, paniers[panier])})
     attendus = int(ecoule // (partie["config"]["passage_minutes"] * moteur.MINUTE)) + 1
     return {
         "partie": {k: partie.get(k) for k in ("id", "genre", "statut", "debut", "fin", "dernier_passage")},
@@ -133,17 +141,22 @@ def ecrire_resume():
         f"# Arène de bots : {'bilan final' if finie else 'en cours'}", "",
         f"Argent **fictif**. Partie {'officielle' if p['genre'] == 'officielle' else 'd’essai'}, du {heure(p['debut'])} au {heure(p['fin'])}.",
         f"Dernier passage : **{heure(p['dernier_passage'])}**. Passages : {s['passages']} sur {s['attendus']} attendus. Décisions : {s['decisions']}.", "",
-        "## Classement", "", "| | Bot | Gain | Pire baisse | Frais | Argent |", "|---|---|---|---|---|---|",
     ]
-    for i, l in enumerate(d["lignes"], 1):
-        fin = f" ({l['arret']})" if l["arret"] else ""
-        t.append(f"| {i} | {l['titre']}{fin} | {_nombre(l['gain_pct'], True)} | {_nombre(l['pire_baisse_pct'])} | {_nombre(l['frais'], unite=' $')} | {_nombre(l['valeur'], unite=' $')} |")
-    t += ["", f"## Verdict {'final' if finie else 'provisoire'} (profil Équilibré)", "", "| Cerveau | Verdict | Pourquoi | Avis justes après 24 h |", "|---|---|---|---|"]
-    for v in d["verdicts"]:
-        j = v["justesse"]
-        t.append(f"| {v['titre']} | **{v['verdict']}** | {v['raison']} | {f'{j['justes']} sur {j['total']} ({100 * j['part']:.0f} %)' if j else 'pas encore'} |")
+    for panier in dict.fromkeys(v["panier"] for v in d["verdicts"]):
+        lignes = [l for l in d["lignes"] if l["panier"] == panier]
+        siens = [l for l in lignes if l["cerveau"] != moteur.TEMOIN]
+        t += [f"## {PANIERS.get(panier, panier)}", "", f"Total des {len(siens)} bots : **{_nombre(sum(l['gain'] for l in siens), True, ' $')}**.", "",
+              "| | Bot | Gain | Pire baisse | Frais | Argent |", "|---|---|---|---|---|---|"]
+        for i, l in enumerate(lignes, 1):
+            fin = f" ({l['arret']})" if l["arret"] else ""
+            t.append(f"| {i} | {l['titre']}{fin} | {_nombre(l['gain_pct'], True)} | {_nombre(l['pire_baisse_pct'])} | {_nombre(l['frais'], unite=' $')} | {_nombre(l['valeur'], unite=' $')} |")
+        t += ["", f"**Verdict {'final' if finie else 'provisoire'}**, sur le profil Équilibré :", "", "| Cerveau | Verdict | Pourquoi | Avis justes après 24 h |", "|---|---|---|---|"]
+        for v in (v for v in d["verdicts"] if v["panier"] == panier):
+            j = v["justesse"]
+            t.append(f"| {v['titre']} | **{v['verdict']}** | {v['raison']} | {f'{j['justes']} sur {j['total']} ({100 * j['part']:.0f} %)' if j else 'pas encore'} |")
+        t.append("")
     if not finie:
-        t += ["", "*Le verdict ne compte qu'à la fin de la partie.*"]
+        t += ["*Le verdict ne compte qu'à la fin de la partie.*"]
     t += _appris(moteur.lire_json(moteur.ETAT / "partie.json")["config"]["cerveaux"])
     if s["erreurs"]:
         t += ["", "## Incidents récents", ""] + [f"- {heure(e['t'])} : {e['texte']}" for e in s["erreurs"][-10:]]
