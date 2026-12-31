@@ -49,7 +49,7 @@ final class Avis {
     }
 
     static Notification veille(Context c, String texte) {
-        Notification.Builder n = new Notification.Builder(c, "veille").setSmallIcon(R.drawable.barre_egal).setContentTitle("Arène de bots").setContentText(texte).setContentIntent(ouvrir(c, "accueil")).setOngoing(true).setShowWhen(false);
+        Notification.Builder n = new Notification.Builder(c, "veille").setSmallIcon(R.drawable.barre_egal).setContentTitle("Étrave").setContentText(texte).setContentIntent(ouvrir(c, "accueil")).setOngoing(true).setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 31) n.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         return n.build();
     }

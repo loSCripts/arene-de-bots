@@ -195,7 +195,7 @@ function champ({ titre, bot, valeurs, capital, temoin, vif, sujet, legende, pied
   const pilule = el("span", { class: "pilule" }), total = el("span"), trace = el("div", { class: "trace", role: "slider", tabindex: "0", "aria-label": "Remonter dans le temps", "aria-valuemin": "0" });
   reste.append(pilule, total, quand);
   const boite = el("header", { class: "champ" }, gerbe("76%", 214, 54, 330, (x, y) => (y < -150 ? -1 : y > 300 ? -1 : (x < -40 && y > -84 && y < 56) || y > 70 ? 0 : 1), premier),
-    el("div", { class: "haut" }, bot ? el("button", { class: "rond", type: "button", "aria-label": "Retour", onclick: () => (history.state?.dedans ? history.back() : aller("bots")) }, icone("retour")) : null, el("span", {}, titre),
+    el("div", { class: "haut" }, bot ? el("button", { class: "rond", type: "button", "aria-label": "Retour", onclick: () => (history.state?.dedans ? history.back() : aller("bots")) }, icone("retour")) : window.logo?.(), el("span", {}, titre),
       mouvement((avant) => vif(avant)[0])), choixPanier(bot),
     el("div", { class: "montant" }, mot, chiffre, reste), trace,
     el("div", { class: "sous-trace" }, el("span", {}, D.t.length > 1 ? instant(s.t[0]) : ""), temoin ? el("span", { class: "cle" }, legende) : null), plages(), pied);

@@ -38,6 +38,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--haut
 @keyframes part { from { transform: scale(.12); opacity: 0; } }
 .haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 var(--cote); font-size: 15px; font-weight: 600; }
 .haut > span { min-width: 0; margin-right: auto; }
+.haut .logo { width: 30px; height: 30px; flex: none; margin-top: -5px; }
 .haut .rond { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; margin: 0 -8px 0 -14px; }
 .haut .rond:active { background: rgb(255 255 255 / .16); }
 /* Le mouvement du moment : ce que tu gagnes ou perds depuis une minute. */

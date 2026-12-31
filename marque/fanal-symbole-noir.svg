@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Fanal</title>
+  <path fill="#000000" fill-rule="evenodd" d="M110 12 L146 12 L159.86 36 L142.86 36 L137.08 26 L118.92 26 L113.14 36 L96.14 36 Z M88 48 L168 48 L186.48 80 L69.52 80 Z M69.52 200 L186.48 200 L168 232 L88 232 Z M34 140 L58.25 98 L82.25 98 L58 140 L82.25 182 L58.25 182 Z M197.75 182 L173.75 182 L198 140 L173.75 98 L197.75 98 L222 140 Z"/>
+  <path fill="#2f6bff" fill-rule="evenodd" d="M128 96 L153.4 140 L128 184 L102.6 140 Z"/>
+</svg>
