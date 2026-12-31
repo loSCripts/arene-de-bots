@@ -4,7 +4,7 @@
  "statut": "en_cours",
  "debut": 1798733247275,
  "fin": 1799338047275,
- "vu_jusqua": 1798747800000,
+ "vu_jusqua": 1798748400000,
  "dernier_creneau": 1,
  "config": {
   "capital_par_bot": 1000,
@@ -1074,7 +1074,7 @@
    "financement": 0.008736859749712531,
    "ordres": 4,
    "sommet": 1001.7593336073876,
-   "pire_baisse": 0.0027523000196726377,
+   "pire_baisse": 0.003182789881587156,
    "arret": null
   },
   "opinion_prudent_actions": {
@@ -1103,7 +1103,7 @@
    "financement": 0.0004424819151521572,
    "ordres": 7,
    "sommet": 1000.0326890086089,
-   "pire_baisse": 0.0009856227419287045,
+   "pire_baisse": 0.0010430214284348205,
    "arret": null
   },
   "copie_prudent_actions": {
@@ -1314,7 +1314,7 @@
    "financement": 0.0015599177328112902,
    "ordres": 4,
    "sommet": 1000.3199918560688,
-   "pire_baisse": 0.0004619238249151669,
+   "pire_baisse": 0.0005409522508832421,
    "arret": null
   },
   "tranquille_prudent_actions": {
@@ -1360,7 +1360,7 @@
    "frais": 0.36002334449807594,
    "financement": -0.007696439121264526,
    "ordres": 5,
-   "sommet": 1001.1246864145273,
+   "sommet": 1001.7400879899373,
    "pire_baisse": 0.001852890985346356,
    "arret": null
   },
@@ -1408,7 +1408,7 @@
    "financement": 0.021842149374281333,
    "ordres": 4,
    "sommet": 1004.3983340184691,
-   "pire_baisse": 0.006862671263511033,
+   "pire_baisse": 0.007936068198248103,
    "arret": null
   },
   "opinion_equilibre_actions": {
@@ -1437,7 +1437,7 @@
    "financement": 0.001106204787880393,
    "ordres": 7,
    "sommet": 1000.0817225215225,
-   "pire_baisse": 0.0024637862782959097,
+   "pire_baisse": 0.002607122656624994,
    "arret": null
   },
   "copie_equilibre_actions": {
@@ -1648,7 +1648,7 @@
    "financement": 0.003899794332028225,
    "ordres": 4,
    "sommet": 1000.7999796401718,
-   "pire_baisse": 0.0011542557108747964,
+   "pire_baisse": 0.0013517320199000205,
    "arret": null
   },
   "tranquille_equilibre_actions": {
@@ -1694,7 +1694,7 @@
    "frais": 0.9000583612451898,
    "financement": -0.019241097803161317,
    "ordres": 5,
-   "sommet": 1002.811716036318,
+   "sommet": 1004.3502199748428,
    "pire_baisse": 0.004632227463366223,
    "arret": null
   },
@@ -1742,7 +1742,7 @@
    "financement": 0.06552644812284399,
    "ordres": 4,
    "sommet": 1013.195002055407,
-   "pire_baisse": 0.020409266439344598,
+   "pire_baisse": 0.023601499200471387,
    "arret": null
   },
   "opinion_agressif_actions": {
@@ -1771,7 +1771,7 @@
    "financement": 0.0033186143636411776,
    "ordres": 7,
    "sommet": 1000.245167564567,
-   "pire_baisse": 0.007388653644411991,
+   "pire_baisse": 0.007817059740638288,
    "arret": null
   },
   "copie_agressif_actions": {
@@ -1982,7 +1982,7 @@
    "financement": 0.011699382996084674,
    "ordres": 4,
    "sommet": 1002.3999389205158,
-   "pire_baisse": 0.003457240110730009,
+   "pire_baisse": 0.004048723445010838,
    "arret": null
   },
   "tranquille_agressif_actions": {
@@ -2028,7 +2028,7 @@
    "frais": 2.700179370546965,
    "financement": -0.057723293409483956,
    "ordres": 5,
-   "sommet": 1008.4303806983703,
+   "sommet": 1013.0458925139446,
    "pire_baisse": 0.013901449800682752,
    "arret": null
   },
@@ -2097,7 +2097,7 @@
    "financement": -0.0004606134283910894,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.002075089176647782,
+   "pire_baisse": 0.0021719204588676044,
    "arret": null
   },
   "opinion_prudent": {
@@ -2135,7 +2135,7 @@
    "financement": 0.0029278449719621876,
    "ordres": 10,
    "sommet": 1000.3364029148281,
-   "pire_baisse": 0.0011024635975720454,
+   "pire_baisse": 0.0012096876747882401,
    "arret": null
   },
   "copie_prudent": {
@@ -2433,7 +2433,7 @@
    "financement": -0.0001219794272329148,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0007336088586549216,
+   "pire_baisse": 0.0007396118265791118,
    "arret": null
   },
   "tranquille_prudent": {
@@ -2566,7 +2566,7 @@
    "financement": -0.0011515335709777232,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.00518772294161951,
+   "pire_baisse": 0.0054298011471687335,
    "arret": null
   },
   "opinion_equilibre": {
@@ -2604,7 +2604,7 @@
    "financement": 0.0073196124299054685,
    "ordres": 10,
    "sommet": 1000.8394898582515,
-   "pire_baisse": 0.002754604171829267,
+   "pire_baisse": 0.0030223440617697106,
    "arret": null
   },
   "copie_equilibre": {
@@ -2902,7 +2902,7 @@
    "financement": -0.0003049485680822862,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0018340221466376372,
+   "pire_baisse": 0.0018490295664482792,
    "arret": null
   },
   "tranquille_equilibre": {
@@ -3035,7 +3035,7 @@
    "financement": -0.0034546007129331673,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.015563168824857754,
+   "pire_baisse": 0.016289403441505756,
    "arret": null
   },
   "opinion_agressif": {
@@ -3073,7 +3073,7 @@
    "financement": 0.021958837289716406,
    "ordres": 10,
    "sommet": 1002.4928083519169,
-   "pire_baisse": 0.00824847526925343,
+   "pire_baisse": 0.009048498760156454,
    "arret": null
   },
   "copie_agressif": {
@@ -3371,7 +3371,7 @@
    "financement": -0.0009148457042468566,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0055020664399129116,
+   "pire_baisse": 0.005547088699344616,
    "arret": null
   },
   "tranquille_agressif": {
@@ -3440,5 +3440,5 @@
    "arret": null
   }
  },
- "dernier_passage": 1798747847180
+ "dernier_passage": 1798748666320
 }
