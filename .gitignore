@@ -9,3 +9,7 @@ etat/historique.json
 android/cle/
 android/sortie/
 recherche/cache/
+
+# Application Fanal
+fanal/android/cle/
+fanal/android/sortie/

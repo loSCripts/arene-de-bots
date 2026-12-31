@@ -1,6 +1,6 @@
 /* Les écrans de Fanal. Tes données restent dans le téléphone ; cette page les lit et les enregistre par `Pont`. */
 let S = N.reparer(Pont.lire()), L = Pont.releves(), E = Pont.etat(), route = "";
-const demo = Pont.tel.faux && new URLSearchParams(location.search).get("demo");
+const demo = Pont.tel.faux ? new URLSearchParams(location.search).get("demo") : null; // jamais sur un vrai téléphone
 let aEnregistrer = 0, planning = "";
 /* Garde les données tout de suite sur le téléphone, et lui redonne les heures d'appel si elles ont changé. */
 function enregistrer() { clearTimeout(aEnregistrer); aEnregistrer = 0; Pont.tel.ecrire(JSON.stringify(S)); const p = JSON.stringify({ programmes: S.programmes.filter((x) => x.actif && x.jours.length).map(({ id, nom, heure, jours }) => ({ id, nom, heure, jours })), sonnerie: S.reglages.sonnerie, force: S.reglages.force, vibrer: S.reglages.vibrer, rappels: S.reglages.rappels, vitesse: S.reglages.vitesse, voix: S.reglages.voix }); if (p !== planning) { planning = p; Pont.tel.planning(p); } }
@@ -9,7 +9,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && aEn
 
 // ---------- Aller d'un écran à l'autre ----------
 const ONGLETS = [["accueil", "Aujourd'hui", "aujourdhui"], ["argent", "Argent", "argent"], ["appel", "Appeler", "tel"], ["blocs", "Blocs", "blocs"], ["journal", "Journal", "journal"]];
-const PARENT = { objectif: "accueil", projet: "accueil", reglages: "accueil", compte: "argent", programme: "blocs", questions: "accueil", jour: "journal", capsule: "journal" };
+const PARENT = { objectif: "accueil", projet: "accueil", reglages: "accueil", ia: "reglages", compte: "argent", programme: "blocs", questions: "accueil", jour: "journal", capsule: "journal" };
 const aller = (r) => { if (location.hash === "#/" + r) dessiner(); else location.hash = "#/" + r; };
 /* Le bouton retour du téléphone : ferme d'abord ce qui est ouvert. Renvoie false s'il n'y a plus rien à fermer. */
 window.retour = () => { const d = [...document.querySelectorAll("dialog[open]")].at(-1); if (d) { d.fermer(); return true; } if (Appel.enCours()) { bulle("Touche le bouton rouge pour raccrocher."); return true; } if (Appel.ouvert()) { Appel.fermer(); return true; } if (route !== "accueil" && S.pret) { if (history.length > 1 && PARENT[route.split("/")[0]]) history.back(); else aller("accueil"); return true; } return false; };
@@ -20,7 +20,7 @@ addEventListener("hashchange", () => { const avant = route; dessiner(); if (avan
 const tete = (titre, o = {}) => el("header", { class: "tete-page" }, o.retour ? rond("retour", "Retour", () => (history.length > 1 ? history.back() : aller(PARENT[route.split("/")[0]] || "accueil"))) : null, el("h1", {}, titre), o.droite || null);
 const section = (titre, droite, ...dedans) => el("section", { class: "section" }, el("div", { class: "section-tete" }, el("h2", {}, titre), droite), dedans);
 const vide = (texte, b) => el("div", { class: "vide" }, el("p", {}, texte), b);
-const appelSuivant = () => S.programmes.map((p) => ({ p, t: N.prochain(p) })).filter((x) => x.t).sort((a, b) => a.t - b.t)[0];
+const appelSuivant = () => S.programmes.map((p) => ({ p, t: N.prochain(p) })).filter((x) => x.t).sort((a, b) => a.t - b.t || a.p.jours.length - b.p.jours.length)[0];
 
 // ---------- Aujourd'hui ----------
 function accueil() {
@@ -177,7 +177,7 @@ function capsule() {
   const j = N.jourDe(), a = N.anneeCapsule(S), date = N.ouverture(a), ouverte = j >= date, l = S.capsule.filter((c) => N.jourDe(new Date(c.t)).startsWith(String(a)) || !ouverte), passees = Array.from({ length: Math.max(0, a - N.anneeCapsule(S, S.cree)) }, (_, k) => a - 1 - k), noms = { marche: "Ce qui a marché", rate: "Ce qui n'a pas marché", jamais: "À ne pas refaire", fierte: "Une fierté", message: "Un message à moi-même" };
   const ajouterSouvenir = () => feuille("Mettre dans la capsule", (fermer) => { let g = "message"; const t = el("textarea", { rows: 4, "aria-label": "Ton souvenir" }); return el("form", { onsubmit: (e) => { e.preventDefault(); if (!t.value.trim()) return t.focus(); S.capsule.push({ t: Date.now(), genre: g, texte: N.nettoyer(t.value) }); sauver(); fermer(); dessiner(); bulle("C'est scellé dans la capsule."); } }, pastilles(Object.entries(noms), g, (x) => (g = x), { nom: "Genre" }), t, el("button", { type: "submit", class: "bouton large" }, "Sceller")); });
   return [tete(`Capsule ${a}`, { retour: true }), el("div", { class: "capsule-grande" }, gerbe("50%", 150, 46, 260, (x, y) => (Math.hypot(x, y) < 100 ? -1 : 1), 17), lanterne(ouverte ? 1 : 0.12, "grande"), el("p", { class: "phare-heure" }, ouverte ? "C'est l'heure" : N.ecartJours(j, date)), el("p", { class: "phare-quand" }, ouverte ? "Ta capsule peut s'ouvrir." : `jours avant l'ouverture, le ${N.enLettres(date)}`), el("p", { class: "doux" }, l.length ? `${l.length} souvenir${l.length > 1 ? "s" : ""} scellé${l.length > 1 ? "s" : ""} dedans` : "Elle est encore vide. Chaque appel la remplit.")),
-    ouverte ? bouton("Ouvrir ma capsule", () => { if (!S.ouvertes.includes(a)) S.ouvertes.push(a); sauver(); Recit.jouer(Recit.annee(S, a), `Ton année ${a}`, { ia: S.bilansIA?.[a] }); }, { classe: "bouton large" }) : null, bouton("Ajouter un souvenir", ajouterSouvenir, { icone: "plus", classe: "bouton second large" }),
+    ouverte ? bouton("Ouvrir ma capsule", () => { Ia.bilan(a); if (!S.ouvertes.includes(a)) S.ouvertes.push(a); sauver(); Recit.jouer(Recit.annee(S, a), `Ton année ${a}`, { ia: S.bilansIA?.[a] }); }, { classe: "bouton large" }) : null, bouton("Ajouter un souvenir", ajouterSouvenir, { icone: "plus", classe: "bouton second large" }),
     section("En attendant", null, el("ul", { class: "liste" }, el("li", {}, el("button", { type: "button", class: "ligne", onclick: () => Recit.jouer(Recit.mois(S, j.slice(0, 7)), `Ton mois de ${Recit.moisDit(j.slice(0, 7))}`) }, icone("journal"), el("span", { class: "ligne-corps" }, el("strong", {}, "Le bilan de ce mois"), el("small", {}, "Tes chiffres depuis le 1er")), icone("suite", "i fin"))), ouverte ? null : el("li", {}, el("button", { type: "button", class: "ligne", onclick: () => Recit.montrerExemple() }, icone("jouer"), el("span", { class: "ligne-corps" }, el("strong", {}, "Voir un exemple"), el("small", {}, "Une année inventée, pour te donner une idée")), icone("suite", "i fin"))), passees.map((x) => el("li", {}, el("button", { type: "button", class: "ligne", onclick: () => Recit.jouer(Recit.annee(S, x), `Ton année ${x}`, { ia: S.bilansIA?.[x] }) }, icone("capsule"), el("span", { class: "ligne-corps" }, el("strong", {}, `Capsule ${x}`)), icone("suite", "i fin"))))))];
 }
 
@@ -189,13 +189,15 @@ function reglages() {
   return [tete("Réglages", { retour: true }), champ("Ton prénom", saisie({ value: S.prenom, maxlength: 30, oninput: (e) => { S.prenom = e.target.value.trim(); sauver(); } })),
     section("La voix", null, v.length > 1 ? el("div", { class: "champ" }, el("span", { class: "etiquette" }, "Voix"), pastilles(v.map((x) => [x.nom, x.titre]), r.voix || v[0].nom, (x) => { changer("voix")(x); enregistrer(); Pont.tel.dire("essai", `Bonjour${S.prenom ? " " + S.prenom : ""}, c'est Fanal.`); }, { nom: "Voix" })) : null, el("div", { class: "champ" }, el("span", { class: "etiquette" }, "Vitesse"), pastilles([[0.85, "Lente"], [1, "Normale"], [1.2, "Rapide"], [1.45, "Très rapide"]], r.vitesse, (x) => { changer("vitesse")(x); enregistrer(); Pont.tel.dire("essai", "Je parle à cette vitesse."); }, { nom: "Vitesse" })), E.parole === false ? el("p", { class: "doux" }, "Aucune voix française n'est installée sur ton téléphone. Les appels s'affichent en texte.") : null),
     section("La sonnerie", null, el("ul", { class: "liste" }, el("li", {}, pastilles([["fanal", "Fanal"], ["telephone", "Celle du téléphone"]], r.sonnerie, changer("sonnerie"), { nom: "Sonnerie" })), ligne("Sonner même en silencieux", "Comme un réveil", interrupteur(r.force, changer("force"), "Sonner même en silencieux")), ligne("Vibrer", null, interrupteur(r.vibrer, changer("vibrer"), "Vibrer"))), el("div", { class: "champ" }, el("span", { class: "etiquette" }, "Si je ne réponds pas"), pastilles([[0, "Une seule fois"], [1, "Rappeler 1 fois"], [2, "Rappeler 2 fois"]], r.rappels, changer("rappels"), { nom: "Rappels" }))),
-    section("Autorisations", null, listeDroits()), Ia.reglages ? Ia.reglages() : null,
+    Ia.reglages(), section("Autorisations", null, listeDroits()),
     section("Mes données", null, el("p", { class: "doux" }, "Tout est rangé dans ton téléphone. Fais une sauvegarde de temps en temps, surtout avant de changer d'appareil."), el("div", { class: "rangee" }, bouton("Sauvegarder", () => { enregistrer(); Pont.tel.exporter(); }, { classe: "bouton second" }), bouton("Restaurer", () => Pont.tel.importer(), { classe: "bouton second" })), bouton("Tout effacer", () => confirmer("Tout effacer ?", "Objectifs, notes, argent, blocs : tout sera supprimé de ce téléphone. Impossible de revenir en arrière.", "Tout effacer", () => { S = N.neuf(); for (const k of ["faucetpay", "adsterra", "github"]) Pont.tel.cle(k, ""); enregistrer(); aller("accueil"); dessiner(); }), { icone: "poubelle", classe: "bouton lien rouge" })),
     el("p", { class: "version" }, `Fanal, version ${E.version || 1}`, E.ecransAvant ? bouton("Revenir aux écrans d'avant", () => Pont.tel.ecrans("avant"), { classe: "bouton lien" }) : null)];
 }
 
 // ---------- Premier lancement ----------
+let debutant; // les choix du premier lancement, gardés si une autorisation change en route
 function bienvenue(etape = 0, v = { heure: "19:00", objectifs: ["20 pompes"] }) {
+  debutant = v;
   const suite = () => { if (etape < 3) return montrer(etape + 1); S.programmes = [B.programme("soir")]; S.programmes[0].heure = v.heure; S.objectifs.push(...v.objectifs.map((nom) => ({ id: N.id(), nom, type: "ouinon", jours: [...N.TOUS], cree: N.jourDe() }))); S.pret = true; enregistrer(); dessiner(); scrollTo(0, 0); }, montrer = (n) => { etape = n; $("#ecran").replaceChildren(...bienvenue(n, v)); scrollTo(0, 0); };
   const nom = saisie({ value: S.prenom, maxlength: 30, placeholder: "Ton prénom", "aria-label": "Ton prénom", autocapitalize: "words" }), autre = saisie({ maxlength: 60, placeholder: "Un autre objectif", "aria-label": "Un autre objectif" }), garder = (x) => { v.objectifs = x; };
   const E1 = [
@@ -208,17 +210,19 @@ function bienvenue(etape = 0, v = { heure: "19:00", objectifs: ["20 pompes"] }) 
 }
 
 // ---------- Dessin ----------
-const ECRANS = { accueil, objectif, projet, questions, argent, compte, blocs, programme, journal, jour, capsule, reglages };
+const ECRANS = { accueil, objectif, projet, questions, argent, compte, blocs, programme, journal, jour, capsule, reglages, ia: () => Ia.ecran() };
 function dessiner() {
   const [nom, i] = (location.hash.replace(/^#\/?/, "") || "accueil").split("/"), ecran = ECRANS[nom] ? nom : "accueil"; if (route !== (i ? `${ecran}/${i}` : ecran)) { Editeur.vider(); $("dialog.feuille[open]")?.fermer(); } route = i ? `${ecran}/${i}` : ecran;
   const actif = PARENT[ecran] || ecran; $("#ecran").dataset.route = S.pret ? ecran : "bienvenue"; $("#ecran").replaceChildren(...[S.pret ? ECRANS[ecran](i) : bienvenue()].flat().filter(Boolean)); $("#onglets").hidden = !S.pret;
   $("#onglets").replaceChildren(...ONGLETS.map(([r, texte, ic]) => el("button", { type: "button", class: r === "appel" ? "appeler" : "", "aria-current": r === actif ? "page" : null, "aria-label": texte, onclick: () => (r === "appel" ? choisirAppel() : aller(r)) }, el("span", {}, icone(ic)), r === "appel" ? null : texte)));
 }
 Pont.quand("releves", () => { L = Pont.releves(); if (N.relever(S, L)) sauver(); if (!$("dialog[open]") && !Appel.ouvert() && ["accueil", "argent", "compte"].includes(route.split("/")[0])) { const y = scrollY; dessiner(); scrollTo(0, y); } });
-Pont.quand("etat", () => { E = Pont.etat(); if (!$("dialog[open]") && !Appel.ouvert()) { if (!S.pret && $(".etapes-points")) { const n = document.querySelectorAll('.etapes-points .plein[style*="--p:1"]').length - 1; if (n === 3) $("#ecran").replaceChildren(...bienvenue(3, window.debutant || undefined)); } else dessiner(); } });
+Pont.quand("etat", () => { E = Pont.etat(); if (!$("dialog[open]") && !Appel.ouvert()) { if (!S.pret && $(".etapes-points")) { const n = document.querySelectorAll('.etapes-points .plein[style*="--p:1"]').length - 1; if (n === 3) $("#ecran").replaceChildren(...bienvenue(3, debutant)); } else dessiner(); } });
 Pont.quand("importe", (t) => { try { const x = JSON.parse(t); if (!x || !Array.isArray(x.objectifs) || !x.jours) throw 0; S = N.reparer(x); S.pret = true; enregistrer(); dessiner(); bulle("Sauvegarde restaurée."); } catch { bulle("Ce fichier n'est pas une sauvegarde de Fanal."); } });
+Pont.quand("sauve", (ok) => bulle(ok ? "Sauvegarde enregistrée." : "La sauvegarde n'a pas pu être enregistrée."));
+Pont.quand("installe", (ok) => ok || bulle("L'installation n'a pas marché. Réessaie dans un moment."));
 setInterval(() => { const s = appelSuivant(), d = $("#dans"); if (d && s && N.jourDe(new Date(s.t)) === N.jourDe()) d.textContent = `dans ${dureeCourte(s.t - Date.now())}`; }, 20000);
-if (demo !== null && demo !== false && demo !== "vide") remplirDemo();
+if (demo !== null && demo !== "vide") remplirDemo();
 /* Des données d'essai, seulement dans un navigateur, pour regarder les écrans. */
 function remplirDemo() {
   const j = N.jourDe(), h = hasard(3); Object.assign(S, { prenom: "Sam", pret: true, cree: N.decaler(j, -29), programmes: [B.programme("soir"), B.programme("dimanche")] }); S.objectifs = [["p", "20 pompes", 0.9], ["l", "Lire 10 pages", 0.6], ["e", "Boire de l'eau", 0.8, 8, "verres"]].map(([id, nom, t, cible, unite]) => ({ id, nom, type: cible ? "nombre" : "ouinon", cible, unite, jours: [...N.TOUS], cree: S.cree, t })); S.projets = [{ id: "s", nom: "Site de recettes", but: "Dix visiteurs par jour", etape: "Écrire la page d'accueil", etat: "actif", notes: [{ t: Date.now() - 9e7, texte: "La maquette est prête, reste le menu." }], blocs: [], cree: S.cree }, { id: "c", nom: "Chaîne de vidéos", but: "", etape: "", etat: "pause", notes: [], blocs: [], cree: S.cree }]; let x = 214; S.comptes[0].solde = 85; S.comptes[1].solde = 164.2;
@@ -227,4 +231,6 @@ function remplirDemo() {
 }
 poserMarges(); dessiner(); if (N.relever(S, L) && S.pret) sauver();
 if (E.appel) window.ouvrir((E.appel.decroche ? "decroche/" : "appel/") + E.appel.id);
-Pont.quand("appel", (d) => window.ouvrir((d.decroche ? "decroche/" : "appel/") + d.id));
+Pont.quand("appel", (d) => d && window.ouvrir((d.decroche ? "decroche/" : "appel/") + d.id));
+Pont.tel.pret(); // tout a démarré : ces écrans sont bons
+Ia.vider();

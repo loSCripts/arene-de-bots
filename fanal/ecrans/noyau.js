@@ -159,7 +159,7 @@
   const jourVide = () => ({ faits: {}, notes: [], mesures: {}, appels: [] });
   function neuf(t = horloge.maintenant()) {
     return { v: 1, prenom: "", cree: jourDe(t), pret: false, objectifs: [], projets: [], programmes: [], jours: {}, comptes: [{ id: "especes", nom: "Chez moi", genre: "especes", solde: 0 }, { id: "banque", nom: "Banque", genre: "banque", solde: 0 }],
-      mouvements: [], releves: {}, rappels: [], capsule: [], ouvertes: [], demandes: [], file: [], boites: {}, adsterra: { base: 0, depuis: null, deja: 0 },
+      mouvements: [], releves: {}, rappels: [], capsule: [], ouvertes: [], demandes: [], file: [], boites: {}, adsterra: { base: 0, depuis: null, deja: 0 }, ia: { reprise: 0 }, bilansIA: {},
       reglages: { voix: "", vitesse: 1, sonnerie: "fanal", force: false, vibrer: true, rappels: 2, ecoute: true } };
   }
   /* Accepte une ancienne sauvegarde ou un fichier abîmé : ce qui manque est remis à neuf, ce qui est là est gardé. */

@@ -247,7 +247,7 @@ def ecrans(cle, texte):
 if __name__ == "__main__":
     sortie = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent
     sortie.mkdir(parents=True, exist_ok=True)
-    ecrire = lambda nom, texte: (sortie / f"{nom}.svg").write_text(texte, "utf-8")
+    ecrire = lambda nom, texte: (sortie / f"{nom}.svg").write_text(texte, "utf-8", newline="\n")
     for cle, texte in (("etrave", "ÉTRAVE"), ("fanal", "FANAL")):
         s, titre = SYMBOLES[cle](), texte.capitalize()
         noir, long = svg([(NOIR, s[0]), (BLEU, s[1])], titre), cote_a_cote(s, texte, titre, 104, 128 if cle == "etrave" else 88)
@@ -256,12 +256,12 @@ if __name__ == "__main__":
     # Les pistes écartées, gardées pour comparer.
     pistes = sortie / "pistes"; pistes.mkdir(exist_ok=True)
     for cle, s, titre in (("etrave-b", disque(), "Étrave"), ("fanal-b", potence(), "Fanal"), ("fanal-c", phare(), "Fanal")):
-        (pistes / f"{cle}.svg").write_text(svg([(CLAIR, s[0]), (BLEU, s[1])], titre), "utf-8")
+        (pistes / f"{cle}.svg").write_text(svg([(CLAIR, s[0]), (BLEU, s[1])], titre), "utf-8", newline="\n")
     lettres = Lettres(120, 28, 25)
     f, accent, l = lettres.mot("ÉTRAVE", 18, {**SERRE, "AV": -2})
     xa, p = lettres.mot("ÉTRA", 18, SERRE)[2], lettres.p  # la lame passe entre le A et le V, deux lettres jumelles
     lame = [[(xa - 154 * p + 9, -34), (xa - 154 * p + 24, -34), (xa + 24 + 34 * p, 154), (xa + 9 + 34 * p, 154)]]
-    (pistes / "etrave-c.svg").write_text(svg([(CLAIR, bouger(f + accent, 20, 84)), (BLEU, bouger(lame, 20, 84))], "Étrave", round(l + 40), 256), "utf-8")
+    (pistes / "etrave-c.svg").write_text(svg([(CLAIR, bouger(f + accent, 20, 84)), (BLEU, bouger(lame, 20, 84))], "Étrave", round(l + 40), 256), "utf-8", newline="\n")
     if len(sys.argv) > 1:
         sys.exit()
     # Tout ce dont les applications ont besoin : écrans, icônes du site et icônes d'Android.

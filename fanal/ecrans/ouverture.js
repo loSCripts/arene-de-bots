@@ -54,7 +54,8 @@
     voile.addEventListener("pointerdown", () => { clearTimeout(sortie); sortir(140); }, { once: true });
   }
   window.ouverture = jouer;
-  jouer(false);
+  const appele = () => { try { return !!JSON.parse(window.Telephone?.etat?.() || "{}").appel; } catch { return false; } }; // le téléphone sonne : rien ne doit passer devant
+  if (!appele()) jouer(false);
   let parti = 0; // de retour après plus d'une minute : la version courte
-  document.addEventListener("visibilitychange", () => { if (document.hidden) parti = Date.now(); else if (parti && Date.now() - parti > 60000) jouer(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) parti = Date.now(); else if (parti && Date.now() - parti > 60000 && !appele()) jouer(true); });
 })();

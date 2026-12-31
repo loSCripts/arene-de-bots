@@ -184,13 +184,13 @@
     boite_reponse: { f: "boite", phrase: "Garder ma dernière réponse dans la boîte [boite]", champs: { boite: parmi("boite", "La boîte", { def: "réponse" }) }, faire: (b, x) => { x.S.boites[b.boite] = x.derniere.n ?? x.derniere.texte; x.sauver(); } },
 
     ia: { f: "ia", phrase: "Discuter avec l'IA de [sujet] pendant [minutes] minutes", champs: { sujet: texte("Le sujet", "ma journée : ce qui a marché, mes problèmes, mes idées"), minutes: chiffre("Minutes au maximum", 3, 1, 30), secours: liste("Questions préparées, si l'IA n'est pas disponible", ["Est-ce que tu as eu un problème aujourd'hui ?", "Qu'est-ce qu'on pourrait améliorer ?"]) }, faire: async (b, x) => {
-      const e = await x.ia.preparer(); if (x.fini) return; if (!e.ok) return secours(b, x, e);
+      const e = await x.ia.preparer(remplacer(b.sujet, x)); if (x.fini) return; if (!e.ok) return secours(b, x, e);
       const h = [], fin = x.maintenant().getTime() + b.minutes * 6e4;
       for (;;) {
-        let r; try { r = await x.ia.tour({ sujet: remplacer(b.sujet, x), historique: h, dernier: x.maintenant().getTime() > fin }); } catch (err) { return h.some(([q]) => q === "moi") ? (x.S.file.push({ id: N.id(), t: x.maintenant().getTime(), genre: "discussion", sujet: b.sujet, reponses: h }), x.sauver(), secours({ ...b, secours: b.secours.slice(0, 1) }, x, err)) : secours(b, x, err); }
+        const dernier = x.maintenant().getTime() > fin; let r; try { r = await x.ia.tour({ sujet: remplacer(b.sujet, x), historique: h, dernier }); } catch (err) { return x.fini ? undefined : h.some(([q]) => q === "moi") ? (x.S.file.push({ id: N.id(), t: x.maintenant().getTime(), genre: "discussion", sujet: b.sujet, reponses: h }), x.sauver(), secours({ ...b, secours: b.secours.slice(0, 1) }, x, err)) : secours(b, x, err); }
         if (x.fini) return;
         h.push(["fanal", r.texte]); for (const a of r.actions || []) await changer(x, a);
-        if (r.fin || x.maintenant().getTime() > fin) { await dire(x, r.texte); return; }
+        if (r.fin || dernier) { await dire(x, r.texte); return; }
         const q = await demander(x, r.texte, "texte", { long: true }); if (x.fini) return;
         if (!q) return; h.push(["moi", q.texte]);
       }
@@ -223,6 +223,42 @@
     return { ...a, plusTard: x.plusTard, aOuvrir: x.aOuvrir };
   }
 
+  // ---------- Des blocs venus d'ailleurs : l'IA peut en écrire ----------
+  /* Une valeur acceptable pour cette case, ou undefined. */
+  function valable(c, v, S) {
+    const parmiEux = (l) => (l.find((o) => o.id === v) || (v && N.trouver(l, String(v))))?.id;
+    switch (c.t) {
+      case "texte": return typeof v === "string" || typeof v === "number" ? String(v).slice(0, 400) : undefined;
+      case "nombre": return Number.isFinite(+v) && v !== "" && v !== null ? Math.min(c.max, Math.max(c.min, +v)) : undefined;
+      case "choix": return Object.hasOwn(c.options, v) ? v : undefined;
+      case "cases": return Array.isArray(v) ? v.filter((k) => Object.hasOwn(c.options, k)) : undefined;
+      case "liste": { const l = Array.isArray(v) ? v.filter((k) => typeof k === "string" && k.trim()).map((k) => k.trim().slice(0, 200)).slice(0, 30) : []; return l.length ? l : undefined; }
+      case "jours": return Array.isArray(v) ? [...new Set(v.map(Number).filter((k) => Number.isInteger(k) && k >= 0 && k < 7))] : undefined;
+      case "heure": return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : undefined;
+      case "condition": return v && Object.hasOwn(CONDITIONS, v.k) ? { k: v.k, ...cases(CONDITIONS[v.k].champs, v, S) } : undefined;
+      case "objectif": return parmiEux(S.objectifs); case "projet": return parmiEux(S.projets); case "compte": return parmiEux(S.comptes); case "programme": return parmiEux(S.programmes);
+      default: return typeof v === "string" ? v.slice(0, 40) : undefined;
+    }
+  }
+  const cases = (champs, v, S) => Object.fromEntries(Object.entries(champs || {}).map(([k, c]) => [k, valable(c, v[k], S) ?? structuredClone(c.def)]));
+  /* Garde seulement les blocs qui existent, avec des cases valables. */
+  function propre(l, S, niveau = 0) {
+    if (!Array.isArray(l) || niveau > 8) return [];
+    return l.filter((b) => b && Object.hasOwn(BLOCS, b.t)).slice(0, 80).map((b) => { const n = { t: b.t, ...cases(BLOCS[b.t].champs, b, S) }; for (const [k] of branches(n)) n[k] = propre(b[k], S, niveau + 1); return n; });
+  }
+  N.ACTIONS.programme_ecrire = (S, a) => {
+    const l = propre(typeof a.blocs === "string" ? JSON.parse(a.blocs) : a.blocs, S), nom = N.nettoyer(a.programme || "").slice(0, 40); if (!l.length || !nom) return null;
+    let p = S.programmes.find((x) => N.simple(x.nom) === N.simple(nom)); const neuf = !p; if (neuf) S.programmes.push((p = { id: N.id(), nom, actif: false, heure: "12:00", jours: [...N.TOUS], blocs: [] }));
+    p.blocs = l; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(a.heure || "")) { p.heure = a.heure; p.actif = true; } if (a.jours?.length) p.jours = valable({ t: "jours" }, a.jours);
+    return neuf ? `J'ai créé l'appel « ${p.nom} ».` : `J'ai réécrit l'appel « ${p.nom} ».`;
+  };
+  /* Le mode d'emploi des blocs, pour l'IA. */
+  function notice() {
+    const champ = ([k, c]) => `${k} (${c.t === "choix" || c.t === "cases" ? `${c.t === "cases" ? "liste parmi" : "parmi"} ${Object.keys(c.options).join(", ")}` : { texte: "texte", nombre: `nombre de ${c.min} à ${c.max}`, liste: "liste de textes", jours: "liste, 0 = dimanche", heure: "HH:MM", condition: "condition", mesure: "nom libre", boite: "nom libre" }[c.t] || `identifiant d'un ${c.t}, ou ""`})`;
+    const ligne = (nom, d, k) => `- ${nom} : ${d.phrase}${d.champs ? `. Cases : ${Object.entries(d.champs).map(champ).join(" ; ")}` : ""}${k?.length ? `. Listes de blocs : ${k.map(([n, t]) => `${n}${t ? ` (${t})` : ""}`).join(", ")}` : ""}`;
+    return `Notice des blocs. Un bloc est un objet { "t": son nom, …ses cases, …ses listes de blocs }. Dans un texte, {prenom}, {jour}, {heure}, {argent}, {fictif}, {faits}, {serie}, {reponse}, {nombre} ou {nom d'une boîte} sont remplacés.\n${Object.entries(BLOCS).map(([t, d]) => ligne(t, d, t === "choix" ? [["c0", "si la première option est choisie"], ["c1", "la deuxième"], ["c2", "et ainsi de suite"]] : branches({ t }))).join("\n")}\n\nConditions du bloc « si », écrites { "k": son nom, …ses cases } :\n${Object.entries(CONDITIONS).map(([k, d]) => ligne(k, d)).join("\n")}`;
+  }
+
   // ---------- Programmes tout faits ----------
   const c = creer;
   const MODELES = {
@@ -233,5 +269,5 @@
   };
   const programme = (m) => { const { nom, heure: h, jours, blocs } = MODELES[m]; return { id: N.id(), nom, actif: m !== "vide", heure: h, jours: [...jours], blocs: blocs() }; };
 
-  racine.Blocs = { FAMILLES, RANGER, CONDITIONS, BLOCS, MAGIQUES, MODELES, creer, branches, executer, appeler, programme, remplacer, demander };
+  racine.Blocs = { FAMILLES, RANGER, CONDITIONS, BLOCS, MAGIQUES, MODELES, creer, branches, propre, notice, executer, appeler, programme, remplacer, demander };
 })(globalThis);

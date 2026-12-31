@@ -12,7 +12,7 @@ const Appel = (() => {
       el("div", { class: "appel-dit" }, el("p", { class: "appel-texte", "aria-live": "polite" }), el("p", { class: "appel-moi" })), el("div", { class: "appel-reponses" }), el("div", { class: "appel-bas" }));
     document.body.append(ecran); document.body.classList.add("en-appel"); ecran.focus();
   }
-  function fermer() { clearInterval(horloge); ecran?.remove(); ecran = null; document.body.classList.remove("en-appel"); }
+  function fermer() { clearInterval(horloge); if (ecran) tel.appel("range"); ecran?.remove(); ecran = null; document.body.classList.remove("en-appel"); }
   const texte = (t) => { const p = $(".appel-texte", ecran); p.textContent = typo(t); p.classList.toggle("long", t.length > 90); };
   const moi = (t) => { $(".appel-moi", ecran).textContent = t ? `« ${t} »` : ""; };
   const reponses = (...x) => $(".appel-reponses", ecran).replaceChildren(...x.flat().filter(Boolean));
@@ -21,8 +21,8 @@ const Appel = (() => {
 
   // ---------- Il sonne ----------
   function sonner(p) {
-    ouvrir(p); mode("sonne"); texte("Fanal t'appelle"); moi(""); $(".appel-moi", ecran).textContent = p.nom;
-    bas(gros("tel", "Refuser", "rouge raccroche", () => { tel.appel("refuse"); fermer(); }), gros("horloge", "Dans 10 min", "gris", () => { tel.rappeler(p.id, 10); tel.appel("refuse"); fermer(); bulle("Je te rappelle dans 10 minutes."); }), gros("tel", "Répondre", "bleu", () => commencer(p)));
+    Ia.reveiller(p); ouvrir(p); mode("sonne"); texte("Fanal t'appelle"); moi(""); $(".appel-moi", ecran).textContent = p.nom;
+    bas(gros("tel", "Refuser", "rouge raccroche", () => { tel.appel("refuse"); Ia.finir(); fermer(); }), gros("horloge", "Dans 10 min", "gris", () => { tel.rappeler(p.id, 10); tel.appel("refuse"); Ia.finir(); fermer(); bulle("Je te rappelle dans 10 minutes."); }), gros("tel", "Répondre", "bleu", () => commencer(p)));
   }
 
   // ---------- Parler et écouter ----------
@@ -72,15 +72,26 @@ const Appel = (() => {
       E.micro && E.ecoute ? el("button", { type: "button", class: "rond", "aria-label": "Micro", "aria-pressed": String(micro), onclick: () => { micro = !micro; rendre({ repeter: true }); } }, icone("micro")) : null, rond("tel", "Raccrocher", () => raccrocher(), { classe: "rouge raccroche" }));
   }
 
+  /* Pendant que l'IA réfléchit : un petit mot, et la flamme respire. Raccrocher coupe l'attente. */
+  let abandonner = null, dernierMot = 0; const MOTS = ["D'accord.", "Je vois.", "Hmm.", "Ok.", "Je réfléchis."];
+  async function patienter(travail, mot) {
+    if (!ecran) throw { raison: "arret" };
+    mode("pense"); reponses(); const arret = new Promise((_, non) => (abandonner = () => non({ raison: "arret" }))), fini = Promise.race([travail, arret]); let la = false; fini.then(() => (la = true), () => (la = true));
+    await Promise.race([fini.catch(() => {}), new Promise((ok) => setTimeout(ok, 700))]);
+    if (!la && ecran && !pause) { await voix.dire(mot || MOTS[(dernierMot = (dernierMot + 1 + Math.floor(Math.random() * (MOTS.length - 1))) % MOTS.length)]); if (!la) mode("pense"); }
+    try { return await fini; } finally { abandonner = null; }
+  }
+  const ia = { ...Ia, preparer: (s) => (Ia.prete() ? patienter(Ia.preparer(s), "Une seconde, je me connecte.").catch(() => ({ ok: false, raison: "panne" })) : Ia.preparer(s)), tour: (o) => patienter(Ia.tour(o)) };
+
   // ---------- L'appel ----------
-  const raccrocher = () => B.appeler.arreter?.("raccroche");
+  const raccrocher = () => { B.appeler.arreter?.("raccroche"); abandonner?.(); };
   async function commencer(p, o = {}) {
-    if (enCours) return; E = Pont.etat(); ouvrir(p); tel.appel(o.essai ? "essai" : "decroche"); const debut = Date.now(); micro = true;
+    if (enCours) return; E = Pont.etat(); Ia.reveiller(p); ouvrir(p); tel.appel(o.essai ? "essai" : "decroche"); const debut = Date.now(); micro = true;
     horloge = setInterval(() => { if (ecran) $("time", ecran).textContent = minutes(Date.now() - debut); }, 500);
     bas(rond("tel", "Raccrocher", raccrocher, { classe: "rouge raccroche" }));
     let r; enCours = p; const avant = JSON.stringify(S);
-    try { r = await B.appeler(S, p, { voix, ia: Ia, tel: { vibrer: () => tel.vibrer(), son: (s) => tel.son(s), prevenir: (t, n) => tel.prevenir(t, n) }, L: () => L, sauver: o.essai ? () => {} : sauver, essai: o.essai }); }
-    finally { enCours = null; tel.taire(); tel.silence(); tel.appel("fin"); }
+    try { r = await B.appeler(S, p, { voix, ia, tel: { vibrer: () => tel.vibrer(), son: (s) => tel.son(s), prevenir: (t, n) => tel.prevenir(t, n) }, L: () => L, sauver: o.essai ? () => {} : sauver, essai: o.essai }); }
+    finally { enCours = null; tel.taire(); tel.silence(); tel.appel("fin"); Ia.finir(); }
     if (o.essai) { S = N.reparer(JSON.parse(avant)); }
     if (r.plusTard && !o.essai) tel.rappeler(p.id, r.plusTard);
     if (r.aOuvrir && !o.essai && r.etat === "fini") tel.ouvrir(r.aOuvrir);
@@ -102,6 +113,8 @@ const Appel = (() => {
     const v = el("div", { class: "en-pause" }, el("p", {}, "Appel en pause"), bouton("Reprendre", () => finir(true)), bouton("Raccrocher", () => finir(false), { classe: "bouton second" }));
     tel.taire(); tel.silence(); ecran.append(v);
   });
+  Pont.quand("fini", () => { if (!enCours) { Ia.finir(); fermer(); } }); // plus personne au bout du fil : refusé dans la notification, ou sonnerie finie
+  Pont.quand("raccroche", () => enCours && raccrocher());
   Pont.quand("volume", (v) => ecran?.style.setProperty("--volume", v));
   return { sonner, commencer, enCours: () => !!enCours, ouvert: () => !!ecran, fermer: () => { if (!enCours) fermer(); }, raccrocher };
 })();

@@ -1,9 +1,10 @@
 """Prépare les résultats pour l'application du téléphone. Usage : python -m arene.appli DOSSIER [--etat DOSSIER]"""
 import argparse
-import hashlib
 import shutil
 import time
 from pathlib import Path
+
+from outils import ecrans
 
 from . import bilan, moteur
 from .cerveaux import apprenti
@@ -40,8 +41,7 @@ def version():
 
 def interface():
     """La liste des écrans et leur empreinte : l'application Android s'en sert pour se mettre à jour sans réinstaller."""
-    fichiers = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(SOURCE.iterdir()) if f.suffix in (".html", ".css", ".js") and f.name != "sw.js"}
-    return {"version": hashlib.sha256("".join(fichiers.values()).encode()).hexdigest()[:16], "fichiers": fichiers}
+    return ecrans.liste(SOURCE, sauf=("sw.js",))
 
 
 def resume():
