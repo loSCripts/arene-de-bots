@@ -4,7 +4,7 @@
  "statut": "en_cours",
  "debut": 1798733247275,
  "fin": 1799338047275,
- "vu_jusqua": 1798740600000,
+ "vu_jusqua": 1798741200000,
  "dernier_creneau": 0,
  "config": {
   "capital_par_bot": 1000,
@@ -3620,5 +3620,5 @@
    "arret": null
   }
  },
- "dernier_passage": 1798740725219
+ "dernier_passage": 1798741240355
 }
