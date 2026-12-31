@@ -4,9 +4,10 @@ python -m recherche.donnees     télécharge tout (environ 20 s)
 
 Actions, secteurs et indices américains : Yahoo Finance, depuis 1970 au mieux.
 """
-import json
+import io
 import sys
 import time
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +19,8 @@ YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
 INDICES = ["^GSPC", "^NDX", "^IXIC", "^DJI", "^RUT", "SPY", "QQQ", "IWM", "DIA", "EFA", "EEM", "EWJ", "EWG", "EWU", "EWZ", "EWY", "FXI", "INDA"]
 PAYS = "ECH EEM EFA EPHE EPP EWA EWC EWG EWH EWI EWJ EWL EWM EWO EWP EWQ EWS EWT EWU EWY EWZ EZA FXI GXG IDX ILF QQQ RSX SPY THD".split()
 FONDS = "MDY IEV ILF EPP EDV SHY EFA IEF VNQ GSG AGG SPY EEM TLT GLD".split()  # actions, obligations, immobilier, matières premières
+# Bourses étrangères, gardées pour le contre-examen
+MONDE = "^N225 ^FTSE ^GDAXI ^FCHI ^HSI ^AXJO ^GSPTSE ^SSMI ^IBEX ^AEX ^BFX ^KS11 ^TWII ^BSESN ^STI ^JKSE ^MXX ^BVSP ^NZ50 FTSEMIB.MI ^ATX ^KLSE ^OMX".split()
 SECTEURS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY", "XLRE", "XLC", "SMH", "IBB"]
 # Les grandes entreprises américaines du début des années 2000, gagnantes comme perdantes : choisies sans regarder la suite.
 GRANDES_2000 = """MSFT GE CSCO XOM WMT INTC C IBM ORCL PFE HD KO T MRK BMY JNJ AIG PG VZ JPM BAC TXN QCOM ABT AMGN LLY CVX WFC MO DIS HPQ F GM PEP AXP MCD
@@ -52,7 +55,32 @@ def _garder(dossier, nom, **colonnes):
     np.savez_compressed(CACHE / dossier / f"{nom.replace('^', '_').replace('=', '_')}.npz", **colonnes)
 
 
-def actions():
+def francais(nom):
+    """Rendements quotidiens des secteurs américains depuis 1926, entreprises disparues comprises (Kenneth French, Dartmouth).
+
+    Rend les jours, les colonnes et les valeurs en fraction ; nan quand un secteur n'existe pas encore."""
+    f = CACHE / "french" / f"{nom}.npz"
+    if not f.exists():
+        r = _client.get(f"https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/{nom}_CSV.zip")
+        r.raise_for_status()
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        jours, valeurs, titres = [], [], None
+        for ligne in z.read(z.namelist()[0]).decode("latin-1").splitlines():
+            c = [x.strip() for x in ligne.split(",")]
+            if len(c[0]) == 8 and c[0].isdigit():
+                jour = int(np.datetime64(f"{c[0][:4]}-{c[0][4:6]}-{c[0][6:]}", "D").astype(int))
+                if jours and jour <= jours[-1]:
+                    break  # deuxième tableau du fichier : les mêmes secteurs, calculés autrement
+                jours.append(jour)
+                valeurs.append([float(x) for x in c[1:] if x])
+            elif not jours and c[0] == "" and len(c) > 2:
+                titres = c[1:]
+        _garder("french", nom, jours=np.array(jours), titres=np.array(titres), valeurs=np.array(valeurs))
+    d = lire("french", nom)
+    return d["jours"], [str(t) for t in d["titres"]], np.where(d["valeurs"] <= -99, np.nan, d["valeurs"] / 100)
+
+
+def actions(liste=None):
     def un(s):
         try:
             d = _json(YAHOO + s.replace("^", "%5E"), period1=0, period2=int(time.time()), interval="1d", events="div,splits")["chart"]["result"][0]
@@ -71,7 +99,7 @@ def actions():
             return s, int(fini.sum())
         except Exception as e:
             return s, str(e)[:100]
-    tout = list(dict.fromkeys([*INDICES, *SECTEURS, *PAYS, *FONDS, *GRANDES_2000, *DIRECT]))
+    tout = list(dict.fromkeys(liste or [*INDICES, *SECTEURS, *PAYS, *FONDS, *GRANDES_2000, *DIRECT, *MONDE]))
     with ThreadPoolExecutor(4) as ex:
         r = dict(ex.map(un, tout))
     print("actions :", sum(isinstance(v, int) and v > 0 for v in r.values()), "gardées sur", len(tout), "| ratées :", {k: v for k, v in r.items() if isinstance(v, str)})

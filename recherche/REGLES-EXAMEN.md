@@ -87,3 +87,50 @@ dans `libres.py` avec les réglages trouvés dans leur code. Certains parient au
 **Non testés, et pourquoi** : freqtrade, Jesse, Hummingbot et OctoBot sont faits pour les cryptos. Les bots pilotés par une IA
 qui discute (TradingAgents, ai-hedge-fund, Vibe-Trading...) ne peuvent pas être testés honnêtement sur le passé : l'IA a déjà
 lu la suite de l'histoire. FinRL demande un entraînement lourd dont le résultat change d'une fois à l'autre.
+
+# Contre-examen, écrit après le premier examen et avant d'avoir regardé les nouveaux marchés
+
+*Écrit le 31/12/2026 à 19 h. Le premier examen a reçu un seul candidat sur 27 : OLMAR.*
+
+**Pourquoi un deuxième examen**
+
+- OLMAR achète ce qui vient de baisser. Or, dans notre liste de grandes entreprises, aucune n'a fait faillite : celles qui ont
+  disparu manquent. Le test lui fait donc un cadeau. De plus, il gagne moins que garder simplement les mêmes actions.
+- Dix autres n'échouent qu'aux épreuves 2 et 3 (« souvent » et « hasard ») : elles gagnent, protègent, supportent les frais
+  et ne dépendent pas d'un réglage. La vraie question est : servent-elles à quelque chose, comparées à ne rien faire ?
+
+**Candidats** : les 11 méthodes sur actions qui ont réussi les épreuves 1, 4, 5 et 6. Mêmes réglages, rien n'est retouché.
+
+**Marchés jamais regardés jusqu'ici**, deux par méthode :
+
+| Famille | Méthodes | Terrain A | Terrain B |
+|---|---|---|---|
+| Entrer et sortir du marché | Moyenne longue, Volatilité maîtrisée, Deux moyennes, Croisement de moyennes, Carver | toute la bourse américaine, 1926 à 1969 | 23 bourses étrangères depuis 1970 |
+| Choisir les titres | Élan, Rotation des secteurs (10 secteurs) ; Records, Formule prudente, Actions calmes, OLMAR (49 secteurs) | 1926 à 1969 | 1970 à 2026 |
+
+Les données américaines viennent de Kenneth French (université de Dartmouth) : elles **contiennent les entreprises disparues**
+et les dividendes. Les bourses étrangères sont comptées sans dividendes. Le Brésil commence en 1995 : avant, l'inflation
+folle fausse tout.
+
+**Simulation** : décision à la clôture, exécution à la clôture du lendemain, 0,20 % par ordre. L'argent qui attend rapporte le
+taux des bons du Trésor dans les données américaines, rien ailleurs. Avec 49 secteurs au lieu de 121 actions, la Formule
+prudente en garde 5 au lieu de 13. Faute de plus haut et plus bas du jour, le mouvement quotidien vaut 1,4 fois l'écart entre
+deux clôtures, comme dans l'étude de Zarattini et Antonacci.
+
+**Une méthode est confirmée si, sur ses deux terrains :**
+
+1. elle gagne après frais, et au moins 65 % des périodes de 12 mois sont positives ;
+2. à risque égal, elle gagne au moins autant que les mêmes titres gardés à parts égales (gain au-dessus des bons du Trésor,
+   divisé par l'agitation) ;
+3. sa pire baisse est plus petite.
+
+**L'équipe** : les méthodes confirmées, à parts égales, avec « Patient », qui achète tout le marché et ne fait rien. Patient est la
+référence : c'est la méthode la plus prouvée de toutes, elle ne passe pas d'examen.
+
+**Le chef d'équipe** (l'apprentissage) peut partager l'argent autrement : selon l'agitation de chacun sur un an, ou seulement
+entre ceux qui ont battu les bons du Trésor sur les 12 derniers mois (Ehsani et Linnainmaa, 2022). Il remplace les parts égales
+seulement si, à risque égal, il fait mieux de 10 % jusqu'en 2015 **et** encore mieux ensuite.
+
+**Les niveaux de risque** : Prudent mise la moitié, Équilibré la totalité, Offensif une fois et demie grâce à des fonds à levier,
+qui coûtent le taux des bons du Trésor plus 1,5 % par an sur la partie en plus. Offensif n'est gardé que s'il gagne au moins un
+point par an de plus qu'Équilibré, avec une pire baisse plus petite que celle du marché.

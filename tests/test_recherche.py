@@ -93,6 +93,33 @@ def test_indicateurs_de_qlib():
         assert np.isclose(X[t, i, rang(nom, 20)], v, rtol=2e-4, atol=2e-5), (nom, X[t, i, rang(nom, 20)], v)
 
 
+def test_argent_qui_attend_et_emprunt():
+    """Rien ne bouge : seuls comptent le taux de l'argent qui attend et celui de l'emprunt."""
+    C = np.full((253, 1), 100.0)
+    x = moteur.simuler(np.full((253, 1), 0.5), C, C, 0.0, interet=0.05, repos=0.04)["net"]
+    assert np.isclose(np.prod(1 + x), (1 + 0.5 * 0.04 / 252) ** 252, atol=2e-4), np.prod(1 + x)
+    x = moteur.simuler(np.full((253, 1), 1.5), C, C, 0.0, interet=np.full(253, 0.05), repos=0.04)["net"]
+    assert np.isclose(np.prod(1 + x), (1 - 0.5 * 0.05 / 252) ** 252, atol=3e-3), np.prod(1 + x)
+
+
+def test_equipe_et_chef():
+    """Deux membres : parts égales vérifiées à la main, et le chef ne regarde jamais la suite."""
+    from recherche import confirmation as c
+    h = np.random.default_rng(5)
+    net, taux = h.normal([0.0006, 0.0002], [0.01, 0.004], (900, 2)), np.full(900, 0.02)
+    net[0] = 0
+    fin = np.flatnonzero(m.fins_de_mois(JOURS[:900]))[0]
+    x = c.equipe(net, taux, JOURS[:900])
+    attendu = 0.5 * np.prod(1 + net[: fin + 1], 0).sum()
+    ecart = np.abs(0.5 - 0.5 * np.prod(1 + net[: fin + 1], 0) / attendu).sum() * c.FRAIS
+    assert np.isclose(np.prod(1 + x[: fin + 1]), attendu * (1 - ecart)), "parts égales"
+    for maniere in ("risque", "élan"):
+        entier = c.partage(net, taux, JOURS[:900], maniere)
+        for n in (400, 650, 800):
+            assert np.allclose(c.partage(net[:n], taux[:n], JOURS[:n], maniere)[: n - 1], entier[: n - 1]), (maniere, n)
+        assert np.all(entier.sum(1) <= 1 + 1e-9)
+
+
 def test_fin_de_mois_suit_le_calendrier():
     _, _, _, C = marche()
     f = m.fin_de_mois(C, JOURS, 1, 3)[:, 0]

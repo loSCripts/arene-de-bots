@@ -4,12 +4,13 @@ import numpy as np
 AN = 252  # jours de bourse par an
 
 
-def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, disparition=0.10):
+def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, disparition=0.10, repos=0.0):
     """Résultat net de chaque jour.
 
     poids[t] : part du capital voulue pour chaque actif, décidée avec la clôture du jour t et exécutée à l'ouverture de t+1.
     bande : on ne touche pas à une mise qui s'écarte de moins de 20 % de sa cible (évite des frais inutiles).
-    interet : coût annuel de l'argent emprunté, quand les mises dépassent 100 % du capital.
+    interet : coût annuel de l'argent emprunté, quand les mises dépassent 100 % du capital (un nombre, ou un taux par jour coté).
+    repos : ce que rapporte par an l'argent qui attend (même forme).
     disparition : perte supplémentaire si un actif cesse d'être coté alors qu'on le possède.
     """
     T, N = cloture.shape
@@ -20,6 +21,7 @@ def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, dispariti
         nuit, jour = np.where(existe, ouverture / avant - 1, 0.0), np.where(existe, cloture / ouverture - 1, 0.0)
     cibles = np.where(existe[1:], np.nan_to_num(poids[:-1]), 0.0)
     trous = ~existe.all(1)
+    emprunt, repos = np.broadcast_to(np.asarray(interet, float) / AN, T), np.broadcast_to(np.asarray(repos, float) / AN, T)
     w, net, tourne, brut = np.zeros(N), np.zeros(T), np.zeros(T), np.zeros(T)
     for t in range(1, T):
         gain = 1.0
@@ -34,7 +36,8 @@ def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, dispariti
         delta[np.abs(delta) <= bande * np.maximum(np.abs(cible), np.abs(w))] = 0.0
         tourne[t] = np.abs(delta).sum()
         w, gain = w + delta, gain * (1 - np.abs(delta) @ frais)
-        g = 1 + w @ jour[t] - max(0.0, np.abs(w).sum() - 1) * interet / AN
+        total = np.abs(w).sum()
+        g = 1 + w @ jour[t] - max(0.0, total - 1) * emprunt[t] + max(0.0, 1 - total) * repos[t]
         w, gain, brut[t] = w * (1 + jour[t]) / g, gain * g, np.abs(w).sum()
         net[t] = gain - 1
         if gain <= 0:
