@@ -4,12 +4,12 @@ import numpy as np
 AN = 252  # jours de bourse par an
 
 
-def simuler(poids, ouverture, cloture, frais, bande=0.2, portage=None, disparition=0.10):
+def simuler(poids, ouverture, cloture, frais, bande=0.2, interet=0.11, disparition=0.10):
     """Résultat net de chaque jour.
 
     poids[t] : part du capital voulue pour chaque actif, décidée avec la clôture du jour t et exécutée à l'ouverture de t+1.
     bande : on ne touche pas à une mise qui s'écarte de moins de 20 % de sa cible (évite des frais inutiles).
-    portage[t] : coût journalier (positif = payé par ceux qui parient à la hausse) par unité de mise.
+    interet : coût annuel de l'argent emprunté, quand les mises dépassent 100 % du capital.
     disparition : perte supplémentaire si un actif cesse d'être coté alors qu'on le possède.
     """
     T, N = cloture.shape
@@ -32,8 +32,7 @@ def simuler(poids, ouverture, cloture, frais, bande=0.2, portage=None, dispariti
         cout = np.abs(delta) @ frais
         w, gain, tourne[t] = w + delta, gain * (1 - cout), np.abs(delta).sum()
         jour = np.where(existe, cloture[t] / np.where(existe, ouverture[t], 1) - 1, 0.0)
-        porte = 0.0 if portage is None else np.nansum(w * portage[t])
-        g = 1 + w @ jour - porte
+        g = 1 + w @ jour - max(0.0, np.abs(w).sum() - 1) * interet / AN
         w, gain, brut[t] = w * (1 + jour) / g, gain * g, np.abs(w).sum()
         net[t] = gain - 1
         if gain <= 0:
@@ -65,24 +64,26 @@ def par_annee(net, jours):
     return {int(a): float(np.prod(1 + net[annees == a]) - 1) for a in np.unique(annees)}
 
 
-def jumeaux(poids, ouverture, cloture, tourne, frais, nombre=1000, graine=1, portage=None):
-    """Gain moyen de la méthode et de ses jumeaux : mêmes mises, mêmes durées, mais décalées à d'autres dates.
+def jumeaux(poids, cloture, nombre=1000, graine=1):
+    """Compare la méthode à ses jumeaux : mêmes mises, mêmes durées, mêmes frais, mais posées à d'autres dates.
 
-    Décaler toute la grille des mises garde leur forme (combien, combien de temps, combien d'ordres) et casse le seul lien
-    qui nous intéresse : avoir été investi au bon moment, sur le bon actif.
+    Décaler les dates garde tout (combien, combien de temps, combien d'ordres) et casse le seul lien qui nous intéresse :
+    avoir été investi au bon moment. Rend la part des jumeaux battus, à risque égal et en gain moyen.
     """
-    r = np.nan_to_num(cloture[1:] / cloture[:-1] - 1)
-    if portage is not None:
-        r = r - np.nan_to_num(portage[1:])
-    w = np.nan_to_num(poids[:-1])
-    actif = np.flatnonzero(np.abs(w).sum(1) > 0)
-    if len(actif) < 100:
-        return 0.0, np.zeros(nombre)
-    w, r = w[actif[0]:], r[actif[0]:]
-    vrai, hasard, T = (w * r).sum() / len(w), np.random.default_rng(graine), len(w)
-    ecarts = hasard.integers(30, T - 30, nombre)
-    faux = np.array([np.einsum("ij,ij->", w, np.roll(r, -int(e), axis=0)) / T for e in ecarts])
-    return vrai, faux
+    r = np.concatenate([np.zeros((1, cloture.shape[1])), cloture[1:] / cloture[:-1] - 1])
+    w = np.concatenate([np.zeros((1, cloture.shape[1])), np.nan_to_num(poids[:-1])])
+    debut = int(np.argmax(np.abs(w).sum(1) > 0))
+    w, r, C = w[debut:], np.nan_to_num(r[debut:]), cloture[debut:]
+    T, N = w.shape
+    naissance = np.argmax(np.isfinite(C), 0)
+    vie = np.isfinite(C).sum(0)
+    t, col = np.arange(T)[:, None], np.arange(N)
+    dedans = (t >= naissance) & (t < naissance + vie)
+    note = lambda x: (x.mean() / x.std() if x.std() > 0 else 0.0, x.mean())
+    vrai = note(np.einsum("ij,ij->i", w, r))
+    ecarts = np.random.default_rng(graine).integers(60, T - 60, nombre)
+    faux = np.array([note(np.einsum("ij,ij->i", w, np.where(dedans, r[np.minimum(naissance + (t - naissance + e) % np.maximum(vie, 1), T - 1), col], 0.0))) for e in ecarts])
+    return {"battus": float((faux[:, 0] < vrai[0]).mean()), "battus_gain": float((faux[:, 1] < vrai[1]).mean())}
 
 
 def volatilite(cloture, duree=90, an=365):
@@ -105,25 +106,3 @@ def ecart_type(x, duree, minimum=None):
         m = (s[i] - s[j]) / k
         v = np.maximum((s2[i] - s2[j]) / k - m * m, 0)
     return np.where(k >= minimum, np.sqrt(v), np.nan)
-
-
-def viser(poids, cloture, cible, plafond, an, duree=90, chacun=None):
-    """Règle la taille totale pour que l'agitation prévue du portefeuille atteigne `cible`, sans dépasser `plafond`.
-
-    Tient compte du fait que les actifs bougent ensemble. N'utilise que le passé.
-    """
-    w = np.nan_to_num(poids)
-    r = np.nan_to_num(np.concatenate([np.zeros((1, cloture.shape[1])), cloture[1:] / cloture[:-1] - 1]))
-    r = np.clip(r, -0.5, 0.5)
-    sortie = np.zeros_like(w)
-    for t in np.flatnonzero(np.abs(w).sum(1) > 0):
-        ici = np.flatnonzero(w[t])
-        passe = r[max(0, t - duree + 1) : t + 1][:, ici]
-        sigma = (passe @ w[t, ici]).std() * np.sqrt(an)
-        k = cible / sigma if sigma > 1e-6 else 0.0
-        x = w[t, ici] * k
-        if chacun:
-            x = np.clip(x, -chacun, chacun)
-        total = np.abs(x).sum()
-        sortie[t, ici] = x * min(1.0, plafond / total) if total else 0.0
-    return sortie

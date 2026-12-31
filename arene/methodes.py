@@ -100,34 +100,48 @@ def moyenne_longue(C, jours, duree=210):
     return _figer(np.where(np.isfinite(m), (C > m).astype(float), np.nan), fins_de_mois(jours))
 
 
-def elan(C, quand, regarde=252, saute=21, garde=5, filtre=200, eligible=None):
-    """Jegadeesh, Titman (1993) avec le filtre d'Antonacci (2014) : les `garde` plus forts, seulement s'ils montent vraiment."""
+def elan(C, quand, regarde=252, saute=0, garde=3, filtre=None, absolu=True, eligible=None):
+    """Jegadeesh, Titman (1993) ; pour les secteurs, Faber (2010) et Antonacci (2014) : les `garde` plus forts des 12 derniers
+    mois, et seulement ceux qui montent vraiment (`absolu`)."""
     passe = np.full_like(C, np.nan)
     passe[regarde:] = C[regarde - saute : len(C) - saute] / C[: len(C) - regarde] - 1
-    m = moyenne(C, filtre)
-    note = np.where(np.isfinite(passe) & np.isfinite(m), passe, np.nan)
-    if eligible is not None:
-        note = np.where(eligible, note, np.nan)
+    m = moyenne(C, filtre) if filtre else None
+    note = passe if eligible is None else np.where(eligible, passe, np.nan)
     choix = np.full_like(C, np.nan)
     for t in np.flatnonzero(quand):
         ligne = np.where(np.isfinite(C[t]), 0.0, np.nan)
         ok = np.flatnonzero(np.isfinite(note[t]))
-        meilleurs = ok[np.argsort(-note[t, ok])][:garde]
-        ligne[meilleurs[(note[t, meilleurs] > 0) & (C[t, meilleurs] > m[t, meilleurs])]] = 1.0
+        x = ok[np.argsort(-note[t, ok], kind="stable")][:garde]
+        if absolu:
+            x = x[note[t, x] > 0]
+        if m is not None:
+            x = x[C[t, x] > m[t, x]]
+        ligne[x] = 1.0
         choix[t] = ligne
     return _figer(np.where(np.isfinite(C), np.nan_to_num(choix), np.nan), quand)
 
 
-def formule_prudente(C, quand, garde=10, calme=0.5, regarde=252, saute=21, filtre=200, eligible=None):
-    """Blitz, van Vliet (2007, 2018) : d'abord la moitié la plus calme des actions, puis celles qui montent le plus."""
-    r = np.diff(np.log(C), axis=0, prepend=np.full((1, C.shape[1]), np.nan))
-    m1, m2 = moyenne(r, 756), moyenne(r * r, 756)
-    agite = np.where(np.isfinite(m1), np.sqrt(np.maximum(m2 - m1 * m1, 0)), np.nan)
-    if eligible is not None:
-        agite = np.where(eligible, agite, np.nan)
+def agitation(C, n):
+    """Écart-type des variations quotidiennes sur les n derniers jours."""
+    r = np.full_like(C, np.nan)
+    r[1:] = np.log(C[1:] / C[:-1])
+    m1, m2 = moyenne(r, n), moyenne(r * r, n)
+    return np.sqrt(np.maximum(m2 - m1 * m1, 0))
+
+
+def formule_prudente(C, quand, garde=13, calme=0.5, regarde=252, saute=21, memoire=756):
+    """Blitz, van Vliet (2007, 2018) : la moitié la plus calme des actions sur 3 ans, puis celles qui ont le plus monté."""
+    a = agitation(C, memoire)
     with np.errstate(invalid="ignore"):
-        limite = np.array([np.nanquantile(l, calme) if np.isfinite(l).any() else np.nan for l in agite])[:, None]
-        return elan(C, quand, regarde, saute, garde, filtre, eligible=agite <= limite)
+        limite = np.array([np.nanquantile(l, calme) if np.isfinite(l).any() else np.nan for l in a])[:, None]
+        return elan(C, quand, regarde, saute, garde, absolu=False, eligible=a <= limite)
+
+
+def calme(C, quand, n=21, cible=0.15, an=252):
+    """Moreira, Muir (2017) : chaque mois, miser à l'inverse de la variance du mois passé, sans dépasser 100 %."""
+    a = agitation(C, n) * np.sqrt(an)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return _figer(np.where(np.isfinite(a), np.minimum(1, (cible / a) ** 2), np.nan), quand)
 
 
 def rsi(C, n=2):
@@ -159,8 +173,8 @@ def rebond(C, seuil=10, filtre=200, sortie=5, duree=2):
     return f
 
 
-def fin_de_mois(C, jours, avant=4, apres=3):
-    """Lakonishok, Smidt (1988) : investi des derniers jours d'un mois aux premiers du suivant. Le calendrier est connu d'avance."""
+def fin_de_mois(C, jours, avant=1, apres=3):
+    """Lakonishok, Smidt (1988) : investi du dernier jour d'un mois au troisième du suivant. Le calendrier est connu d'avance."""
     m = (np.asarray(jours) * 86400).astype("datetime64[s]").astype("datetime64[M]").astype(int)
     T = len(m)
     rang, reste = np.zeros(T, int), np.zeros(T, int)

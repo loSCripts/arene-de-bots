@@ -1,0 +1,95 @@
+"""Le simulateur ne doit pas pouvoir tricher : calcul à la main, aucun regard vers le futur, hasard neutre."""
+import numpy as np
+
+from arene import methodes as m
+from recherche import moteur
+
+
+def marche(T=900, N=4, graine=0, derive=0.0003):
+    h = np.random.default_rng(graine)
+    C = 100 * np.exp(np.cumsum(h.normal(derive, 0.012, (T, N)), 0))
+    O = C * np.exp(h.normal(0, 0.003, (T, N)))
+    H, B = np.maximum(O, C) * 1.004, np.minimum(O, C) * 0.996
+    C[:150, 3] = O[:150, 3] = H[:150, 3] = B[:150, 3] = np.nan  # un titre coté plus tard
+    return O, H, B, C
+
+
+JOURS = np.arange(np.datetime64("2015-01-01"), np.datetime64("2022-01-01")).astype(int)
+JOURS = JOURS[(JOURS + 3) % 7 < 5][:900]  # jours de semaine
+
+
+def test_calcul_a_la_main():
+    # 1 titre. Signal au soir du jour 0, achat à l'ouverture du jour 1, vente à l'ouverture du jour 3.
+    C, O = np.array([[100.0], [110.0], [121.0], [120.0]]), np.array([[100.0], [105.0], [111.0], [118.0]])
+    w = np.array([[1.0], [1.0], [0.0], [0.0]])
+    r = moteur.simuler(w, O, C, 0.01)["net"]
+    assert np.allclose(r[0], 0)
+    assert np.allclose(r[1], (1 - 0.01) * (110 / 105) - 1)       # frais, puis hausse de l'ouverture à la clôture
+    assert np.allclose(r[2], 121 / 110 - 1)
+    part = 1.0
+    assert np.allclose(r[3], (118 / 121) * (1 - 0.01 * part) - 1)  # baisse de la nuit, puis frais de vente
+
+
+def test_levier_et_disparition():
+    C = O = np.array([[100.0], [100.0], [100.0]])
+    r = moteur.simuler(np.full((3, 1), 1.5), O, C, 0.0, interet=0.252)["net"]
+    assert np.allclose(r[1], -0.5 * 0.252 / 252)                 # intérêts seulement sur la moitié empruntée
+    C = O = np.array([[100.0], [100.0], [np.nan]])
+    r = moteur.simuler(np.full((3, 1), 1.0), O, C, 0.0)["net"]
+    assert np.allclose(r[2], -0.10)                              # titre disparu : sortie avec pénalité
+
+
+def test_aucun_regard_vers_le_futur():
+    """Couper l'histoire au jour t ne doit rien changer à ce qui a été décidé au jour t."""
+    O, H, B, C = marche()
+    mois = m.fins_de_mois(JOURS)
+    essais = {
+        "moyenne": lambda n: m.moyenne_longue(C[:n], JOURS[:n], 100), "tendance": lambda n: m.tendance(C[:n], (10, 40, 120)),
+        "couloirs": lambda n: m.couloirs(C[:n]), "records": lambda n: m.records(H[:n], B[:n], C[:n]), "elan": lambda n: m.elan(C[:n], mois[:n], 120, 5, 2),
+        "prudente": lambda n: m.formule_prudente(C[:n], mois[:n], 1, 0.5, 120, 10, 200), "rebond": lambda n: m.rebond(C[:n], 20, 60),
+        "calme": lambda n: m.calme(C[:n], mois[:n]), "tailles": lambda n: m.tailles(m.couloirs(C[:n]), m.agitation(C[:n], 21) * 16, 0.2),
+    }
+    for nom, f in essais.items():
+        entier = f(len(C))
+        assert np.nansum(np.abs(entier)) > 0, nom
+        for n in (300, 451, 612, 777, 899):
+            coupe = f(n)
+            # le dernier jour d'une histoire coupée peut être une fin de mois encore inconnue : on compare la veille
+            assert np.allclose(coupe[n - 2], entier[n - 2], equal_nan=True), (nom, n)
+
+
+def test_fin_de_mois_suit_le_calendrier():
+    _, _, _, C = marche()
+    f = m.fin_de_mois(C, JOURS, 1, 3)[:, 0]
+    investi = np.flatnonzero(f[:-1] == 1) + 1  # décidé la veille
+    d = JOURS.astype("datetime64[D]")
+    mois = d.astype("datetime64[M]")
+    for t in investi[3:-3]:
+        rang = (mois[:t + 1] == mois[t]).sum()
+        dernier = mois[t + 1] != mois[t]
+        assert rang <= 3 or dernier
+
+
+def test_le_hasard_est_neutre():
+    """Des mises tirées au sort ne battent pas leurs jumeaux ; un devin les bat tous."""
+    O, H, B, C = marche(graine=3)
+    C[:150, 3] = 100.0
+    h = np.random.default_rng(5)
+    parts = [moteur.jumeaux(np.repeat(h.integers(0, 2, (90, 4)), 10, 0) / 4.0, C, 200, g)["battus"] for g in range(12)]
+    assert 0.2 < np.mean(parts) < 0.8, parts
+    demain = np.append(C[1:] > C[:-1], np.zeros((1, 4), bool), 0) / 4.0
+    assert moteur.jumeaux(demain, C, 200)["battus"] == 1.0
+
+
+def test_mesures():
+    net = np.full(504, 0.001)
+    x = moteur.mesures(net, 252)
+    assert np.allclose(x["gain_an"], 1.001**252 - 1) and x["pire_baisse"] < 1e-12 and x["douze_mois_gagnants"] == 1.0
+    net[100] = -0.5
+    assert np.allclose(moteur.mesures(net, 252)["pire_baisse"], 0.5)
+
+
+if __name__ == "__main__":
+    for nom, f in list(globals().items()):
+        if nom.startswith("test_"):
+            f(); print("ok", nom)

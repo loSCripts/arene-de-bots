@@ -84,18 +84,31 @@ def noms(dossier):
     return sorted(p.stem for p in (CACHE / dossier).glob("*.npz"))
 
 
-def tableau(dossier, liste, champ="cloture", debut=None, fin=None, jours=None):
-    """Grille [jours × actifs]. Un trou reste un trou (nan) : jamais de prix inventé avant la cotation ou après la disparition."""
-    d = {n: lire(dossier, n) for n in liste}
-    if jours is None:
-        jours = np.unique(np.concatenate([x["jour"] for x in d.values()]))
-        jours = jours[(jours >= (debut or 0)) & (jours <= (fin or 10**9))]
-    m = np.full((len(jours), len(liste)), np.nan)
+def grille(liste, debut=None, copie=False):
+    """Prix [jours × titres] sur le calendrier de la bourse américaine : ouverture, haut, bas, clôture.
+
+    Avant la cotation, nan. Un jour isolé sans cotation garde le dernier prix.
+    copie : l'ouverture qui n'est qu'une copie de la clôture de la veille est remplacée par la clôture du jour.
+    """
+    jours = lire("actions", "^GSPC")["jour"]
+    jours = jours[jours >= (debut or 0)]
+    g = {k: np.full((len(jours), len(liste)), np.nan) for k in ("ouverture", "haut", "bas", "cloture")}
     for i, n in enumerate(liste):
-        ici = np.searchsorted(jours, d[n]["jour"])
-        bon = (ici < len(jours)) & (jours[np.minimum(ici, len(jours) - 1)] == d[n]["jour"])
-        m[ici[bon], i] = d[n][champ][bon]
-    return jours, m
+        d = lire("actions", n)
+        ici = np.searchsorted(jours, d["jour"])
+        bon = (ici < len(jours)) & (jours[np.minimum(ici, len(jours) - 1)] == d["jour"])
+        for k in g:
+            g[k][ici[bon], i] = d[k][bon]
+        c = g["cloture"][:, i]
+        cotes = np.flatnonzero(np.isfinite(c))
+        for t in range(cotes[0] + 1, cotes[-1]):
+            if not np.isfinite(c[t]):
+                for k in g:
+                    g[k][t, i] = c[t - 1]
+        if copie:
+            meme = np.append(False, np.abs(g["ouverture"][1:, i] / c[:-1] - 1) < 1e-6)
+            g["ouverture"][meme, i] = c[meme]
+    return jours, g
 
 
 if __name__ == "__main__":

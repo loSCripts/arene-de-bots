@@ -4,7 +4,8 @@
 choisir, sans s'en rendre compte, les réglages qui rendent le passé joli.
 
 *Modifiées une fois, le même soir et toujours avant le premier résultat : les cryptos sont abandonnées, donc les méthodes
-crypto sont retirées et deux études faites pour les actions sont ajoutées.*
+crypto sont retirées et deux études faites pour les actions sont ajoutées. Précisées ensuite, toujours avant le premier
+résultat : tailles des mises, réglages voisins, prix d'ouverture des vieux indices, mesure « à risque égal » du hasard.*
 
 ## Ce qu'on teste
 
@@ -22,7 +23,16 @@ Uniquement des méthodes déjà publiées, avec les réglages de leurs auteurs. 
 | Fin de mois | Être investi seulement autour du changement de mois | Lakonishok, Smidt, 1988 | indices |
 | Volatilité maîtrisée | Miser moins quand le marché s'agite | Moreira, Muir, 2017 | indices |
 
-La « formule prudente » est testée sans son critère sur les dividendes, faute de données gratuites fiables.
+La « formule prudente » est testée sans son critère sur les dividendes, faute de données gratuites fiables. « Élan » suit la
+version de Faber (2010) et d'Antonacci pour les secteurs : les 3 meilleurs sur 9, revus chaque mois.
+
+Toutes les méthodes sont jouées **à la hausse seulement** : quand le signal n'est pas bon, l'argent attend. Les réglages
+exacts et leurs voisins sont écrits dans `examen.py`, enregistré avant d'être lancé.
+
+## Les mises
+
+Toutes les méthodes sont jugées avec le même profil, **Équilibré** : jamais plus de 100 % du capital. Le profil Prudent joue
+la moitié de ces mises, le profil Agressif une fois et demie, avec un emprunt qui coûte 11 % par an.
 
 ## Sur quoi
 
@@ -41,6 +51,7 @@ La « formule prudente » est testée sans son critère sur les dividendes, faut
 ## Une simulation sévère
 
 - Décision avec la clôture d'un jour, achat **le lendemain** à l'ouverture. Jamais au prix qui a donné le signal.
+- Vieux indices : quand l'ouverture affichée n'est qu'une copie de la veille, l'achat se fait à la clôture du lendemain.
 - Coût par ordre : 0,20 % (frais, change et écart achat/vente).
 - Au-delà de 100 % du capital (levier) : 11 % d'intérêt par an sur la partie empruntée.
 - Les dividendes ne sont pas comptés, ce qui défavorise les actions. L'argent qui attend ne rapporte rien.
@@ -49,10 +60,12 @@ La « formule prudente » est testée sans son critère sur les dividendes, faut
 
 1. **Gagner** après frais dans l'étude **et** dans l'examen.
 2. **Gagner souvent** : au moins 75 % des périodes de 12 mois positives sur toute l'histoire, et 65 % dans l'examen.
-3. **Battre le hasard** : faire mieux que 95 % de 1 000 jumeaux qui ont les mêmes mises mais à d'autres dates.
+3. **Battre le hasard** : sur toute l'histoire et à risque égal (gain moyen divisé par l'agitation), faire mieux que 95 % de
+   1 000 jumeaux qui ont les mêmes mises mais à d'autres dates.
 4. **Ne pas dépendre d'un réglage** : au moins 80 % des réglages voisins gagnent aussi dans l'examen.
 5. **Supporter des frais doublés** : rester positive sur toute l'histoire.
-6. **Protéger** : pire baisse plus petite que celle du marché qu'elle suit.
+6. **Protéger** : sur toute l'histoire, pire baisse plus petite que celle du marché qu'elle suit (les mêmes titres, à parts
+   égales, gardés sans rien faire).
 
 Une méthode refusée n'est pas utilisée, même si elle a beaucoup gagné. Tout ce qui a été essayé est listé dans le
 rapport, réussites et échecs.
