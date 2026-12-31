@@ -194,7 +194,8 @@ def en_place(sortie, version, t):
 def modifier(demande, sortie, version, t, Claude):
     """Réalise la demande. Rend (fichiers à envoyer, texte), ou (None, explication) si ce n'est pas possible."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as racine:
-        racine, atelier = Path(racine), Path(racine) / "atelier"
+        racine = Path(racine).resolve()  # sous Windows, un nom de dossier raccourci ferait refuser les fichiers à Claude
+        atelier = racine / "atelier"
         r = commande("git", "clone", "-q", "--depth=1", "-c", "core.autocrlf=false", PUBLIC, racine / "public")
         if r.returncode:
             raise RuntimeError("le code de Fanal est introuvable : " + r.stderr[:200])
