@@ -1,0 +1,86 @@
+"""Prépare les résultats pour l'application du téléphone. Usage : python -m arene.appli DOSSIER [--etat DOSSIER]"""
+import argparse
+import shutil
+import time
+from pathlib import Path
+
+from . import bilan, moteur
+from .cerveaux import apprenti
+
+SOURCE = moteur.ETAT.parent / "appli"
+POINTS, ORDRES, ORDRES_PAR_BOT = 360, 80, 8
+
+
+def _alleger(liste, maximum):
+    """Garde au plus `maximum` éléments, régulièrement espacés, dernier compris."""
+    if len(liste) <= maximum:
+        return liste
+    return [liste[round(i * (len(liste) - 1) / (maximum - 1))] for i in range(maximum)]
+
+
+def _ordres(journal):
+    """Les derniers ordres de tous les bots, plus les derniers de chacun. Les raisons, souvent répétées, sont rangées à part."""
+    journal = sorted(journal, key=lambda l: -l["t"])
+    vus, garde = {}, []
+    for i, l in enumerate(l for l in journal if not l["bot"].startswith("tranquille")):
+        vus[l["bot"]] = vus.get(l["bot"], 0) + 1
+        if i < ORDRES or vus[l["bot"]] <= ORDRES_PAR_BOT:
+            garde.append(l)
+    motifs = {}
+    return [[l["t"], l["bot"], l["actif"], l["sens"], round(l["montant"], 2), l["prix"], round(l["gain"], 2),
+             motifs.setdefault(l["motif"], len(motifs))] for l in garde], list(motifs)
+
+
+def resume():
+    d = bilan.calculer()
+    if not d:
+        return {"maj": int(time.time() * 1000), "partie": None}
+    partie, courbes = moteur.lire_json(moteur.ETAT / "partie.json"), moteur.lire_lignes("courbes.jsonl")
+    config, prix = partie["config"], courbes[-1]["prix"] if courbes else {}
+    points = _alleger(courbes, POINTS)
+    bots = {}
+    for l in d["lignes"]:
+        b = partie["bots"][l["nom"]]
+        bots[l["nom"]] = {
+            **{k: l[k] for k in ("cerveau", "profil", "capital", "ordres", "arret")},
+            **{k: round(l[k], 3) for k in ("valeur", "pire_baisse_pct", "frais", "engage_pct")},
+            "especes": round(b["especes"], 4),
+            "valeurs": [l["capital"], *(round(c["valeurs"][l["nom"]], 2) for c in points)],
+            "positions": [[a, round(p["qte"] * prix[a], 2), round(p["qte"] * (prix[a] - p["entree"]), 2), p["entree"], prix[a], p["coupure"], p["qte"]]
+                          for a, p in b["positions"].items() if a in prix],
+        }
+    avis = {}
+    for a in moteur.lire_lignes("avis.jsonl"):
+        avis[a["cerveau"]] = {"t": a["t"], "niveaux": a["niveaux"], "raisons": a["raisons"]}
+    ordres, motifs = _ordres(moteur.lire_lignes("journal.jsonl"))
+    memoire, appris = moteur.lire_memoire(), {}
+    if "apprenti" in config["cerveaux"]:
+        joue = memoire["apprenti"]["maitre"]["joue"]
+        appris["apprenti"] = {"utilise": bool(apprenti.VITESSE[joue] > 0), "preuve": round(apprenti.candidat(memoire["apprenti"])[1], 2)}
+    if "ia_memoire" in config["cerveaux"]:
+        jeu = next((j for j in memoire["ia"]["jeux"] if j["id"] == memoire["ia"]["actif"]), None)
+        appris["lecons"] = jeu["lecons"] if jeu else []
+    return {
+        "maj": int(time.time() * 1000), "partie": d["partie"], "decisions": d["sante"]["decisions"], "actifs": moteur.tous_actifs(config), "duree_jours": config["duree_jours"],
+        "cerveaux": config["cerveaux"], "profils": config["profils"], "t": [partie["debut"], *(c["t"] for c in points)],
+        "bots": bots, "avis": avis, "ordres": ordres, "motifs": motifs, "appris": appris,
+        "verdicts": [{k: v[k] for k in ("cerveau", "verdict")} for v in d["verdicts"]],
+    }
+
+
+def publier(dossier):
+    """Copie l'application dans `dossier` et y ajoute les derniers résultats."""
+    dossier = Path(dossier)
+    if dossier.resolve() != SOURCE.resolve():
+        shutil.copytree(SOURCE, dossier, dirs_exist_ok=True, ignore=shutil.ignore_patterns("donnees.json"))
+    moteur.ecrire_json(dossier / "donnees.json", resume(), serre=True)
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("dossier")
+    a.add_argument("--etat", help="autre dossier d'état, pour la démonstration")
+    o = a.parse_args()
+    if o.etat:
+        moteur.ETAT = Path(o.etat).resolve()
+    publier(o.dossier)

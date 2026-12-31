@@ -70,7 +70,7 @@ def etat():
         noms = [f"{c}_{profil}" for c in config["cerveaux"]]
         series = [(bilan.variations_par_creneau(courbes, n), [c["frais"][n] for c in instants[1:]], capitaux[n]) for n in noms]
         zones[profil] = [[c["t"], *z] for c, z in zip(instants[1:], temoins.zone(series))]
-    return {**base, **d, "zones": zones, "cerveaux": config["cerveaux"], "apprentissage": apprentissage(config["cerveaux"]), "creneaux_total": int(config["duree_jours"] * 24 / config["decision_heures"])}
+    return {**base, **d, "zones": zones, "cerveaux": config["cerveaux"], "profils": config["profils"], "apprentissage": apprentissage(config["cerveaux"]), "creneaux_total": int(config["duree_jours"] * 24 / config["decision_heures"])}
 
 
 def fiche(nom):

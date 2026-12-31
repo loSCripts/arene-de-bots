@@ -117,7 +117,22 @@ details summary { cursor: pointer; font-weight: 600; }
 details dl { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; font-size: 14px; }
 details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); max-width: 70ch; }
 [hidden] { display: none !important; }
-@media (max-width: 820px) { .deux { grid-template-columns: 1fr; } .cadre { padding: 0 16px 48px; } .carte { padding: 16px; } nav { margin-left: 0; } details dl { grid-template-columns: 1fr; gap: 2px; } details dd { margin-bottom: 10px; } }
+.cadre.simple { max-width: 860px; }
+.resume h2 { font-size: 26px; line-height: 1.25; text-wrap: balance; }
+.resume p { margin-top: 10px; font-size: 16px; max-width: 62ch; }
+.resume .note { font-size: 15px; }
+.bots { list-style: none; margin: 16px 0 0; padding: 0; }
+.bots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--trait); }
+.bots li.temoin { background: var(--page); margin: 0 -20px; padding: 14px 20px; }
+.bots li.temoin + li { border-top-color: transparent; }
+.bots strong { font-size: 16px; }
+.bots .somme { text-align: right; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bots .somme small { display: block; font-size: 14px; font-weight: 400; color: var(--encre-2); }
+#conclusion p + p { margin-top: 10px; }
+#detail { margin-top: 16px; }
+#voir-detail { margin-top: 16px; padding: 11px 18px; }
+.alerte { background: var(--surface); border: 1px solid var(--grave); border-radius: 10px; padding: 14px 20px; }
+@media (max-width: 820px) { .deux { grid-template-columns: 1fr; } .cadre { padding: 0 16px 48px; } .carte { padding: 16px; } .bots li.temoin { margin: 0 -16px; padding: 14px 16px; } nav { margin-left: 0; } details dl { grid-template-columns: 1fr; gap: 2px; } details dd { margin-bottom: 10px; } }
 </style>
 </head>
 <body>
@@ -126,7 +141,7 @@ details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); 
     <h1>Arène de bots</h1>
     <span class="note" id="sous-titre">Argent fictif</span>
     <nav aria-label="Pages">
-      <button data-page="course" aria-current="page">Course</button>
+      <button data-page="course" aria-current="page">Accueil</button>
       <button data-page="reglages">Réglages</button>
     </nav>
   </header>
@@ -136,6 +151,24 @@ details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); 
       <h2>Aucune partie pour l'instant</h2>
       <p class="note">Une partie d'essai sert à vérifier que tout marche. Le départ officiel remet tout à zéro et lance la semaine qui compte.</p>
     </section>
+    <p class="alerte" id="alerte" role="alert" hidden></p>
+    <div id="accueil" hidden>
+      <section class="carte resume" style="margin-top:0">
+        <h2 id="bilan-titre"></h2>
+        <p id="bilan-argent"></p>
+        <p class="note" id="bilan-temps"></p>
+        <p class="note"><span id="budget"></span> <button class="lien" type="button" id="changer-budget">Changer le budget de la prochaine partie</button></p>
+      </section>
+      <section class="carte">
+        <div class="tete"><h2>Combien chaque bot possède</h2><p class="note">Du plus riche au moins riche. Un bot placé sous le témoin ne sert à rien : ne rien faire aurait été mieux.</p></div>
+        <div class="choix" id="profils-simples" role="group" aria-label="Niveau de risque"></div>
+        <p class="phrase" id="phrase-risque"></p>
+        <ol class="bots" id="bots"></ol>
+      </section>
+      <section class="carte"><div class="tete"><h2>Est-ce que ça marche ?</h2></div><div id="conclusion"></div></section>
+    </div>
+    <button class="bouton" type="button" id="voir-detail" aria-expanded="false" aria-controls="detail" hidden>Voir tout le détail</button>
+    <div id="detail" hidden>
     <div id="contenu" hidden>
       <dl class="tuiles" id="tuiles" style="margin:0"></dl>
       <div class="barre"><span id="lib-profil">Profil de risque</span><div class="choix" id="profils" role="group" aria-labelledby="lib-profil"></div></div>
@@ -184,6 +217,7 @@ details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); 
       <dt>Financement</dt><dd>Petit versement chaque heure entre ceux qui parient à la hausse et ceux qui parient à la baisse.</dd>
       <dt>Pire baisse</dt><dd>La plus grande perte entre un sommet et le creux qui a suivi.</dd>
     </dl></details></section>
+    </div>
   </main>
 
   <main id="reglages" hidden>
@@ -217,11 +251,12 @@ details dt { font-weight: 600; } details dd { margin: 0; color: var(--encre-2); 
 <script>
 const NOMS = { regles: "Règles", opinion: "Opinion", copie: "Copie", ia_rapide: "IA rapide", ia_reflechie: "IA réfléchie", ia_memoire: "IA à mémoire", apprenti: "Apprenti", tranquille: "Tranquille" };
 const PROFILS = { prudent: "Prudent", equilibre: "Équilibré", agressif: "Agressif" };
+const VERSIONS = { prudent: "prudente", equilibre: "équilibrée", agressif: "agressive" };
 const EFFORTS = { low: "Faible", medium: "Moyen", high: "Élevé", xhigh: "Très élevé", max: "Maximum" };
 const avis = (n) => { const m = Math.abs(n); return m === 0 ? "Neutre" : (m >= 2 ? "Forte " : m === 0.5 ? "Légère " : m === 1.5 ? "Nette " : "") + (n > 0 ? "hausse" : "baisse"); };
 const maj = (t) => t[0].toUpperCase() + t.slice(1);
 const $ = (id) => document.getElementById(id);
-let donnees = null, profil = "equilibre", config = null;
+let donnees = null, detail = false, profil = "equilibre", config = null;
 
 function el(nom, attributs = {}, ...enfants) {
   const e = document.createElement(nom);
@@ -237,7 +272,7 @@ function svg(nom, attributs, texte) {
 }
 const nombre = (x, d = 2, signe = false) => x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d, signDisplay: signe ? "exceptZero" : "auto" });
 const pct = (x, d = 2) => nombre(x, d, true) + " %";
-const dollars = (x, signe = false, d = 2) => nombre(x, d, signe) + " $";
+const dollars = (x, signe = false, d = 2) => nombre(x, d, signe) + "\u00a0$";
 const prix = (x) => x.toLocaleString("fr-FR", { maximumSignificantDigits: 6 }) + " $";
 const moment = (t) => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const symbole = (a) => a.split(":").pop();
@@ -264,6 +299,64 @@ function tuiles() {
     tuile("Dernier passage", enCours && retard > 60 ? el("span", { class: "etat" }, icone("grave"), duree) : duree, enCours && retard > 60 ? "Les réveils n'arrivent plus" : `${d.sante.passages} sur ${d.sante.attendus} attendus`),
   );
   $("sous-titre").textContent = `Argent fictif, partie ${d.partie.genre === "officielle" ? "officielle" : "d'essai"}`;
+}
+
+// Accueil : les mêmes résultats, en phrases, sans vocabulaire de bourse.
+const RESUMES = {
+  regles: ["Il regarde si le prix monte ou descend, puis il suit le mouvement.", "très faible"],
+  opinion: ["Il regarde si les actualités sont bonnes ou mauvaises.", "faible"],
+  copie: ["Il imite des traders qui gagnent.", "faible"],
+  ia_rapide: ["Claude donne son avis presque sans réfléchir.", "moyen"],
+  ia_memoire: ["Comme l'IA rapide, avec des leçons tirées de ses erreurs.", "moyen à élevé"],
+  ia_reflechie: ["Claude réfléchit longtemps avant de donner son avis.", "maximum"],
+  apprenti: ["Il écoute les autres et apprend à qui faire confiance.", "à part, car il apprend"],
+  tranquille: ["Il achète au départ, puis il ne fait plus rien."],
+};
+const rond = (x) => dollars(x, false, Number.isInteger(x) ? 0 : 2);
+const ecart = (l) => l.valeur - l.capital;
+const resultat = (l) => (Math.abs(ecart(l)) < 0.005 ? "ni gain ni perte" : `${ecart(l) > 0 ? "a gagné" : "a perdu"} ${dollars(Math.abs(ecart(l)))}`);
+const duree = (ms) => { const m = Math.max(0, Math.round(ms / 6e4)), h = Math.round(m / 60); return m < 1 ? "moins d'une minute" : m < 120 ? `${m} min` : h < 48 ? `${h} h` : `${Math.floor(h / 24)} jours`; };
+const liste = (noms) => (noms.length < 2 ? noms.join("") : noms.slice(0, -1).join(", ") + " et " + noms.at(-1));
+
+function choixRisque(id) {
+  $(id).replaceChildren(...Object.keys(donnees.zones).map((p) => el("button", { type: "button", "aria-pressed": String(p === profil), onclick: () => { profil = p; dessiner(); } }, PROFILS[p] || p)));
+}
+
+function accueil() {
+  const d = donnees, par = Object.fromEntries(d.lignes.map((l) => [l.nom, l])), bots = d.lignes.filter((l) => !l.nom.startsWith("tranquille"));
+  const enCours = d.partie.statut === "en_cours", essai = d.partie.genre !== "officielle", age = d.maintenant - d.partie.debut, jour = 864e5;
+  const gagnants = bots.filter((l) => ecart(l) >= 0.005).length, tete = bots[0], pTete = Object.keys(d.zones).find((p) => tete.nom.endsWith("_" + p)), repos = par[`tranquille_${pTete}`];
+  const verbe = enCours ? (gagnants > 1 ? "gagnent" : "gagne") : gagnants > 1 ? "ont gagné" : "a gagné";
+  const compte = gagnants === 0 ? `aucun bot ${enCours ? "ne gagne" : "n'a gagné"} d'argent` : gagnants === bots.length ? `les ${bots.length} bots ${verbe} de l'argent` : `${gagnants} bot${gagnants > 1 ? "s" : ""} sur ${bots.length} ${verbe} de l'argent`;
+  $("bilan-titre").textContent = (enCours ? "Pour l'instant, " : "Partie finie : ") + compte + ".";
+  $("bilan-argent").textContent = `Le meilleur est ${NOMS[tete.nom.slice(0, -pTete.length - 1)]}, en version ${VERSIONS[pTete] || pTete}. Parti avec ${rond(tete.capital)}, il a maintenant ${dollars(tete.valeur)}. `
+    + `Avec le même risque, le témoin qui ne fait rien a ${dollars(repos.valeur)}.` + (!gagnants && enCours && age < jour ? " Perdre un peu au début est normal : chaque achat coûte des frais." : "");
+  const silence = d.maintenant - d.partie.dernier_passage, total = Math.round((d.partie.fin - d.partie.debut) / jour), muet = enCours && silence > 36e5;
+  $("bilan-temps").replaceChildren(...[
+    essai ? `C'est une répétition, pour vérifier que tout marche.${enCours ? ` Elle tourne depuis ${duree(age)}.` : ""}` : enCours ? `C'est la vraie semaine : jour ${Math.min(Math.floor(age / jour) + 1, total)} sur ${total}.` : "C'était la vraie semaine.",
+    enCours ? (muet ? el("strong", {}, ` Attention, les bots dorment depuis ${duree(silence)}. Préviens Claude.`) : ` Les bots ont travaillé il y a ${duree(silence)}.`) : null].filter(Boolean));
+  const capitaux = [...new Set(d.lignes.map((l) => l.capital))];
+  $("budget").textContent = capitaux.length === 1 ? `Chaque bot a reçu ${rond(capitaux[0])} d'argent fictif.` : `Chaque bot a reçu entre ${rond(Math.min(...capitaux))} et ${rond(Math.max(...capitaux))} d'argent fictif.`;
+
+  choixRisque("profils-simples");
+  const r = d.profils?.[profil], lignes = d.lignes.filter((l) => l.nom.endsWith("_" + profil)), sommes = [...new Set(lignes.map((l) => l.capital))];
+  const part = (x) => (sommes.length === 1 ? rond(Math.round(sommes[0] * x * 100) / 100) : `${nombre(100 * x, 0)} % de son argent`);
+  $("phrase-risque").textContent = !r ? "" : `${PROFILS[profil]} : le bot mise au plus ${part(r.part_max)}${r.part_max > 1 ? ", en empruntant une partie" : ""}. Il s'arrête tout seul s'il ne lui reste que ${part(1 - r.arret)}.`;
+  $("bots").replaceChildren(...lignes.map((l) => {
+    const c = l.nom.slice(0, -profil.length - 1), [quoi, effort] = RESUMES[c], temoin = c === "tranquille";
+    return el("li", { class: temoin ? "temoin" : null },
+      el("div", {}, el("strong", {}, temoin ? "Le témoin (Tranquille)" : NOMS[c]), el("div", { class: "note" }, quoi + (effort ? ` Effort : ${effort}.` : "")),
+        l.arret ? el("div", { class: "note" }, "Ce bot s'est arrêté pour limiter la perte.") : null,
+        el("button", { class: "lien", type: "button", "aria-label": `Voir ses achats, ${l.titre}`, onclick: () => ouvrir(l.nom) }, "Voir ses achats")),
+      el("div", { class: "somme" }, dollars(l.valeur), el("small", {}, resultat(l))));
+  }));
+
+  const groupe = (v) => d.verdicts.filter((x) => x.verdict === v).map((x) => x.titre), [non, peut, oui, tot] = ["Éliminé", "À prolonger", "Prometteur", "Trop tôt"].map(groupe);
+  const phrase = (debut, noms) => (noms.length ? el("p", {}, el("strong", {}, debut + " : "), liste(noms) + ".") : null);
+  $("conclusion").replaceChildren(...(tot.length === d.verdicts.length
+    ? [el("p", {}, enCours ? "Trop tôt pour le dire. La première tendance arrive après 24 h, et la vraie réponse à la fin de la semaine." : "La partie a été trop courte pour le dire.")]
+    : [phrase("Ne marche pas, il perd ou fait moins bien que le témoin", non), phrase("Gagne, mais c'est peut-être de la chance", peut), phrase("Gagne bien mieux que le hasard, à revérifier plus longtemps", oui), phrase("Trop tôt pour le dire", tot),
+      el("p", { class: "note" }, "Jugé sur la version équilibrée de chaque bot." + (enCours ? " Ça peut encore changer jusqu'à la fin." : ""))]).filter(Boolean));
 }
 
 function courbes() {
@@ -448,13 +541,17 @@ async function ouvrir(nom) {
 }
 $("fiche").addEventListener("click", (e) => e.target === $("fiche") && $("fiche").close());
 
+const visible = () => !$("course").hidden && !$("detail").hidden;
 function dessiner() {
-  const d = donnees, partie = !!d.partie;
+  const d = donnees, partie = !!d.partie, ouvert = detail || !partie;
+  $("accueil").hidden = $("voir-detail").hidden = !partie; $("detail").hidden = !ouvert;
+  $("voir-detail").textContent = ouvert ? "Cacher le détail" : "Voir tout le détail"; $("voir-detail").setAttribute("aria-expanded", String(ouvert));
+  document.querySelector(".cadre").classList.toggle("simple", !ouvert && !$("course").hidden);
   $("vide").hidden = partie; $("contenu").hidden = !partie; $("apprentissage").hidden = !partie;
   if (partie) {
     if (!d.zones[profil]) profil = Object.keys(d.zones)[0];
-    $("profils").replaceChildren(...Object.keys(d.zones).map((p) => el("button", { type: "button", "aria-pressed": String(p === profil), onclick: () => { profil = p; dessiner(); } }, PROFILS[p] || p)));
-    tuiles(); if (!$("course").hidden) courbes(); grille(); verdicts(); apprentissage(); classement();
+    choixRisque("profils"); accueil();
+    tuiles(); if (visible()) courbes(); grille(); verdicts(); apprentissage(); classement();
   }
   sante();
 }
@@ -462,8 +559,8 @@ async function charger() {
   try {
     const r = await fetch("/api/etat"), d = await r.json();
     if (d.erreur) throw new Error(d.erreur);
-    donnees = d; dessiner();
-  } catch (e) { $("retour-action").textContent = `Le tableau de bord ne répond plus. Relance-le. (${e.message})`; }
+    donnees = d; $("alerte").hidden = true; dessiner();
+  } catch (e) { $("alerte").textContent = `Le tableau de bord ne répond plus. Ferme cette page et relance « Ouvrir le tableau de bord.bat ». (${e.message})`; $("alerte").hidden = false; }
 }
 
 async function chargerReglages() {
@@ -496,9 +593,12 @@ $("formulaire").addEventListener("submit", async (e) => {
 for (const b of document.querySelectorAll("nav button")) b.addEventListener("click", () => {
   for (const q of document.querySelectorAll("nav button")) { q.toggleAttribute("aria-current", false); $(q.dataset.page).hidden = q !== b; }
   b.setAttribute("aria-current", "page");
-  if (b.dataset.page === "reglages") chargerReglages(); else dessiner();
+  if (b.dataset.page === "reglages") chargerReglages();
+  if (donnees) dessiner();
 });
-let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => donnees?.partie && courbes(), 120); });
+$("voir-detail").addEventListener("click", () => { detail = !detail; dessiner(); });
+$("changer-budget").addEventListener("click", () => document.querySelector('[data-page="reglages"]').click());
+let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => donnees?.partie && visible() && courbes(), 120); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => donnees && dessiner());
 charger(); setInterval(charger, 20000);
 </script>

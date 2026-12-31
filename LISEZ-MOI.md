@@ -50,7 +50,7 @@ Donc ce qui améliore s'améliore aussi. Mais il y a trois limites :
 
 | Fichier | Effet |
 |---|---|
-| `Ouvrir le tableau de bord.bat` | Affiche la course, les réglages et la fiche de chaque bot |
+| `Ouvrir le tableau de bord.bat` | Affiche un accueil en phrases simples : qui gagne, combien chaque bot possède, et si ça marche. Le bouton « Voir tout le détail » montre les courbes et les tableaux |
 | `Envoyer les reglages.bat` | Envoie tes réglages sur GitHub, pour la partie suivante |
 | `Activer le secours PC.bat` | Fait tourner les bots sur ce PC au lieu de GitHub |
 | `Couper le secours PC.bat` | Arrête les bots sur ce PC |
@@ -76,24 +76,36 @@ Avant l'étape 8, vérifie après 24 h :
 - aucune décision de 4 h n'a été manquée ;
 - ton abonnement supporte les appels à l'IA (regarde ta consommation dans Claude avant et après).
 
-**Sur téléphone,** ouvre `RESULTATS.md` dans le dépôt : il est mis à jour à chaque passage.
+**Sur téléphone,** ouvre l'application (section 6) : elle est mise à jour à chaque passage. `RESULTATS.md`, dans le dépôt, dit la même chose en texte.
 
 **À la fin de la partie,** le réveil s'éteint tout seul. Pour en lancer une autre : onglet Actions, « 2 - Passage des bots », **Enable workflow**, puis Run workflow.
 
-## 6. Si GitHub ne marche pas : ton PC
+## 6. L'application du téléphone
+
+Elle montre en grand ce que tu as gagné, en vert, ou perdu, en rouge. Elle s'ouvre même sans connexion, avec les derniers résultats reçus.
+
+1. **Rends le dépôt public.** Settings, General, Danger Zone, Change visibility. L'offre gratuite de GitHub ne met en ligne que les dépôts publics. Tout le monde peut alors voir le code et les résultats, mais personne ne voit le jeton de l'IA.
+2. **Allume la page.** Settings, Pages, Source : **GitHub Actions**.
+3. **Lance un passage.** Onglet Actions, « 2 - Passage des bots », Run workflow.
+4. **Ouvre le lien** affiché dans Settings, Pages.
+5. **Mets-la sur ton écran d'accueil.** iPhone, dans Safari : Partager, puis « Sur l'écran d'accueil ». Android, dans Chrome : les trois points, puis « Installer ».
+
+Si tu passes sur le PC de secours, l'application s'arrête aux derniers résultats envoyés à GitHub.
+
+## 7. Si GitHub ne marche pas : ton PC
 
 Double-clique sur `Activer le secours PC.bat`. Windows lance alors un passage toutes les 15 minutes. Laisse le PC allumé, sans mise en veille.
 
 - Désactive d'abord « 2 - Passage des bots » sur GitHub (onglet Actions, menu « … », Disable workflow). Sinon les bots tourneraient aux deux endroits.
 - Une fois sur le PC, garde la partie sur le PC jusqu'à la fin.
 
-## 7. Ce que ça coûte
+## 8. Ce que ça coûte
 
 - **Prix et actualités :** gratuit, sans compte.
 - **IA :** elle utilise les limites de ton abonnement Claude. Compte 84 appels par semaine, et jusqu'à environ 133 quand l'IA à mémoire a des leçons en service. Pour réduire, décoche des cerveaux IA dans les réglages.
-- **GitHub :** un dépôt privé a droit à des minutes gratuites chaque mois. Sans moyen de paiement enregistré, GitHub bloque au lieu de facturer. La répétition de 24 h montrera la consommation réelle.
+- **GitHub :** gratuit pour un dépôt public. Un dépôt privé a droit à des minutes gratuites chaque mois, puis GitHub bloque au lieu de facturer si aucun moyen de paiement n'est enregistré.
 
-## 8. Lire le résultat
+## 9. Lire le résultat
 
 Le verdict se fait sur le profil Équilibré, avec une règle fixée avant le départ :
 
@@ -107,7 +119,7 @@ Un « jumeau au hasard » mise autant et au même moment que le bot, mais tire l
 
 **À quoi t'attendre.** Sur 28 semaines passées, « Règles · Équilibré » a perdu de l'argent 57 % du temps, et « Tranquille · Équilibré » 54 %. Une semaine négative est donc normale. Même « Prometteur » veut dire « on recommence en fictif », pas « on y met du vrai argent ».
 
-## 9. Quand tu as fini
+## 10. Quand tu as fini
 
 1. Arrête la partie : « 2 - Passage des bots », Run workflow, « arreter ».
 2. Supprime le secret `CLAUDE_CODE_OAUTH_TOKEN` dans Settings, Secrets and variables, Actions.

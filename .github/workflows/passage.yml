@@ -4,6 +4,9 @@ name: 2 - Passage des bots
 on:
   schedule:
     - cron: "7,22,37,52 * * * *" # minutes creuses : GitHub est surchargé aux heures rondes
+  push: # le PC de secours a envoyé des résultats, ou l'application a changé
+    branches: [main]
+    paths: ["etat/**", "appli/**", "arene/appli.py", ".github/workflows/passage.yml"]
   workflow_dispatch:
     inputs:
       action:
@@ -36,6 +39,8 @@ jobs:
   passage:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      appli: ${{ steps.appli.outputs.prete }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -79,6 +84,16 @@ jobs:
             git pull --quiet --rebase
           done
           exit 1
+      - name: Préparer l'application du téléphone
+        id: appli
+        if: steps.passage.outcome == 'success' || github.event_name != 'schedule'
+        run: |
+          python -m arene.appli "$RUNNER_TEMP/appli"
+          echo "prete=oui" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.appli.outputs.prete == 'oui'
+        with:
+          path: ${{ runner.temp }}/appli
       - name: Éteindre le réveil quand la partie est finie
         env:
           GH_TOKEN: ${{ github.token }}
@@ -93,3 +108,20 @@ jobs:
             echo "::error::Un cerveau n'a pas répondu normalement. Le passage est bien enregistré, le détail est dans RESULTATS.md."
             exit 1
           fi
+
+  # À part, avec le strict nécessaire comme droits : cette étape ne voit ni le jeton de Claude ni le code.
+  appli:
+    name: Mettre à jour l'application du téléphone
+    needs: passage
+    if: ${{ !cancelled() && needs.passage.outputs.appli == 'oui' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.envoi.outputs.page_url }}
+    steps:
+      - id: envoi
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
