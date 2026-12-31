@@ -1,7 +1,7 @@
 """Rejoue une méthode jour après jour sur les vrais prix, avec des coûts sévères, puis mesure ce qu'elle vaut."""
 import numpy as np
 
-AN = {"crypto": 365, "actions": 252}
+AN = 252  # jours de bourse par an
 
 
 def simuler(poids, ouverture, cloture, frais, bande=0.2, portage=None, disparition=0.10):

@@ -3,34 +3,47 @@
 Écrites le 31/12/2026, avant d'avoir calculé quoi que ce soit. Elles ne changent plus ensuite : c'est ce qui empêche de
 choisir, sans s'en rendre compte, les réglages qui rendent le passé joli.
 
+*Modifiées une fois, le même soir et toujours avant le premier résultat : les cryptos sont abandonnées, donc les méthodes
+crypto sont retirées et deux études faites pour les actions sont ajoutées.*
+
 ## Ce qu'on teste
 
 Uniquement des méthodes déjà publiées, avec les réglages de leurs auteurs. Rien d'inventé.
 
-| Méthode | Idée | Source |
-|---|---|---|
-| Cassure | Acheter ce qui dépasse ses plus hauts, sortir quand ça retombe. Neuf durées à la fois | Zarattini, Pagani, Barbon, 2025 |
-| Tendance | Suivre le sens des 1, 3 et 12 derniers mois | Moskowitz, Ooi, Pedersen, 2012 ; Hurst, Ooi, Pedersen, 2017 |
-| Moyenne longue | Rester investi au-dessus de la moyenne des 10 derniers mois, sinon attendre | Faber, 2007 |
-| Élan | Garder les plus forts des derniers mois, seulement s'ils montent | Jegadeesh, Titman, 1993 ; Antonacci, 2014 |
-| Rebond | Acheter une petite baisse brutale dans un marché qui monte | Connors, Alvarez, 2008 |
-| Fin de mois | Être investi seulement autour du changement de mois | Lakonishok, Smidt, 1988 |
-| Volatilité maîtrisée | Miser moins quand le marché s'agite | Moreira, Muir, 2017 |
-| Rente | Acheter la crypto et parier autant à la baisse, pour encaisser le financement sans dépendre du prix | He, Manela, Ross, von Wachter, 2022 |
+| Méthode | Idée | Source | Jugée sur |
+|---|---|---|---|
+| Moyenne longue | Rester investi au-dessus de la moyenne des 10 derniers mois, sinon attendre | Faber, 2007 | indices |
+| Tendance | Suivre le sens des 1, 3 et 12 derniers mois | Moskowitz, Ooi, Pedersen, 2012 ; Hurst, Ooi, Pedersen, 2017 | indices |
+| Couloirs | Acheter un secteur qui sort de son couloir par le haut, sortir par un seuil qui ne fait que monter | Zarattini, Antonacci, 2024 | secteurs |
+| Records | Acheter une action à son plus haut historique, sortir si elle recule de 10 fois son mouvement habituel | Wilcox, Crittenden, 2005 ; Zarattini, Pagani, Wilcox, 2025 | grandes actions |
+| Élan | Garder les plus forts des 12 derniers mois, seulement s'ils montent | Jegadeesh, Titman, 1993 ; Antonacci, 2014 | secteurs |
+| Formule prudente | Parmi les actions les plus calmes, garder celles qui montent | Blitz, van Vliet, 2007 et 2018 | grandes actions |
+| Rebond | Acheter une petite baisse brutale dans un marché qui monte | Connors, Alvarez, 2008 | indices |
+| Fin de mois | Être investi seulement autour du changement de mois | Lakonishok, Smidt, 1988 | indices |
+| Volatilité maîtrisée | Miser moins quand le marché s'agite | Moreira, Muir, 2017 | indices |
+
+La « formule prudente » est testée sans son critère sur les dividendes, faute de données gratuites fiables.
+
+## Sur quoi
+
+- **Indices** : S&P 500 depuis 1970, Nasdaq 100 depuis 1985.
+- **Secteurs** : les 9 secteurs de la bourse américaine, depuis fin 1998. Aucun n'a été choisi après coup.
+- **Grandes actions** : environ 130 grandes entreprises du début des années 2000, gagnantes comme perdantes, suivies à
+  partir de 2001. Il manque celles qui ont disparu depuis (Lehman, Enron...), ce qui embellit un peu les résultats.
+- **Contrôle seulement** : les actions qu'on peut suivre en direct aujourd'hui (Nvidia, Tesla...). On sait déjà qu'elles ont
+  gagné : un bon résultat sur elles ne prouve rien et ne compte pas.
 
 ## Les périodes
 
-- **Étude** : crypto jusqu'au 31/12/2021 ; actions et mélange jusqu'au 31/12/2015.
-- **Examen** : crypto depuis le 01/01/2022 ; actions et mélange depuis le 01/01/2016. Il contient la chute crypto de 2022,
-  le krach de 2020 et la baisse des actions de 2022.
+- **Étude** : jusqu'au 31/12/2015.
+- **Examen** : depuis le 01/01/2016. Il contient le krach de 2020 et la baisse de 2022.
 
 ## Une simulation sévère
 
 - Décision avec la clôture d'un jour, achat **le lendemain** à l'ouverture. Jamais au prix qui a donné le signal.
-- Coûts par ordre : 0,15 % en crypto, 0,20 % en actions et matières premières (frais et écart achat/vente).
-- Pari à la baisse ou levier : financement réellement payé, ou 11 % par an quand on ne le connaît pas.
+- Coût par ordre : 0,20 % (frais, change et écart achat/vente).
+- Au-delà de 100 % du capital (levier) : 11 % d'intérêt par an sur la partie empruntée.
 - Les dividendes ne sont pas comptés, ce qui défavorise les actions. L'argent qui attend ne rapporte rien.
-- Cryptos : à chaque date, seulement celles qui existaient et s'échangeaient beaucoup ce jour-là, disparues comprises.
 
 ## Pour être reçue, une méthode doit réussir les six épreuves
 
