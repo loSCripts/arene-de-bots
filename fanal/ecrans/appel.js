@@ -50,7 +50,7 @@ const Appel = (() => {
         off.push(Pont.quand("entendu", (d) => {
           if (fini || vides < 0) return;
           if (d.partiel) { clearTimeout(attente); clearTimeout(fin); moi([...morceaux, d.texte].join(" ")); return; }
-          if (d.texte) { morceaux.push(d.texte); moi(morceaux.join(" ")); if (!q.long || N.controle(morceaux.join(" "))) return rendre({ texte: morceaux.join(" ") }); attente = setTimeout(() => rendre({ texte: morceaux.join(" ") }), 2400); return ecouter(); }
+          if (d.texte) { morceaux.push(d.texte); moi(morceaux.join(" ")); if (!q.long || N.controle(morceaux.join(" "))) return rendre({ texte: morceaux.join(" ") }); attente = setTimeout(() => rendre({ texte: morceaux.join(" ") }), 1700); return ecouter(); }
           if (morceaux.length) return rendre({ texte: morceaux.join(" ") });
           if (d.erreur === "micro" || d.erreur === "service") { E = Pont.etat(); mode("attend"); vides = -99; return; } // pas d'écoute possible : les boutons restent
           if (++vides >= 2) rendre(null); else ecouter();

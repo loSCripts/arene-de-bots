@@ -147,10 +147,9 @@ class Boite:
         if self.git("ls-remote", "--heads", "origin", SORTIE).strip():
             self.git("fetch", "-q", "--depth=1", "origin", f"+refs/heads/{SORTIE}:refs/remotes/origin/{SORTIE}")
             self.git("worktree", "add", "-q", "--detach", str(self.sortie), f"origin/{SORTIE}")
-        else:
-            self.git("worktree", "add", "-q", "--detach", "--no-checkout", str(self.sortie))
-            self.git("checkout", "-q", "--orphan", "depart", ou=self.sortie)
-            self.git("rm", "-rq", "--cached", "--ignore-unmatch", ".", ou=self.sortie)
+        else:  # première fois : une branche vide
+            vide = self.git("commit-tree", self.git("hash-object", "-t", "tree", "-w", os.devnull).strip(), "-m", "Départ").strip()
+            self.git("worktree", "add", "-q", "--detach", str(self.sortie), vide)
 
     def git(self, *mots, ou=None, sur=True):
         r = subprocess.run(["git", "-c", "user.name=Fanal", "-c", "user.email=fanal@example.invalid", "-c", "core.autocrlf=false", *mots], cwd=ou or self.depot, capture_output=True, encoding="utf-8", errors="replace")
@@ -165,8 +164,8 @@ class Boite:
         if tete == self.tete:
             return []
         self.tete, l = tete, []
-        for nom in self.git("ls-tree", "-r", "--name-only", tete, "m/", "reveil/").split():
-            if nom in self.lus:
+        for nom in self.git("ls-tree", "-rz", "--name-only", tete, "m/", "reveil/").split("\0"):
+            if not nom or nom in self.lus:
                 continue
             self.lus.add(nom)
             try:
@@ -318,7 +317,7 @@ def principal():
             signe = time.time()
         if time.time() - signe > (APPEL if travail.en_appel else REPOS) and boite.ranger(attente):
             break
-        time.sleep(0.35)
+        time.sleep(0.2)
     travail.raccrocher()
     print(f"Fini après {time.time() - debut:.0f} s{', des messages attendent la fin du quota' if attente else ''}.")
 

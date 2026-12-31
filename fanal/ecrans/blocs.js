@@ -191,7 +191,7 @@
         if (x.fini) return;
         h.push(["fanal", r.texte]); for (const a of r.actions || []) await changer(x, a);
         if (r.fin || dernier) { await dire(x, r.texte); return; }
-        const q = await demander(x, r.texte, "texte", { long: true }); if (x.fini) return;
+        const q = await demander(x, r.texte, "texte", { long: true, brut: true }); if (x.fini) return; // brut : ici, c'est l'IA qui comprend les demandes
         if (!q) return; h.push(["moi", q.texte]);
       }
     } },

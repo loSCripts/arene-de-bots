@@ -20,7 +20,7 @@ const Ia = (() => {
     return false;
   }));
   async function lire(id) { const r = await appeler("GET", `contents/r/${id}.json?ref=${SORTIE}`); if (r.code !== 200) return null; try { const x = JSON.parse(decoder(JSON.parse(r.texte).content)); signe = Date.now(); return x; } catch { return null; } }
-  async function recevoir(id, ms, pas = 550) { for (const fin = Date.now() + ms; Date.now() < fin; await attendre(pas)) { const r = await lire(id); if (r) return r; } return null; }
+  async function recevoir(id, ms, pas = 400) { for (const fin = Date.now() + ms; Date.now() < fin; await attendre(pas)) { const r = await lire(id); if (r) return r; } return null; }
   const noterLimite = (r) => { S.ia.reprise = r.reprise; sauver(); tel.reveil(r.reprise + 6e4); return { raison: "limite", reprise: r.reprise }; };
   const traduire = ({ jours_semaine: js, dans_jours: dj, ...a }) => ({ ...a, ...(js?.length ? { jours: js } : dj !== undefined ? { jours: dj } : {}) });
 
