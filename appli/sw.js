@@ -1,5 +1,5 @@
 // Garde l'application et les derniers résultats sur le téléphone, pour l'ouvrir même sans réseau.
-const CACHE = "etrave-1";
+const CACHE = "etrave-2";
 const COQUILLE = ["./", "app.css", "app.js", "ouverture.js", "manifest.webmanifest", "icones/icone-192.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting())));

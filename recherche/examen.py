@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from arene import methodes as m
+from etrave import methodes as m
 from recherche import donnees, libres, moteur
 
 FRAIS, COUPURE = 0.002, int(np.datetime64("2016-01-01", "D").astype(int))

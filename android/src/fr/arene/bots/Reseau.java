@@ -16,10 +16,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -27,7 +27,7 @@ import org.json.JSONObject;
 /** Lit les résultats des bots et les prix publics. Aucun compte, aucune clé : seulement de la lecture. */
 final class Reseau {
     static final String SITE = "https://loscripts.github.io/arene-de-bots/";
-    private static final String PRIX = "https://api.hyperliquid.xyz/info";
+    private static final String COTES = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=itv&noform=1&partnerId=2&fund=0&exthrs=0&output=json&symbols=";
     private static final int DELAI = 8000, TAILLE_MAX = 4 << 20;
     private static final Object VERROU_ECRANS = new Object();
     private static long verifie = -1; // dernière fois que le site a confirmé que la copie est à jour
@@ -47,7 +47,7 @@ final class Reseau {
     private static HttpURLConnection ouvrir(String url) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(DELAI); h.setReadTimeout(DELAI); h.setUseCaches(false);
-        h.setRequestProperty("User-Agent", "ArenedeBots");
+        h.setRequestProperty("User-Agent", "Etrave/3 (application personnelle, lecture seule)");
         return h;
     }
 
@@ -71,19 +71,19 @@ final class Reseau {
 
     /** Les derniers résultats publiés par les bots, ou la copie gardée sur le téléphone si le réseau manque. */
     static synchronized Donnees donnees(Context c) throws IOException {
-        File f = new File(c.getFilesDir(), "donnees.json");
+        File f = new File(c.getFilesDir(), "bourse.json");
         SharedPreferences p = new Reglages(c).p;
         long t = SystemClock.elapsedRealtime();
         if (verifie >= 0 && t - verifie < 30_000 && f.exists()) return new Donnees(garde(f), false); // l'écran et le suivi partagent la même lecture
         try {
-            HttpURLConnection h = ouvrir(SITE + "donnees.json");
-            String marque = p.getString("marque", null);
+            HttpURLConnection h = ouvrir(SITE + "bourse.json");
+            String marque = p.getString("marque_bourse", null);
             if (marque != null && f.exists()) h.setRequestProperty("If-None-Match", marque);
             if (h.getResponseCode() != 304) {
                 byte[] o = lire(h);
                 new JSONObject(new String(o, StandardCharsets.UTF_8)); // on ne garde jamais une réponse abîmée
                 ecrire(f, o);
-                p.edit().putString("marque", h.getHeaderField("ETag")).apply();
+                p.edit().putString("marque_bourse", h.getHeaderField("ETag")).apply();
                 verifie = t;
                 return new Donnees(o, false);
             }
@@ -99,64 +99,46 @@ final class Reseau {
         try (InputStream e = new FileInputStream(f)) { return tout(e); }
     }
 
-    private static String demander(String corps) throws IOException {
-        HttpURLConnection h = ouvrir(PRIX);
-        h.setDoOutput(true); h.setRequestProperty("Content-Type", "application/json");
-        byte[] o = corps.getBytes(StandardCharsets.UTF_8);
-        h.setFixedLengthStreamingMode(o.length);
-        h.getOutputStream().write(o);
-        return new String(lire(h), StandardCharsets.UTF_8);
-    }
-
-    /** Le prix du moment de chaque actif : le milieu entre le meilleur acheteur et le meilleur vendeur. */
-    static Map<String, Double> prix(Set<String> actifs) throws IOException, JSONException {
-        Map<String, Double> m = new HashMap<>();
-        JSONObject actions = null;
-        for (String a : actifs) {
-            if (!a.matches("[A-Za-z0-9:]{1,20}")) continue;
-            if (a.startsWith("xyz:")) {
-                if (actions == null) actions = new JSONObject(demander("{\"type\":\"allMids\",\"dex\":\"xyz\"}"));
-                if (actions.has(a)) m.put(a, actions.getDouble(a));
-            } else {
-                JSONArray l = new JSONObject(demander("{\"type\":\"l2Book\",\"coin\":\"" + a + "\"}")).getJSONArray("levels");
-                m.put(a, (l.getJSONArray(0).getJSONObject(0).getDouble("px") + l.getJSONArray(1).getJSONObject(0).getDouble("px")) / 2);
-            }
+    /** Le dernier prix échangé et la clôture d'avant, pour chaque titre, en une seule demande. */
+    static Map<String, double[]> prix(Collection<String> titres) throws IOException, JSONException {
+        StringBuilder l = new StringBuilder();
+        for (String t : titres) if (t.matches("[A-Z]{1,5}(\\.[A-Z])?")) l.append(l.length() == 0 ? "" : "%7C").append(t);
+        JSONArray cotes = new JSONObject(new String(lire(ouvrir(COTES + l)), StandardCharsets.UTF_8)).getJSONObject("FormattedQuoteResult").getJSONArray("FormattedQuote");
+        Map<String, double[]> m = new HashMap<>();
+        for (int k = 0; k < cotes.length(); k++) {
+            JSONObject x = cotes.getJSONObject(k);
+            try { m.put(x.getString("symbol"), new double[] {nombre(x.optString("last")), nombre(x.optString("previous_day_closing"))}); }
+            catch (NumberFormatException e) { Log.w("Arene", "Prix illisible : " + x.optString("symbol")); } // ce titre garde son dernier prix publié
         }
         return m;
     }
 
-    static Calcul.Partie partie(byte[] octets) throws JSONException {
+    private static double nombre(String x) { return Double.parseDouble(x.replace(",", "")); }
+
+    /** Les résultats publiés, pour le montant par bot que tu as choisi. Les gains sont proportionnels : il suffit de tout multiplier. */
+    static Calcul.Partie partie(byte[] octets, double montant) throws JSONException {
         JSONObject d = new JSONObject(new String(octets, StandardCharsets.UTF_8));
-        if (d.isNull("partie")) return null;
+        if (d.isNull("bots")) return null;
+        double fois = montant / d.getDouble("capital");
         Calcul.Partie p = new Calcul.Partie();
-        JSONObject e = d.getJSONObject("partie");
-        p.debut = e.getLong("debut"); p.passage = e.getLong("dernier_passage"); p.enCours = "en_cours".equals(e.getString("statut"));
-        JSONObject bots = d.getJSONObject("bots");
+        p.debut = d.getString("debut"); p.capital = montant;
+        JSONArray t = d.getJSONArray("t"), s = d.getJSONArray("seances"), o = d.getJSONArray("ordres");
+        p.t = new long[t.length()]; p.seances = new long[s.length()][];
+        for (int k = 0; k < t.length(); k++) p.t[k] = t.getLong(k);
+        for (int k = 0; k < s.length(); k++) p.seances[k] = new long[] {s.getJSONArray(k).getLong(1), s.getJSONArray(k).getLong(2)};
+        JSONObject prix = d.getJSONObject("prix"), noms = d.getJSONObject("noms"), bots = d.getJSONObject("bots");
+        for (Iterator<String> i = prix.keys(); i.hasNext(); ) { String x = i.next(); p.prix.put(x, new double[] {prix.getJSONArray(x).getDouble(0), prix.getJSONArray(x).getDouble(1)}); }
+        for (Iterator<String> i = noms.keys(); i.hasNext(); ) { String x = i.next(); p.noms.put(x, noms.getString(x)); }
         for (Iterator<String> i = bots.keys(); i.hasNext(); ) {
-            Calcul.Bot b = new Calcul.Bot();
-            b.nom = i.next();
+            Calcul.Bot b = new Calcul.Bot(i.next());
             JSONObject x = bots.getJSONObject(b.nom);
-            b.cerveau = x.getString("cerveau"); b.profil = x.getString("profil"); b.panier = x.optString("panier", "mixte"); b.capital = x.getDouble("capital");
-            b.valeur = x.getDouble("valeur"); b.especes = x.getDouble("especes"); b.arret = !x.isNull("arret");
             JSONArray v = x.getJSONArray("valeurs"), l = x.getJSONArray("positions");
-            b.valeurs = new double[v.length()];
-            for (int k = 0; k < v.length(); k++) b.valeurs[k] = v.getDouble(k);
-            for (int k = 0; k < l.length(); k++) {
-                JSONArray y = l.getJSONArray(k); // actif, montant, gain, prix d'entrée, prix connu, coupure, quantité
-                Calcul.Position q = new Calcul.Position();
-                q.actif = y.getString(0); q.entree = y.getDouble(3); q.connu = y.getDouble(4); q.qte = y.getDouble(6);
-                if (!y.isNull(5)) q.coupure = y.getDouble(5);
-                b.positions.add(q); p.actifs.add(q.actif);
-            }
+            b.argent = fois * x.getDouble("argent"); b.valeurs = new double[v.length()];
+            for (int k = 0; k < v.length(); k++) b.valeurs[k] = fois * v.getDouble(k);
+            for (int k = 0; k < l.length(); k++) b.positions.add(new Calcul.Position(l.getJSONArray(k).getString(0), fois * l.getJSONArray(k).getDouble(1)));
             p.bots.add(b);
         }
-        JSONArray o = d.getJSONArray("ordres");
-        for (int k = 0; k < o.length(); k++) {
-            JSONArray y = o.getJSONArray(k);
-            Calcul.Ordre r = new Calcul.Ordre();
-            r.t = y.getLong(0); r.bot = y.getString(1); r.actif = y.getString(2); r.sens = y.getString(3);
-            p.ordres.add(r);
-        }
+        for (int k = 0; k < o.length(); k++) p.ordres.add(new Calcul.Ordre(o.getJSONArray(k).getString(0), o.getJSONArray(k).getString(2), o.getJSONArray(k).getDouble(3) > 0));
         return p;
     }
 

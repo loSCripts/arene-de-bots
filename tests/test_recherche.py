@@ -1,7 +1,8 @@
 """Le simulateur ne doit pas pouvoir tricher : calcul à la main, aucun regard vers le futur, hasard neutre."""
 import numpy as np
 
-from arene import methodes as m
+from etrave import equipe
+from etrave import methodes as m
 from recherche import libres as l
 from recherche import moteur
 
@@ -109,14 +110,14 @@ def test_equipe_et_chef():
     net, taux = h.normal([0.0006, 0.0002], [0.01, 0.004], (900, 2)), np.full(900, 0.02)
     net[0] = 0
     fin = np.flatnonzero(m.fins_de_mois(JOURS[:900]))[0]
-    x = c.equipe(net, taux, JOURS[:900])
+    x = equipe.equipe(net, taux, JOURS[:900])
     attendu = 0.5 * np.prod(1 + net[: fin + 1], 0).sum()
     ecart = np.abs(0.5 - 0.5 * np.prod(1 + net[: fin + 1], 0) / attendu).sum() * c.FRAIS
     assert np.isclose(np.prod(1 + x[: fin + 1]), attendu * (1 - ecart)), "parts égales"
     for maniere in ("risque", "élan"):
-        entier = c.partage(net, taux, JOURS[:900], maniere)
+        entier = equipe.partage(net, taux, JOURS[:900], maniere)
         for n in (400, 650, 800):
-            assert np.allclose(c.partage(net[:n], taux[:n], JOURS[:n], maniere)[: n - 1], entier[: n - 1]), (maniere, n)
+            assert np.allclose(equipe.partage(net[:n], taux[:n], JOURS[:n], maniere)[: n - 1], entier[: n - 1]), (maniere, n)
         assert np.all(entier.sum(1) <= 1 + 1e-9)
 
 

@@ -1,8 +1,11 @@
 package fr.arene.bots;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -10,49 +13,58 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Le calcul des gains et le choix des alertes. Rien d'Android ici : ce fichier se teste sur le PC. */
+/** Le calcul des gains, les horaires de la bourse et le choix des alertes. Rien d'Android ici : ce fichier se teste sur le PC. */
 final class Calcul {
+    static final long MINUTE = 60_000, JOUR = 1440 * MINUTE;
+    private static final String[] NIVEAUX = {"prudent", "equilibre", "offensif"};
+    private static final int CITES = 5; // noms d'actions écrits dans une alerte, avant « et 12 autres »
+
     private Calcul() {}
 
     static final class Position {
-        String actif;
-        double entree, connu, coupure = Double.NaN, qte;
+        final String titre;
+        final double qte;
+        Position(String titre, double qte) { this.titre = titre; this.qte = qte; }
     }
 
     static final class Bot {
-        String nom, cerveau, profil, panier = "mixte";
-        double capital, valeur, especes;
-        boolean arret;
+        final String nom; // « courant-offensif » : la méthode, puis le niveau de risque
+        double argent;
         final List<Position> positions = new ArrayList<>();
-        double[] valeurs = {};
+        double[] valeurs = {}; // à chaque clôture comptée
 
-        boolean temoin() { return "tranquille".equals(cerveau); }
+        Bot(String nom) { this.nom = nom; }
+
+        String niveau() { return nom.substring(nom.indexOf('-') + 1); }
     }
 
     static final class Ordre {
-        long t;
-        String bot, actif, sens;
+        final String jour, titre;
+        final boolean achat;
+        Ordre(String jour, String titre, boolean achat) { this.jour = jour; this.titre = titre; this.achat = achat; }
     }
 
     static final class Partie {
-        long debut, passage;
-        boolean enCours;
+        String debut;
+        double capital; // par bot
+        long[] t = {}; // la fin de chaque séance déjà comptée par les bots
+        long[][] seances = {}; // les séances suivantes : ouverture, fermeture
+        final Map<String, double[]> prix = new LinkedHashMap<>(); // dernier prix publié, clôture d'avant
+        final Map<String, String> noms = new LinkedHashMap<>();
         final List<Bot> bots = new ArrayList<>();
         final List<Ordre> ordres = new ArrayList<>();
-        final Set<String> actifs = new LinkedHashSet<>();
     }
 
     static final class Rang {
         final Bot bot;
         final double gain, part;
-        Rang(Bot b, double valeur) { bot = b; gain = valeur - b.capital; part = 100 * gain / b.capital; }
+        Rang(Bot b, double valeur, double capital) { bot = b; gain = valeur - capital; part = 100 * gain / capital; }
     }
 
-    /** Une photo de l'instant pour une partie (Crypto, Actions ou Mélange) : le total, le classement et la courbe. */
+    /** Une photo de l'instant pour un niveau de risque : le total, le classement et la courbe. */
     static final class Vue {
-        String panier;
-        double capital, gain, part;
-        int gagnants;
+        String niveau;
+        double capital, gain, part, seance; // seance : gain de la dernière séance comptée
         final List<Rang> rangs = new ArrayList<>();
         double[] courbe = {};
     }
@@ -60,35 +72,93 @@ final class Calcul {
     static final class Evenement {
         final String titre, texte, route;
         final int sens;
-        final boolean urgent;
-        Evenement(String titre, String texte, String route, int sens, boolean urgent) {
-            this.titre = titre; this.texte = texte; this.route = route; this.sens = sens; this.urgent = urgent;
-        }
+        Evenement(String titre, String texte, String route, int sens) { this.titre = titre; this.texte = texte; this.route = route; this.sens = sens; }
+    }
+
+    // ---------- Les horaires de la bourse ----------
+
+    /** La séance ouverte, ou finie mais pas encore comptée par les bots : { ouverture, fermeture }. null sinon. */
+    static long[] seance(Partie p, long ici) {
+        long[] s = null;
+        for (long[] x : p.seances) if (x[0] <= ici) s = x;
+        return s != null && s[0] > p.t[p.t.length - 1] ? s : null;
+    }
+
+    static boolean ouverte(Partie p, long ici) { long[] s = seance(p, ici); return s != null && ici < s[1]; }
+
+    /** La prochaine ouverture, ou 0 si le calendrier reçu est trop vieux. */
+    static long prochaine(Partie p, long ici) {
+        for (long[] x : p.seances) if (x[0] > ici) return x[0];
+        return 0;
+    }
+
+    /** Écran allumé : le temps jusqu'au prochain tour. Les prix ne bougent que pendant les séances. */
+    static long attente(Partie p, long ici, boolean econome) {
+        if (ouverte(p, ici)) return econome ? 20_000 : 5_000;
+        long n = prochaine(p, ici);
+        return n == 0 ? 5 * MINUTE : Math.min(5 * MINUTE, n - ici + 2_000);
+    }
+
+    /** Écran éteint : le temps jusqu'au prochain réveil. libre : Android laisse l'application se réveiller souvent. */
+    static long sommeil(Partie p, long ici, boolean libre) {
+        if (ouverte(p, ici)) return (libre ? 2 : 10) * MINUTE;
+        long n = prochaine(p, ici);
+        return seance(p, ici) != null || n == 0 ? 15 * MINUTE : Math.min(180 * MINUTE, n - ici + 2 * MINUTE);
+    }
+
+    /** « à 15:30 », « demain à 15:30 », « lundi à 15:30 » ou « le 4 janvier à 15:30 ». */
+    static String bientot(long t, long ici) {
+        long j = Math.round((minuit(t) - minuit(ici)) / (double) JOUR);
+        String quand = j <= 0 ? "" : j == 1 ? "demain " : j < 7 ? new SimpleDateFormat("EEEE ", Locale.FRANCE).format(new Date(t)) : new SimpleDateFormat("'le' d MMMM ", Locale.FRANCE).format(new Date(t));
+        return quand + new SimpleDateFormat("'à' HH:mm", Locale.FRANCE).format(new Date(t));
+    }
+
+    private static long minuit(long t) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(t);
+        for (int x : new int[] {Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND}) c.set(x, 0);
+        return c.getTimeInMillis();
     }
 
     // ---------- L'argent, avec les prix du moment ----------
 
-    /** Le prix du marché, arrêté à la coupure de perte. Un prix absent ou absurde est ignoré. */
-    static double prix(Position p, Map<String, Double> cours) {
-        Double x = cours.get(p.actif);
-        if (x == null || !(x > 0) || Math.abs(x / p.connu - 1) > 0.4) return p.connu;
-        if (Double.isNaN(p.coupure)) return x;
-        return p.qte > 0 ? Math.max(x, p.coupure) : Math.min(x, p.coupure);
+    /** Le prix du marché ; cours : dernier échange et clôture d'avant. Une action divisée en deux coûte deux fois moins cher : on corrige. Un prix absent ou absurde est ignoré. */
+    static double prix(Partie p, String titre, Map<String, double[]> cours) {
+        double[] connu = p.prix.get(titre), c = cours.get(titre);
+        if (connu == null) return 0;
+        if (c == null || !(c[0] > 0) || !(c[1] > 0)) return connu[0];
+        boolean pareil = Math.abs(connu[0] / c[1] - 1) < 0.2 || Math.abs(connu[1] / c[1] - 1) < 0.2;
+        double x = pareil ? c[0] : c[0] * connu[0] / c[1];
+        return Math.abs(x / connu[0] - 1) < 0.5 ? x : connu[0];
     }
 
-    static double valeur(Bot b, Map<String, Double> cours, boolean enCours) {
-        if (!enCours || b.positions.isEmpty()) return b.valeur;
-        double v = b.especes;
-        for (Position p : b.positions) v += p.qte * (prix(p, cours) - p.entree);
+    /** Pendant une séance, le prix du moment. Sinon, le compte officiel de la dernière clôture. */
+    static double valeur(Partie p, Bot b, Map<String, double[]> cours, boolean enSeance) {
+        if (!enSeance) return b.valeurs[b.valeurs.length - 1];
+        double v = b.argent;
+        for (Position x : b.positions) v += x.qte * prix(p, x.titre, cours);
         return v;
     }
 
-    /** Les trois parties séparées, toujours dans le même ordre. */
-    static List<Vue> vues(Partie p, Map<String, Double> cours) {
+    /** Les trois niveaux de risque, toujours dans le même ordre. */
+    static List<Vue> vues(Partie p, Map<String, double[]> cours, long ici) {
+        boolean enSeance = seance(p, ici) != null;
+        int n = p.t.length;
         List<Vue> l = new ArrayList<>();
-        for (String panier : Arrays.asList("crypto", "actions", "mixte")) {
-            Vue v = vue(p, cours, panier);
-            if (!v.rangs.isEmpty()) l.add(v);
+        for (String niveau : NIVEAUX) {
+            Vue v = new Vue();
+            v.niveau = niveau; v.courbe = new double[n + 1];
+            for (Bot b : p.bots) {
+                if (!niveau.equals(b.niveau())) continue;
+                Rang r = new Rang(b, valeur(p, b, cours, enSeance), p.capital);
+                v.rangs.add(r); v.capital += p.capital; v.gain += r.gain;
+                for (int i = 0; i < n; i++) v.courbe[i] += b.valeurs[i] - p.capital;
+                if (n > 1) v.seance += b.valeurs[n - 1] - b.valeurs[n - 2];
+            }
+            if (v.rangs.isEmpty()) continue;
+            Collections.sort(v.rangs, (a, b) -> Double.compare(b.part, a.part));
+            v.part = 100 * v.gain / v.capital; v.courbe[n] = v.gain;
+            l.add(v);
         }
         return l;
     }
@@ -99,31 +169,9 @@ final class Calcul {
         return x;
     }
 
-    static Vue vue(Partie p, Map<String, Double> cours, String panier) {
-        Vue v = new Vue();
-        v.panier = panier;
-        int n = Integer.MAX_VALUE;
-        for (Bot b : p.bots) {
-            if (b.temoin() || !panier.equals(b.panier)) continue;
-            Rang r = new Rang(b, valeur(b, cours, p.enCours));
-            v.rangs.add(r);
-            v.capital += b.capital;
-            v.gain += r.gain;
-            if (r.gain >= 0.005) v.gagnants++;
-            n = Math.min(n, b.valeurs.length);
-        }
-        if (v.rangs.isEmpty()) return v;
-        Collections.sort(v.rangs, (a, b) -> Double.compare(b.part, a.part));
-        v.part = 100 * v.gain / v.capital;
-        v.courbe = new double[n + 1];
-        for (int i = 0; i < n; i++) for (Rang r : v.rangs) v.courbe[i] += r.bot.valeurs[i] - r.bot.capital;
-        v.courbe[n] = v.gain;
-        return v;
-    }
-
     // ---------- Les alertes ----------
 
-    /** Part du capital qui doit bouger pour prévenir : { total, un bot }. Les mêmes valeurs sont dans appli/app.js. */
+    /** Part du capital qui doit bouger pour prévenir : { un niveau, un bot }. Les mêmes valeurs sont dans appli/app.js. */
     static double[] seuils(String sensibilite) {
         if ("calme".equals(sensibilite)) return new double[] {0.01, 0.03};
         if ("vif".equals(sensibilite)) return new double[] {0.002, 0.007};
@@ -131,99 +179,82 @@ final class Calcul {
     }
 
     /**
-     * Compare les photos à la mémoire et dit ce qui mérite une alerte, le plus important d'abord. Chaque partie a sa propre mémoire.
-     * La mémoire retient le niveau de la dernière alerte : on prévient quand on s'en éloigne assez, jamais deux fois pour la même chose.
+     * Compare les photos à la mémoire et dit ce qui mérite une alerte, le plus important d'abord. Chaque niveau a sa propre mémoire.
+     * La mémoire retient la dernière alerte : on prévient quand on s'en éloigne assez, jamais deux fois pour la même chose.
      */
     static List<Evenement> evenements(Partie p, List<Vue> vues, Map<String, String> m, String sensibilite) {
-        List<Evenement> l = new ArrayList<>(), arrets = new ArrayList<>(), camps = new ArrayList<>(), sauts = new ArrayList<>(), bots = new ArrayList<>(), tetes = new ArrayList<>();
+        List<Evenement> l = new ArrayList<>(), camps = new ArrayList<>(), sauts = new ArrayList<>(), bots = new ArrayList<>(), tetes = new ArrayList<>();
         if (vues.isEmpty()) return l;
         double[] s = seuils(sensibilite);
-        boolean plusieurs = vues.size() > 1;
-        String marque = p.debut + "/" + vues.size();
-        if (!marque.equals(m.get("partie"))) { // nouvelle partie : on apprend, sans prévenir
+        String comptee = String.valueOf(p.t[p.t.length - 1]);
+        if (!p.debut.equals(m.get("partie"))) { // nouvelle partie : on apprend, sans prévenir
             m.clear();
-            m.put("partie", marque);
-            m.put("ordres", String.valueOf(dernier(p)));
-            m.put("fini", String.valueOf(!p.enCours));
+            m.put("partie", p.debut); m.put("seance", comptee); m.put("ordres", dernier(p));
             for (Vue v : vues) {
-                m.put(v.panier + ":total", String.valueOf(v.gain));
-                m.put(v.panier + ":signe", signe(v.gain) >= 0 ? "1" : "-1");
-                m.put(v.panier + ":tete", v.rangs.get(0).bot.nom);
-                for (Rang r : v.rangs) {
-                    m.put("bot:" + r.bot.nom, String.valueOf(r.gain));
-                    m.put("arret:" + r.bot.nom, String.valueOf(r.bot.arret));
-                }
+                m.put(v.niveau + ":total", String.valueOf(v.gain));
+                m.put(v.niveau + ":signe", signe(v.gain) >= 0 ? "1" : "-1");
+                m.put(v.niveau + ":tete", v.rangs.get(0).bot.nom);
+                for (Rang r : v.rangs) m.put("bot:" + r.bot.nom, String.valueOf(r.gain));
             }
             return l;
         }
 
-        if (!p.enCours && !"true".equals(m.get("fini"))) {
-            m.put("fini", "true");
-            StringBuilder bilan = new StringBuilder();
-            for (Vue v : vues) bilan.append(bilan.length() == 0 ? "" : ", ").append(plusieurs ? partie(v.panier) + " : " : "Total : ").append(ecart(v.gain));
-            l.add(new Evenement("La partie est finie", bilan.append('.').toString(), "accueil", signe(somme(vues)), true));
+        if (!comptee.equals(m.get("seance"))) {
+            m.put("seance", comptee);
+            double jour = 0;
+            StringBuilder detail = new StringBuilder();
+            for (Vue v : vues) { jour += v.seance; detail.append(detail.length() == 0 ? "" : ", ").append(niveau(v.niveau)).append(" : ").append(ecart(v.seance)); }
+            l.add(new Evenement("Bilan du jour : " + ecart(jour), detail.append('.').toString(), "accueil", signe(jour)));
         }
         for (Vue v : vues) {
-            String ou = plusieurs ? " (" + partie(v.panier) + ")" : "", route = plusieurs ? "partie/" + v.panier : "accueil", c = v.panier + ":";
-            String total = "Total : " + ecart(v.gain) + " (" + pourcent(v.part) + ").";
-            for (Rang r : v.rangs) if (r.bot.arret && !"true".equals(m.get("arret:" + r.bot.nom))) {
-                m.put("arret:" + r.bot.nom, "true");
-                m.put("bot:" + r.bot.nom, String.valueOf(r.gain));
-                arrets.add(new Evenement(nom(r.bot) + ou + " s'est arrêté", "Il a atteint sa limite de perte : " + ecart(r.gain) + ".", "bot/" + r.bot.nom, -1, true));
-            }
-
+            String c = v.niveau + ":", route = "niveau/" + v.niveau, nom = niveau(v.niveau), total = "Total : " + ecart(v.gain) + " (" + pourcent(v.part) + ").";
             boolean avantGain = "1".equals(m.get(c + "signe")); // il faut dépasser zéro de 0,05 % pour changer de camp, sinon ça sonnerait sans arrêt
             if (Math.abs(v.gain) >= 0.0005 * v.capital && avantGain != v.gain > 0) {
                 m.put(c + "signe", v.gain > 0 ? "1" : "-1");
                 m.put(c + "total", String.valueOf(v.gain));
-                camps.add(new Evenement(titre(v, plusieurs, v.gain > 0 ? "Tu passes en gain" : "Tu passes en perte"), total, route, signe(v.gain), true));
+                camps.add(new Evenement(nom + (v.gain > 0 ? " : tu passes en gain" : " : tu passes en perte"), total, route, signe(v.gain)));
             }
-            double saut = v.gain - lire(m, c + "total", v.gain);
+            double avant = lire(m, c + "total", v.gain), saut = v.gain - avant; // « encore » : on s'éloigne de zéro, du même côté qu'à la dernière alerte
             if (Math.abs(saut) >= s[0] * v.capital) {
                 m.put(c + "total", String.valueOf(v.gain));
-                String verbe = saut > 0 ? (v.gain >= 0 ? "Tu gagnes encore " : "Tu remontes de ") : (v.gain < 0 ? "Tu perds encore " : "Tu redescends de ");
-                boolean encore = saut > 0 ? v.gain >= 0 : v.gain < 0; // un titre court, sinon Android coupe le montant
-                sauts.add(new Evenement(plusieurs ? partie(v.panier) + " : " + (encore ? "encore " : "") + ecart(saut) : verbe + argent(Math.abs(saut)), total, route, signe(saut), false));
+                sauts.add(new Evenement(nom + " : " + (avant * saut > 0 ? "encore " : "") + ecart(saut), total, route, signe(saut))); // un titre court, sinon Android coupe le montant
             }
             List<Rang> bouge = new ArrayList<>();
-            for (Rang r : v.rangs) if (!r.bot.arret && Math.abs(r.gain - lire(m, "bot:" + r.bot.nom, r.gain)) >= s[1] * r.bot.capital) bouge.add(r);
+            for (Rang r : v.rangs) if (Math.abs(r.gain - lire(m, "bot:" + r.bot.nom, r.gain)) >= s[1] * p.capital) bouge.add(r);
             Collections.sort(bouge, (a, b) -> Double.compare(Math.abs(b.gain - lire(m, "bot:" + b.bot.nom, 0)), Math.abs(a.gain - lire(m, "bot:" + a.bot.nom, 0))));
             for (Rang r : bouge) {
                 double d = r.gain - lire(m, "bot:" + r.bot.nom, r.gain);
                 m.put("bot:" + r.bot.nom, String.valueOf(r.gain));
-                bots.add(new Evenement(nom(r.bot) + ou + (d > 0 ? " gagne " : " perd ") + argent(Math.abs(d)), "Depuis le début : " + ecart(r.gain) + ".", "bot/" + r.bot.nom, signe(d), false));
+                bots.add(new Evenement(nom(r.bot) + (d > 0 ? " gagne " : " perd ") + argent(Math.abs(d)), "Depuis le début : " + ecart(r.gain) + ".", "bot/" + r.bot.nom, signe(d)));
             }
-            Rang tete = v.rangs.get(0), avant = null;
+            Rang tete = v.rangs.get(0), passe = null;
             String ancien = m.get(c + "tete");
             if (!tete.bot.nom.equals(ancien)) {
-                for (Rang r : v.rangs) if (r.bot.nom.equals(ancien)) avant = r;
-                if (avant == null || tete.part - avant.part >= 0.3) {
+                for (Rang r : v.rangs) if (r.bot.nom.equals(ancien)) passe = r;
+                if (passe == null || tete.part - passe.part >= 0.3) {
                     m.put(c + "tete", tete.bot.nom);
-                    tetes.add(new Evenement(nom(tete.bot) + ou + " prend la tête", ecart(tete.gain) + " depuis le début" + (avant == null ? "." : ", devant " + nom(avant.bot) + "."), "bot/" + tete.bot.nom, signe(tete.gain), false));
+                    tetes.add(new Evenement(nom(tete.bot) + " prend la tête", ecart(tete.gain) + " depuis le début" + (passe == null ? "." : ", devant " + methode(passe.bot) + "."), "bot/" + tete.bot.nom, signe(tete.gain)));
                 }
             }
         }
-        for (List<Evenement> x : Arrays.asList(arrets, camps, sauts, bots, tetes)) l.addAll(x);
 
-        long vu = (long) lire(m, "ordres", 0), dernier = dernier(p);
-        if (dernier > vu) {
-            m.put("ordres", String.valueOf(dernier));
+        String vu = m.get("ordres"), dernier = dernier(p);
+        if (vu != null && dernier.compareTo(vu) > 0) {
+            m.put("ordres", dernier);
             int n = 0;
             Set<String> achats = new LinkedHashSet<>(), ventes = new LinkedHashSet<>();
-            for (Ordre o : p.ordres) if (o.t > vu) { n++; ("achat".equals(o.sens) ? achats : ventes).add(actif(o.actif)); }
+            for (Ordre o : p.ordres) if (o.jour.compareTo(vu) > 0) { n++; (o.achat ? achats : ventes).add(p.noms.containsKey(o.titre) ? p.noms.get(o.titre) : o.titre); }
             String quoi = (achats.isEmpty() ? "" : "Achats : " + joindre(achats) + ".") + (achats.isEmpty() || ventes.isEmpty() ? "" : " ") + (ventes.isEmpty() ? "" : "Ventes : " + joindre(ventes) + ".");
-            l.add(new Evenement(n == 1 ? "Un de tes bots a passé un ordre" : "Tes bots ont passé " + n + " ordres", quoi, "activite", 0, false));
+            l.add(new Evenement(n == 1 ? "Un de tes bots a passé un ordre" : "Tes bots ont passé " + n + " ordres", quoi, "activite", 0));
         }
+        for (List<Evenement> x : Arrays.asList(camps, sauts, bots, tetes)) l.addAll(x);
         return l;
     }
 
-    /** « Tu passes en gain » devient « Crypto : tu passes en gain » quand il y a plusieurs parties. */
-    private static String titre(Vue v, boolean plusieurs, String x) { return plusieurs ? partie(v.panier) + " : " + Character.toLowerCase(x.charAt(0)) + x.substring(1) : x; }
-
-    private static long dernier(Partie p) {
-        long t = 0;
-        for (Ordre o : p.ordres) t = Math.max(t, o.t);
-        return t;
+    private static String dernier(Partie p) {
+        String j = "";
+        for (Ordre o : p.ordres) if (o.jour.compareTo(j) > 0) j = o.jour;
+        return j;
     }
 
     private static double lire(Map<String, String> m, String cle, double defaut) {
@@ -259,39 +290,20 @@ final class Calcul {
 
     private static String joindre(Set<String> l) {
         StringBuilder s = new StringBuilder();
-        for (String x : l) s.append(s.length() == 0 ? "" : ", ").append(x);
+        int i = 0;
+        for (String x : l) {
+            if (i == CITES && l.size() > CITES + 1) return s.append(" et ").append(l.size() - CITES).append(" autres").toString();
+            s.append(i++ == 0 ? "" : ", ").append(x);
+        }
         return s.toString();
     }
 
-    static String partie(String panier) { return "crypto".equals(panier) ? "Crypto" : "actions".equals(panier) ? "Actions" : "Mélange"; }
+    static String niveau(String n) { return "prudent".equals(n) ? "Prudent" : "offensif".equals(n) ? "Offensif" : "Équilibré"; }
 
-    static String nom(Bot b) {
-        String c = b.cerveau, p = b.profil;
-        switch (b.cerveau) {
-            case "regles": c = "Règles"; break;
-            case "opinion": c = "Opinion"; break;
-            case "copie": c = "Copie"; break;
-            case "ia_rapide": c = "IA rapide"; break;
-            case "ia_reflechie": c = "IA réfléchie"; break;
-            case "ia_memoire": c = "IA à mémoire"; break;
-            case "apprenti": c = "Apprenti"; break;
-            case "tranquille": return "Le témoin";
-            default: break;
-        }
-        return c + " " + ("equilibre".equals(p) ? "équilibré" : p);
+    private static String methode(Bot b) {
+        String m = b.nom.substring(0, b.nom.indexOf('-'));
+        return "equipage".equals(m) ? "Équipage" : Character.toUpperCase(m.charAt(0)) + m.substring(1);
     }
 
-    static String actif(String a) {
-        switch (a.substring(a.indexOf(':') + 1)) {
-            case "BTC": return "Bitcoin";
-            case "ETH": return "Ethereum";
-            case "SOL": return "Solana";
-            case "NVDA": return "Nvidia";
-            case "AAPL": return "Apple";
-            case "GOOGL": return "Google";
-            case "AMZN": return "Amazon";
-            case "TSLA": return "Tesla";
-            default: return a.substring(a.indexOf(':') + 1);
-        }
-    }
+    static String nom(Bot b) { return methode(b) + " (" + niveau(b.niveau()) + ")"; }
 }

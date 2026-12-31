@@ -60,7 +60,7 @@ public final class Ecran extends Activity {
         page.setOverScrollMode(View.OVER_SCROLL_NEVER);
         page.setVerticalScrollBarEnabled(false);
         WebSettings s = page.getSettings();
-        s.setJavaScriptEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false);
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false);
         s.setTextZoom(Math.min(s.getTextZoom(), 115)); // au-delà, les gros montants sortiraient de l'écran
         page.addJavascriptInterface(new Pont(), "Telephone");
         page.setWebViewClient(new Pages());
@@ -98,7 +98,7 @@ public final class Ecran extends Activity {
 
     private static String route(Intent i) {
         String x = i.getStringExtra("route");
-        return x != null && x.matches("[a-z_]{1,20}(/[a-z_]{1,40})?") ? x : "accueil";
+        return x != null && x.matches("[a-z]{1,20}(/[a-z-]{1,40})?") ? x : "accueil";
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (i.hasExtra("route")) dire("ouvrir", route(i)); }
@@ -132,7 +132,7 @@ public final class Ecran extends Activity {
 
         @JavascriptInterface public String lire() {
             try {
-                return new JSONObject().put("version", version).put("direct", r.direct()).put("alertes", r.alertes()).put("sensibilite", r.sensibilite())
+                return new JSONObject().put("version", version).put("direct", r.direct()).put("alertes", r.alertes()).put("sensibilite", r.sensibilite()).put("montant", r.montant())
                     .put("autorise", getSystemService(NotificationManager.class).areNotificationsEnabled())
                     .put("batterie", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()))
                     .put("historique", r.historique()).toString();
@@ -142,6 +142,7 @@ public final class Ecran extends Activity {
         @JavascriptInterface public void regler(String cle, String valeur) {
             if ("direct".equals(cle) || "alertes".equals(cle)) r.p.edit().putBoolean(cle, "true".equals(valeur)).remove("alertes".equals(cle) ? "memoire" : "").apply(); // alertes rallumées : on repart de maintenant
             else if ("sensibilite".equals(cle) && Arrays.asList("calme", "normal", "vif").contains(valeur)) r.p.edit().putString(cle, valeur).apply();
+            else if ("montant".equals(cle) && valeur.matches("[1-9][0-9]{1,6}")) { r.p.edit().putInt(cle, Integer.parseInt(valeur)).remove("memoire").apply(); Suivi.oublier(); }
             else return;
             runOnUiThread(() -> Suivi.lancer(Ecran.this));
         }
@@ -158,7 +159,7 @@ public final class Ecran extends Activity {
 
         @JavascriptInterface public void essai() {
             runOnUiThread(() -> {
-                Avis.alerter(Ecran.this, Collections.singletonList(new Calcul.Evenement("Alerte d'essai", "Les notifications marchent sur ton téléphone.", "alertes", 1, true)));
+                Avis.alerter(Ecran.this, Collections.singletonList(new Calcul.Evenement("Alerte d'essai", "Les notifications marchent sur ton téléphone.", "reglages", 1)));
                 dire("reglagesChanges");
             });
         }
@@ -177,7 +178,7 @@ public final class Ecran extends Activity {
             entetes.put("Cache-Control", "no-store");
             try {
                 InputStream e;
-                if ("donnees.json".equals(nom)) {
+                if ("bourse.json".equals(nom)) {
                     Reseau.Donnees d = Reseau.donnees(getApplicationContext());
                     if (d.horsLigne) entetes.put("X-Hors-Ligne", "1");
                     e = new ByteArrayInputStream(d.octets);
@@ -186,7 +187,7 @@ public final class Ecran extends Activity {
                     e = f != null && f.isFile() ? new FileInputStream(f) : getAssets().open(nom);
                 }
                 return new WebResourceResponse(type(nom), "utf-8", 200, "OK", entetes, e);
-            } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", "donnees.json".equals(nom) ? 503 : 404, "Indisponible", entetes, new ByteArrayInputStream(new byte[0])); }
+            } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", "bourse.json".equals(nom) ? 503 : 404, "Indisponible", entetes, new ByteArrayInputStream(new byte[0])); }
         }
 
         private String type(String nom) {

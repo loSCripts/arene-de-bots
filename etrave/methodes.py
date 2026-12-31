@@ -133,7 +133,7 @@ def formule_prudente(C, quand, garde=13, calme=0.5, regarde=252, saute=21, memoi
     """Blitz, van Vliet (2007, 2018) : la moitié la plus calme des actions sur 3 ans, puis celles qui ont le plus monté."""
     a = agitation(C, memoire)
     with np.errstate(invalid="ignore"):
-        limite = np.array([np.nanquantile(l, calme) if np.isfinite(l).any() else np.nan for l in a])[:, None]
+        limite = np.array([np.nanquantile(l, calme) if q and np.isfinite(l).any() else np.nan for l, q in zip(a, quand)])[:, None]
         return elan(C, quand, regarde, saute, garde, absolu=False, eligible=a <= limite)
 
 
@@ -197,3 +197,40 @@ def tailles(force, vol, cible, nombre=None, chacun=1.0, plafond=1.0):
     w = np.clip(np.nan_to_num(w), -chacun, chacun)
     total = np.abs(w).sum(1, keepdims=True)
     return w * np.minimum(1, plafond / np.maximum(total, 1e-12))
+
+
+# Deux règles de bots open source, recopiées à la main depuis leur code public (voir recherche/libres.py).
+
+def ema(x, duree):
+    a, e, s = 2 / (duree + 1), np.full(x.shape[1], np.nan), np.full_like(x, np.nan)
+    for t in range(len(x)):
+        ok = np.isfinite(x[t])
+        e = np.where(ok, np.where(np.isfinite(e), e + a * (x[t] - e), x[t]), e)
+        s[t] = np.where(ok, e, np.nan)
+    return s
+
+
+def suivi(C):
+    """Combien de titres sont cotés chaque jour."""
+    return np.maximum(np.isfinite(C).sum(1, keepdims=True), 1)
+
+
+def _bascule(entre, sort, connu):
+    """1 après une entrée, 0 après une sortie, inchangé entre les deux."""
+    f, dedans = np.zeros(entre.shape), np.zeros(entre.shape[1], bool)
+    for t in range(len(f)):
+        dedans = connu[t] & np.where(dedans, ~sort[t], entre[t])
+        f[t] = dedans
+    return f
+
+
+def croisement(C, rapide=15, lente=30, marge=0.00015):
+    """Lean, MovingAverageCross : moyenne exponentielle rapide au-dessus de la lente."""
+    a, b = ema(C, rapide), ema(C, lente)
+    return _bascule(a > b * (1 + marge), a < b, np.cumsum(np.isfinite(C), 0) > lente) / suivi(C)
+
+
+def deux_moyennes(C, courte=100, longue=300):
+    """Zipline, dual_moving_average : moyenne de 100 jours au-dessus de celle de 300."""
+    a, b = moyenne(C, courte), moyenne(C, longue)
+    return np.where(np.isfinite(b), a > b, 0.0) / suivi(C)

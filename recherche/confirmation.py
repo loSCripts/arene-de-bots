@@ -11,7 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
-from arene import methodes as m
+from etrave import methodes as m
+from etrave.equipe import equipe
 from recherche import donnees, moteur
 from recherche.examen import FRAIS, TOUTES
 
@@ -29,6 +30,7 @@ CANDIDATS = {
     "Records": (TITRES49, {}), "Formule prudente": (TITRES49, dict(garde=5)), "Actions calmes (Quantpedia)": (TITRES49, {}), "OLMAR (Zipline)": (TITRES49, {}),
 }
 NIVEAUX = {"Prudent": 0.5, "Équilibré": 1.0, "Offensif": 1.5}
+ECARTEES = {"Rotation des secteurs (Quantpedia)"}  # confirmée, mais jumelle d'Élan : décidé après les résultats, voir RESULTATS-EXAMEN.md
 
 
 @lru_cache(maxsize=None)
@@ -93,38 +95,6 @@ def juger(nom):
     return nom, {"terrains": sortie, "confirmee": all(all(s["epreuves"].values()) for s in sortie)}
 
 
-def partage(net, taux, jours, maniere, regarde=252):
-    """La part de chaque membre, jour après jour : décidée en fin de mois avec les résultats déjà connus."""
-    T, K = net.shape
-    fin, parts, p = m.fins_de_mois(jours), np.zeros((T, K)), np.full(K, 1 / K)
-    for t in range(T):
-        if fin[t] and t >= regarde and maniere != "égal":
-            x = net[t - regarde + 1 : t + 1]
-            if maniere == "risque":
-                p = 1 / np.maximum(x.std(0), 1e-6)
-                p = p / p.sum()
-            else:
-                bons = np.prod(1 + x, 0) > np.prod(1 + taux[t - regarde + 1 : t + 1] / 252)
-                p = bons / max(1, bons.sum())
-        parts[t] = p
-    return parts
-
-
-def equipe(net, taux, jours, maniere="égal", frais=FRAIS):
-    """Le résultat de l'équipe : chacun fait vivre sa part, remise à niveau chaque fin de mois (ou si le chef change les parts)."""
-    parts, fin = partage(net, taux, jours, maniere), m.fins_de_mois(jours)
-    a, sortie = parts[0].copy(), np.zeros(len(net))
-    for t in range(1, len(net)):
-        attend = 1 - a.sum()
-        g = 1 + a @ net[t] + attend * taux[t] / 252
-        a = a * (1 + net[t]) / g
-        if fin[t]:
-            g *= 1 - np.abs(parts[t] - a).sum() * frais
-            a = parts[t].copy()
-        sortie[t] = g - 1
-    return sortie
-
-
 def membre(x):
     nom, taille = x
     lieu, change = ("marche", {}) if nom == "Patient" else (CANDIDATS[nom][0][0][0], CANDIDATS[nom][1])
@@ -135,7 +105,7 @@ def membre(x):
 
 def jouer_equipe():
     ici = Path(__file__).parent
-    noms = ["Patient"] + [n for n, x in json.loads((ici / "confirmation.json").read_text("utf-8"))["methodes"].items() if x["confirmee"]]
+    noms = ["Patient"] + [n for n, x in json.loads((ici / "confirmation.json").read_text("utf-8"))["methodes"].items() if x["confirmee"] and n not in ECARTEES]
     with ProcessPoolExecutor(3) as ex:
         r = dict(zip([(n, p) for n in noms for p in NIVEAUX], ex.map(membre, [(n, t) for n in noms for t in NIVEAUX.values()])))
     jt, _, taux = terrain("marche")
@@ -146,7 +116,7 @@ def jouer_equipe():
     grille = {p: np.stack([r[n, p][1][np.searchsorted(r[n, p][0], jours)] for n in noms], 1) for p in NIVEAUX}
     t, avant = taux[np.searchsorted(jt, jours)], jours < coupure
     trois = lambda x: {"tout": chiffres(x, t), "etude": chiffres(x[avant], t[avant]), "suite": chiffres(x[~avant], t[~avant]), "annees": moteur.par_annee(x, jours)}
-    sortie = {"noms": noms, "membres": {n: trois(grille["Équilibré"][:, i]) for i, n in enumerate(noms)}, "chef": {x: trois(equipe(grille["Équilibré"], t, jours, x)) for x in ("égal", "risque", "élan")},
+    sortie = {"noms": noms, "membres": {p: {n: trois(grille[p][:, i]) for i, n in enumerate(noms)} for p in NIVEAUX}, "chef": {x: trois(equipe(grille["Équilibré"], t, jours, x)) for x in ("égal", "risque", "élan")},
               "niveaux": {p: trois(equipe(grille[p], t, jours)) for p in NIVEAUX}, "liens": np.corrcoef(grille["Équilibré"].T).round(2).tolist()}
     return sortie, jours, equipe(grille["Équilibré"], t, jours)
 
@@ -164,7 +134,7 @@ def main():
         print("Membres :", ", ".join(e["noms"]))
         for titre in ("membres", "chef", "niveaux"):
             print(f"--- {titre}")
-            for n, x in e[titre].items():
+            for n, x in (e[titre]["Équilibré"] if titre == "membres" else e[titre]).items():
                 print(f"{n:36} {ligne(x['tout'])}   || jusqu'en 2015 : note {x['etude']['note']:.2f}, ensuite : note {x['suite']['note']:.2f}, {100 * x['suite']['gain_an']:.1f} %/an")
         print("liens entre eux :", *e["liens"], sep="\n  ")
     else:

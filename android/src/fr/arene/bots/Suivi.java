@@ -24,8 +24,9 @@ import java.util.Map;
 import org.json.JSONException;
 
 /**
- * Le suivi en direct. Écran allumé : les prix sont relus toutes les 3 secondes en Wi-Fi, 15 secondes sur le forfait mobile.
+ * Le suivi en direct. Bourse ouverte et écran allumé : les prix sont relus toutes les 5 secondes en Wi-Fi, 20 secondes sur le forfait mobile.
  * Écran éteint : le téléphone se réveille un instant toutes les 2 minutes (10 si Android économise la batterie) pour ne pas rater une alerte.
+ * Bourse fermée : rien ne bouge, l'application se repose jusqu'à l'ouverture.
  */
 public final class Suivi extends Service {
     private static final String T = "Arene";
@@ -38,8 +39,8 @@ public final class Suivi extends Service {
     private PowerManager.WakeLock eveil;
     private Reglages r;
     private Calcul.Partie partie;
-    private Map<String, Double> cours = new HashMap<>();
-    private long lu = -1, dernierPrix, derniereAlerte = -MINUTE;
+    private Map<String, double[]> cours = new HashMap<>();
+    private long lu = -1, dernierPrix, derniereAlerte = -MINUTE; // dernierPrix : 0 tant qu'aucun prix n'est arrivé
     private int echecs;
     private volatile Notification montree;
     private final Runnable tour = this::tour;
@@ -65,6 +66,9 @@ public final class Suivi extends Service {
     }
 
     static void presser() { Suivi s = actif; if (s != null) s.bientot(); }
+
+    /** Le montant par bot a changé : tout est relu et recalculé. */
+    static void oublier() { Suivi s = actif; if (s != null) s.h.post(() -> { s.partie = null; s.tour(); }); }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -104,12 +108,12 @@ public final class Suivi extends Service {
             long t = SystemClock.elapsedRealtime();
             if (partie == null || t - lu > (allume ? 2 : 5) * MINUTE) {
                 Reseau.Donnees d = Reseau.donnees(this);
-                Calcul.Partie p = Reseau.partie(d.octets);
+                Calcul.Partie p = Reseau.partie(d.octets, r.montant());
                 if (p != null) partie = p;
                 if (!d.horsLigne) lu = t;
             }
-            if (partie != null) {
-                if (partie.enCours) cours = Reseau.prix(partie.actifs);
+            if (partie != null && Calcul.seance(partie, System.currentTimeMillis()) != null) {
+                cours = Reseau.prix(partie.prix.keySet());
                 dernierPrix = System.currentTimeMillis();
             }
             echecs = 0;
@@ -118,13 +122,14 @@ public final class Suivi extends Service {
             Log.w(T, "Tour raté : " + e);
         }
         try { if (partie != null) montrer(enLigne); } catch (RuntimeException e) { Log.e(T, "Affichage impossible", e); }
-        if (!allume) Log.i(T, "Tour écran éteint, " + (enLigne ? "prix reçus" : "sans réseau"));
+        if (!allume) Log.i(T, "Tour écran éteint, " + (enLigne ? "à jour" : "sans réseau"));
         prevoir(allume);
         if (eveil.isHeld()) eveil.release();
     }
 
     private void montrer(boolean enLigne) {
-        List<Calcul.Vue> v = Calcul.vues(partie, cours);
+        long ici = System.currentTimeMillis();
+        List<Calcul.Vue> v = Calcul.vues(partie, cours, ici);
         if (v.isEmpty()) return;
         if (r.alertes() && enLigne && SystemClock.elapsedRealtime() - derniereAlerte >= MINUTE) {
             Map<String, String> m = Calcul.relire(r.p.getString("memoire", ""));
@@ -133,20 +138,18 @@ public final class Suivi extends Service {
             if (!l.isEmpty()) { derniereAlerte = SystemClock.elapsedRealtime(); Avis.alerter(this, l); }
         }
         if (!r.direct()) { montree = null; return; }
-        montree = Avis.direct(this, partie, v, dernierPrix == 0 ? partie.passage : dernierPrix, enLigne);
+        montree = Avis.direct(this, partie, v, ici, dernierPrix, enLigne);
         if (!r.masquee()) getSystemService(NotificationManager.class).notify(Avis.DIRECT, montree);
     }
 
     private PendingIntent reveil() { return PendingIntent.getBroadcast(this, 0, new Intent(this, Reveil.class).setAction(Reveil.TOUR), PendingIntent.FLAG_IMMUTABLE); }
 
     private void prevoir(boolean allume) {
-        if (allume) {
-            long attente = Reseau.limite(this) || Ecran.visible ? 15_000 : 3_000;
-            h.postDelayed(tour, Math.min(MINUTE, attente << Math.min(echecs, 5)));
-        }
+        long ici = System.currentTimeMillis();
+        if (allume) h.postDelayed(tour, Math.min(5 * MINUTE, (partie == null ? 15_000 : Calcul.attente(partie, ici, Reseau.limite(this) || Ecran.visible)) << Math.min(echecs, 5)));
         AlarmManager a = getSystemService(AlarmManager.class);
         boolean libre = energie.isIgnoringBatteryOptimizations(getPackageName());
-        long quand = SystemClock.elapsedRealtime() + (allume ? 15 : libre ? 2 : 10) * MINUTE;
+        long quand = SystemClock.elapsedRealtime() + (allume || partie == null ? 15 * MINUTE : Calcul.sommeil(partie, ici, libre));
         if (libre && (Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms())) a.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, quand, reveil());
         else a.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, quand, reveil());
     }

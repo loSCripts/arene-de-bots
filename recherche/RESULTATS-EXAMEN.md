@@ -13,31 +13,42 @@ actions sans rien faire. Notre liste d'entreprises ne contient pas celles qui on
   (Zipline), Croisement de moyennes (Lean), Rotation des secteurs (Quantpedia).
 - **Refusés** : OLMAR, Records (de très peu), Actions calmes, Carver.
 
-## L'équipe : les 7 confirmés et « Patient », qui achète tout le marché et ne fait rien
+## L'équipe construite : 7 bots x 3 niveaux de risque
+
+Rotation des secteurs est écartée après les résultats : c'est la jumelle d'Élan (lien de 0,91) sans son frein, avec une note un peu
+plus basse. Restent « Patient », qui achète tout le marché et ne fait rien, et six méthodes. Leurs noms dans l'application :
+Patient = Ancre, Moyenne longue = Boussole, Volatilité maîtrisée = Voile, Deux moyennes = Sillage, Croisement de moyennes = Radar,
+Élan = Courant, Formule prudente = Équipage.
 
 De janvier 1928 à octobre 2026, frais et dividendes compris :
 
 | | Gain par an | Pire baisse | Périodes de 12 mois gagnantes | Pire période de 12 mois | Gain par an depuis 2016 |
 |---|---|---|---|---|---|
-| Le marché seul (Patient) | 9,6 % | 84 % | 74 % | -65 % | 14,8 % |
-| Prudent | 7,1 % | 34 % | 80 % | -18 % | 7,6 % |
-| Équilibré | 10,4 % | 60 % | 74 % | -35 % | 12,4 % |
-| Offensif | 12,3 % | 77 % | 71 % | -49 % | 16,0 % |
+| Équipe, prudent | 6,9 % | 31 % | 79 % | -16 % | 7,4 % |
+| Équipe, équilibré | 10,1 % | 57 % | 73 % | -31 % | 12,0 % |
+| Équipe, offensif | 11,8 % | 74 % | 71 % | -44 % | 15,5 % |
+| Ancre | 9,6 % | 84 % | 74 % | -65 % | 14,8 % |
+| Boussole | 8,8 % | 48 % | 74 % | -31 % | 9,8 % |
+| Voile | 8,5 % | 62 % | 72 % | -35 % | 11,1 % |
+| Sillage | 9,5 % | 49 % | 76 % | -33 % | 12,6 % |
+| Radar | 8,0 % | 41 % | 71 % | -33 % | 8,8 % |
+| Courant | 12,4 % | 67 % | 76 % | -38 % | 12,9 % |
+| Équipage | 12,0 % | 77 % | 77 % | -55 % | 12,3 % |
+
+Les bots sont montrés au niveau équilibré. Années gagnantes sur 99 : 73 en prudent, 69 en équilibré, 68 en offensif.
 
 - L'équipe protège mieux que le marché, mais ne gagne pas plus souvent, et elle a fait moins bien que lui depuis 2016.
-- Les deux façons d'apprendre à partager l'argent n'ont pas battu les parts égales : l'apprentissage reste en observation.
+- Le chef qui apprend à partager l'argent donne 9,7 % par an, contre 10,1 % à parts égales (6,9 % contre 12,0 % depuis 2016). Il
+  reste donc en observation : ses choix sont affichés, sans effet sur les bots.
 - Offensif est gardé selon la règle fixée d'avance, mais de peu : beaucoup de risque pour 2 points de plus par an.
 
-## Décidé pour la suite, pas encore construit
+## Le moteur en direct
 
-- **7 bots x 3 niveaux de risque = 21 bots**, 1 000 $ fictifs chacun, les niveaux deviennent les trois onglets de l'application :
-  Patient (VTI) ; Moyenne longue, Volatilité maîtrisée, Deux moyennes, Croisement (SPY et QQQ) ; Élan (3 des 11 secteurs) ;
-  Formule prudente (13 des 120 plus grandes entreprises). Décidé après les résultats : Rotation des secteurs est écartée, car
-  c'est la jumelle d'Élan (lien de 0,91) sans son frein, avec une note un peu plus basse.
-- **Moteur** : jour après jour, ordres au prix d'ouverture officiel, valeur puis décision à la clôture ; un passage manqué se
-  rattrape sans rien changer. Mêmes règles que `recherche/moteur.py` (0,20 % par ordre, tolérance de 20 %). Dividendes comptés
-  à 85 %, divisions d'actions gérées, argent qui attend au taux ^IRX moins 0,1 %, emprunt au taux ^IRX plus 1,5 %.
-- **Prix** : Yahoo répond depuis GitHub (123 titres sur 125, 5 ans, 3,7 s ; FI et MMC ont changé de symbole). Pour le direct sur le
-  téléphone : l'adresse de cotation de CNBC, en temps réel, plusieurs titres à la fois, lisible aussi par une page web. Yahoo
-  « spark » a jusqu'à 5 minutes de retard. Les listes iShares ne se téléchargent pas ainsi : trouver une autre source.
-- La bourse américaine rouvre le lundi 4 janvier 2027 à 15 h 30, heure de Paris.
+- Jour après jour, ordres au prix d'ouverture officiel, valeur puis décision à la clôture. Un passage manqué se rattrape sans rien
+  changer. Mêmes règles que `recherche/moteur.py` : `tests/test_etrave.py` vérifie que les deux donnent le même résultat, au
+  milliardième près.
+- 0,20 % par ordre, tolérance de 20 % avant de retoucher une mise, dividendes comptés à 85 %, argent qui attend au taux ^IRX moins
+  0,1 %, emprunt au taux ^IRX plus 1,5 %. Une action qui n'est plus cotée depuis 5 séances est vendue 10 % sous son dernier prix.
+- Répétition sur toute l'année 2026 avec les prix de Yahoo : 18 bots sur 21 gagnants, 357 ordres. Les trois perdants sont les
+  trois Boussole.
+- Prix : Yahoo pour les ouvertures et clôtures officielles, CNBC pour le direct sur le téléphone.

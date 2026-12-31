@@ -1,5 +1,7 @@
 /* Les écrans de Fanal. Tes données restent dans le téléphone ; cette page les lit et les enregistre par `Pont`. */
-let S = N.reparer(Pont.lire()), L = Pont.releves(), E = Pont.etat(), route = "";
+/* Tout ton argent lu par le téléphone. Celui des bots est publié pour 1 000 $ par bot : on le ramène au montant que tu as choisi. */
+const releves = () => { const l = Pont.releves(), e = l.etrave, k = (S.miseBots || 1000) / 1000; if (e?.total) for (const c of ["total", "capital", "gain", "jour"]) e[c] = (e[c] || 0) * k; return l; };
+let S = N.reparer(Pont.lire()), L = releves(), E = Pont.etat(), route = "";
 const demo = Pont.tel.faux ? new URLSearchParams(location.search).get("demo") : null; // jamais sur un vrai téléphone
 let aEnregistrer = 0, planning = "";
 /* Garde les données tout de suite sur le téléphone, et lui redonne les heures d'appel si elles ont changé. */
@@ -107,10 +109,11 @@ function argent() {
     el("div", { class: "rangee deux-boutons" }, bouton("J'ai dépensé", () => feuilleArgent(-1), { icone: "moins", classe: "bouton second" }), bouton("J'ai reçu", () => feuilleArgent(1), { icone: "plus", classe: "bouton second" })),
     !S.mouvements.length && !S.comptes.some((c) => c.solde) ? el("div", { class: "vide" }, el("p", {}, "Commence par dire combien tu as chez toi. Ensuite, chaque dépense notée le met à jour."), bouton("Compter mon argent", () => feuilleCompte(S.comptes[0]), { classe: "bouton large" })) : null,
     section("Où il est", null, el("ul", { class: "liste" }, N.comptes(S, L).map((c) => el("li", {}, el("button", { type: "button", class: "ligne", onclick: () => aller("compte/" + c.id) }, icone(c.genre), el("span", { class: "ligne-corps" }, el("strong", {}, c.nom), DETAIL[c.genre] ? el("small", {}, DETAIL[c.genre]()) : null), el("span", { class: "somme" }, N.montant(c.eur))))), !L.faucetpay?.cle ? relier("faucetpay", "FaucetPay", "Tes cryptos reçues, en direct") : null, !L.adsterra?.cle ? relier("adsterra", "Adsterra", "Ce que rapportent tes sites") : null), bouton("Ajouter un compte", () => feuilleCompte(), { icone: "plus", classe: "bouton lien" })),
-    section("Argent fictif", null, el("p", { class: "doux" }, "Tes bots Étrave. Jamais compté dans ton vrai total."), f?.total ? el("button", { type: "button", class: "ligne fictif", onclick: () => Pont.tel.ouvrir("etrave") }, icone("bots"), el("span", { class: "ligne-corps" }, el("strong", {}, N.montant(f.total, "USD")), el("small", {}, `sur ${N.montant(f.capital, "USD")} au départ`)), el("span", { class: "somme " + etat(f.gain) }, N.montant(f.gain, "USD", true))) : vide("Pas encore de nouvelles de tes bots.")),
+    section("Argent fictif", null, el("p", { class: "doux" }, "Tes bots Étrave. Jamais compté dans ton vrai total."), f?.total ? el("button", { type: "button", class: "ligne fictif", onclick: () => Pont.tel.ouvrir("etrave") }, icone("bots"), el("span", { class: "ligne-corps" }, el("strong", {}, N.montant(f.total, "USD")), el("small", {}, `sur ${N.montant(f.capital, "USD")} au départ`)), el("span", { class: "somme " + etat(f.gain) }, N.montant(f.gain, "USD", true))) : vide("Pas encore de nouvelles de tes bots."), f?.total ? bouton(`${N.montant(S.miseBots || 1000, "USD")} par bot`, feuilleMise, { icone: "crayon", classe: "bouton lien" }) : null),
     cats.length ? section(`Dépenses de ${N.MOIS[+mois.slice(5) - 1]}`, el("span", { class: "compte-rond" }, N.montant(somme)), el("ul", { class: "barres" }, cats.map(([c, n]) => el("li", {}, el("span", {}, c), el("i", {}, el("b", { style: `width:${Math.max(2, (n / cats[0][1]) * 100)}%` })), el("em", {}, N.montant(n)))))) : null,
     derniers.length ? section("Derniers mouvements", null, el("ul", { class: "liste" }, derniers.map((m) => ligneMouvement(m)))) : null];
 }
+const feuilleMise = () => feuille("Argent fictif par bot", (fermer) => { const n = saisieNombre(S.miseBots || 1000, { class: "grand-champ", "aria-label": "Montant en dollars" }); return el("form", { onsubmit: (e) => { e.preventDefault(); const x = lireNombre(n); if (!(x >= 10)) return n.focus(); S.miseBots = x; L = releves(); N.relever(S, L); sauver(); fermer(); dessiner(); } }, n, el("p", { class: "doux centre" }, "en dollars. Mets le même montant que dans Étrave, onglet Réglages."), el("button", { type: "submit", class: "bouton large" }, "Enregistrer")); }, { focus: true });
 const ligneMouvement = (m) => el("li", {}, el("button", { type: "button", class: "ligne", onclick: () => feuille(m.quoi, (fermer) => [el("p", { class: "grand-champ " + etat(m.montant) }, N.montant(m.montant, "EUR", true)), el("p", { class: "doux centre" }, `${m.categorie}, ${N.quandJour(m.jour)}, ${N.comptes(S, L).find((c) => c.id === m.compte)?.nom || "compte retiré"}`), bouton("Supprimer", () => { N.annulerMouvement(S, m.id); sauver(); fermer(); dessiner(); bulle("Mouvement supprimé."); }, { icone: "poubelle", classe: "bouton lien rouge" })]) }, el("span", { class: "ligne-corps" }, el("strong", {}, m.quoi), el("small", {}, `${m.categorie}, ${N.quandJour(m.jour)}`)), el("span", { class: "somme " + etat(m.montant) }, N.montant(m.montant, "EUR", true))));
 function feuilleArgent(sens, compte = "especes") {
   const v = { categorie: "", compte }; feuille(sens < 0 ? "J'ai dépensé" : "J'ai reçu", (fermer) => {
@@ -138,7 +141,7 @@ function compte(i) {
   }
   return [...haut, el("div", { class: "rangee deux-boutons" }, bouton("Dépense", () => feuilleArgent(-1, i), { icone: "moins", classe: "bouton second" }), bouton("Reçu", () => feuilleArgent(1, i), { icone: "plus", classe: "bouton second" })), section("Mouvements", null, mv.length ? el("ul", { class: "liste" }, mv.map(ligneMouvement)) : vide("Rien pour l'instant.")), !["especes", "banque"].includes(i) ? bouton("Retirer ce compte", () => confirmer("Retirer ce compte ?", `« ${c.nom} » et son solde ne seront plus comptés.`, "Retirer", () => { S.comptes = S.comptes.filter((x) => x.id !== i); sauver(); aller("argent"); }), { icone: "poubelle", classe: "bouton lien rouge" }) : null];
 }
-const retirerCle = (c) => bouton(`Ne plus relier ${c.nom}`, () => confirmer(`Ne plus relier ${c.nom} ?`, "La clé sera effacée de ton téléphone.", "Effacer la clé", () => { Pont.tel.cle(c.genre, ""); L = Pont.releves(); aller("argent"); }), { icone: "poubelle", classe: "bouton lien rouge" });
+const retirerCle = (c) => bouton(`Ne plus relier ${c.nom}`, () => confirmer(`Ne plus relier ${c.nom} ?`, "La clé sera effacée de ton téléphone.", "Effacer la clé", () => { Pont.tel.cle(c.genre, ""); L = releves(); aller("argent"); }), { icone: "poubelle", classe: "bouton lien rouge" });
 
 // ---------- Blocs ----------
 const resumeProgramme = (p) => (p.actif && p.jours.length ? `${N.majuscule(joursDits(p.jours))} à ${N.heureDite(p.heure)}` : "Seulement quand tu le lances");
@@ -221,7 +224,7 @@ function dessiner() {
 }
 /* Un changement venu d'ailleurs : l'écran est redessiné sans bouger, mais jamais pendant que tu écris, ni au milieu d'un appel. */
 function rafraichir() { if ($("dialog[open]") || Appel.ouvert() || (S.pret ? document.activeElement?.matches("input, textarea") : etapeDebut !== 3)) return; const y = scrollY; dessiner(); scrollTo(0, y); }
-Pont.quand("releves", () => { L = Pont.releves(); if (N.relever(S, L)) sauver(); if (["accueil", "argent", "compte"].includes(route.split("/")[0])) rafraichir(); });
+Pont.quand("releves", () => { L = releves(); if (N.relever(S, L)) sauver(); if (["accueil", "argent", "compte"].includes(route.split("/")[0])) rafraichir(); });
 Pont.quand("etat", () => { E = Pont.etat(); rafraichir(); });
 Pont.quand("importe", (t) => { try { const x = JSON.parse(t); if (!x || !Array.isArray(x.objectifs) || !x.jours) throw 0; S = N.reparer(x); S.pret = true; enregistrer(); dessiner(); bulle("Sauvegarde restaurée."); } catch { bulle("Ce fichier n'est pas une sauvegarde de Fanal."); } });
 Pont.quand("sauve", (ok) => bulle(ok ? "Sauvegarde enregistrée." : "La sauvegarde n'a pas pu être enregistrée."));

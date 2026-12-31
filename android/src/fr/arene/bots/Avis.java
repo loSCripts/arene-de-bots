@@ -54,11 +54,12 @@ final class Avis {
         return n.build();
     }
 
-    /** La notification qui change toute seule : une case noire par partie, chaque montant en vert ou en rouge. */
-    static Notification direct(Context c, Calcul.Partie p, List<Calcul.Vue> vues, long quand, boolean enLigne) {
+    /** La notification qui change toute seule : une case noire par niveau de risque, chaque montant en vert ou en rouge. quand : l'heure des derniers prix. */
+    static Notification direct(Context c, Calcul.Partie p, List<Calcul.Vue> vues, long ici, long quand, boolean enLigne) {
         int s = Calcul.signe(Calcul.somme(vues));
         String heure = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(new Date(quand));
-        String etat = !p.enCours ? "Partie finie" : enLigne ? "En direct à " + heure : "Hors connexion depuis " + heure;
+        long ouvre = Calcul.prochaine(p, ici);
+        String etat = !Calcul.ouverte(p, ici) ? "Bourse fermée" + (ouvre == 0 ? "" : ", ouvre " + Calcul.bientot(ouvre, ici)) : enLigne ? "En direct à " + heure : "Hors connexion" + (quand == 0 ? "" : " depuis " + heure);
         RemoteViews petit = new RemoteViews(c.getPackageName(), R.layout.direct_petit), grand = new RemoteViews(c.getPackageName(), R.layout.direct_grand);
         boolean gros = c.getResources().getConfiguration().fontScale > 1.15f; // en gros caractères, le montant garde toute la place
         StringBuilder resume = new StringBuilder();
@@ -69,7 +70,7 @@ final class Avis {
             if (!la) continue;
             Calcul.Vue v = vues.get(i);
             int couleur = v.gain >= 0.005 ? GAIN_NOIR : v.gain <= -0.005 ? PERTE_NOIR : NUL_NOIR;
-            String nom = vues.size() == 1 ? "Tes bots" : Calcul.partie(v.panier), montant = Calcul.ecart(v.gain);
+            String nom = Calcul.niveau(v.niveau), montant = Calcul.ecart(v.gain);
             for (RemoteViews r : new RemoteViews[] {petit, grand}) { r.setTextViewText(ou[1], nom); r.setTextViewText(ou[2], montant); r.setTextColor(ou[2], couleur); }
             grand.setTextViewText(ou[3], Calcul.pourcent(v.part)); grand.setTextColor(ou[3], couleur); grand.setViewVisibility(ou[3], gros ? View.GONE : View.VISIBLE);
             grand.setImageViewBitmap(ou[4], courbe(v.courbe, 300, 90)); grand.setInt(ou[4], "setColorFilter", couleur);

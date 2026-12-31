@@ -6,10 +6,10 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent))
-from arene import appli  # noqa: E402
+from etrave import appli  # noqa: E402
 from outils import apk  # noqa: E402
 
-HORS_APPLI = {"arene.apk", "version.json", "donnees.json", "sw.js", "manifest.webmanifest", "icones"}
+HORS_APPLI = {"arene.apk", "version.json", "ancienne.json", "bourse.json", "resume.json", "sw.js", "manifest.webmanifest", "icones"}
 
 
 def remplir(pages):

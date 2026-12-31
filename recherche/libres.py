@@ -6,30 +6,8 @@ Projets : pysystemtrade (Rob Carver, GPL-3), Lean (QuantConnect, Apache-2.0), zi
 """
 import numpy as np
 
-from arene import methodes as m
-
-
-def ema(x, duree):
-    a, e, s = 2 / (duree + 1), np.full(x.shape[1], np.nan), np.full_like(x, np.nan)
-    for t in range(len(x)):
-        ok = np.isfinite(x[t])
-        e = np.where(ok, np.where(np.isfinite(e), e + a * (x[t] - e), x[t]), e)
-        s[t] = np.where(ok, e, np.nan)
-    return s
-
-
-def suivi(C):
-    """Combien de titres sont cotés chaque jour."""
-    return np.maximum(np.isfinite(C).sum(1, keepdims=True), 1)
-
-
-def _bascule(entre, sort, connu):
-    """1 après une entrée, 0 après une sortie, inchangé entre les deux."""
-    f, dedans = np.zeros(entre.shape), np.zeros(entre.shape[1], bool)
-    for t in range(len(f)):
-        dedans = connu[t] & np.where(dedans, ~sort[t], entre[t])
-        f[t] = dedans
-    return f
+from etrave import methodes as m
+from etrave.methodes import _bascule, croisement, deux_moyennes, ema, suivi  # noqa: F401  les deux règles retenues jouent en direct
 
 
 def carver(C, paires=((16, 64, 3.75), (32, 128, 2.65), (64, 256, 1.87)), poids=(0.42, 0.16, 0.42), cible=0.20, agite=35, ensemble=1.05):
@@ -63,12 +41,6 @@ def macd(C, rapide=12, lente=26, signal=9, marge=0.0025):
     return _bascule(ecart > marge, ecart < -marge, np.cumsum(np.isfinite(C), 0) > lente + signal) / suivi(C)
 
 
-def croisement(C, rapide=15, lente=30, marge=0.00015):
-    """Lean, MovingAverageCross : moyenne exponentielle rapide au-dessus de la lente."""
-    a, b = ema(C, rapide), ema(C, lente)
-    return _bascule(a > b * (1 + marge), a < b, np.cumsum(np.isfinite(C), 0) > lente) / suivi(C)
-
-
 def _extremes(note, haut, bas, signe=1):
     """Parts égales : achat des `haut` meilleures notes, pari à la baisse sur les `bas` pires."""
     w = np.zeros(note.shape)
@@ -87,12 +59,6 @@ def ibs(H, B, C, nombre=2):
     with np.errstate(invalid="ignore", divide="ignore"):
         x = np.where(H > B, (C - B) / (H - B), np.nan)
     return _extremes(x, nombre, nombre, -1) / (2 * nombre)
-
-
-def deux_moyennes(C, courte=100, longue=300):
-    """Zipline, dual_moving_average : moyenne de 100 jours au-dessus de celle de 300."""
-    a, b = m.moyenne(C, courte), m.moyenne(C, longue)
-    return np.where(np.isfinite(b), a > b, 0.0) / suivi(C)
 
 
 def rsi_extremes(C, n=15, nombre=3):

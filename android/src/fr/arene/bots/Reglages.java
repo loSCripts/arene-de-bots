@@ -17,6 +17,8 @@ final class Reglages {
     boolean direct() { return p.getBoolean("direct", true); }
     boolean alertes() { return p.getBoolean("alertes", true); }
     String sensibilite() { return p.getString("sensibilite", "normal"); }
+    /** L'argent fictif de chaque bot, en dollars. */
+    int montant() { return p.getInt("montant", 1000); }
     /** La notification en direct a été balayée : on la laisse cachée jusqu'à la prochaine ouverture. */
     boolean masquee() { return p.getBoolean("masquee", false); }
     void masquer(boolean oui) { p.edit().putBoolean("masquee", oui).apply(); }
