@@ -1,0 +1,126 @@
+# Arène de bots
+
+Des bots de trading s'affrontent pendant une semaine sur les vrais prix, avec de l'argent **fictif**. À la fin, tu vois lequel a gagné le plus, et si c'était du talent ou de la chance.
+
+Aucun vrai ordre n'est possible : le programme n'a ni portefeuille, ni clé, ni compte sur une plateforme. Il lit seulement des informations publiques.
+
+## 1. Les bots
+
+Il y a 7 cerveaux, chacun joué avec 3 niveaux de risque, donc 21 bots. Un huitième concurrent, « Tranquille », achète tout au départ et ne fait plus rien : c'est le témoin à battre.
+
+| Cerveau | Comment il décide | Il apprend ? |
+|---|---|---|
+| Règles | Suit la tendance : prix moyen sur 20 h contre 50 h | Non |
+| Opinion | Lit les titres d'actualité, le sens des paris de la foule et l'indice peur/avidité | Non |
+| Copie | Copie la position moyenne de 20 traders publics | Non |
+| IA rapide | Claude lit tout et répond tout de suite | Non |
+| IA réfléchie | La même IA, qui réfléchit longtemps avant de répondre | Non |
+| IA à mémoire | IA rapide, avec des leçons tirées de ses erreurs | **Oui** |
+| Apprenti | Mélange les avis de 15 sources et apprend à qui faire confiance | **Oui** |
+
+Les 5 premiers ne changent jamais. Sans eux, on ne pourrait pas savoir si apprendre sert à quelque chose.
+
+| Risque | Argent engagé au maximum | Sur un seul actif | Le bot s'arrête à |
+|---|---|---|---|
+| Prudent | 40 % | 10 % | -5 % |
+| Équilibré | 100 % | 25 % | -15 % |
+| Agressif | 300 % (il emprunte) | 75 % | -40 % |
+
+## 2. Ce qui se passe
+
+- **Toutes les 15 minutes**, le programme lit les prix et coupe les positions qui perdent trop.
+- **Toutes les 4 heures**, chaque cerveau donne son avis sur 8 actifs : BTC, ETH, SOL, NVDA, AAPL, GOOGL, AMZN et TSLA.
+- L'avis devient une mise, selon le niveau de risque. Le faux courtier l'exécute au vrai prix, avec de vrais frais.
+
+**Exemple.** « Règles · Équilibré » a 1 000 $ et pense « forte hausse » sur le Bitcoin. Il mise 250 $. Si le Bitcoin monte de 4 %, il gagne environ 10 $. S'il baisse d'environ 5,6 %, la position est coupée et il perd environ 14 $.
+
+## 3. Comment les bots s'améliorent
+
+**L'Apprenti** note chaque source sur ce que ses avis ont vraiment rapporté, frais compris. Il met ensuite en concurrence 27 façons de s'en servir. Une façon d'apprendre ne prend la main que si elle a **nettement** mieux marché que de ne rien apprendre, et elle la perd dès que son avance disparaît.
+
+**L'IA à mémoire** relit ses avis 24 h plus tard et écrit des leçons, une fois par jour au plus. Chaque jeu de leçons est comparé à la même IA sans leçon. S'il ne sert pas, il est retiré. Avant d'écrire les suivantes, elle voit ce qu'ont donné les anciennes et corrige sa méthode.
+
+Donc ce qui améliore s'améliore aussi. Mais il y a trois limites :
+
+- **Une semaine est courte.** Les premières leçons arrivent après environ 32 h, et leur premier résultat 24 h plus tard. Les bots gardent leur mémoire d'une partie à l'autre : plus tu en fais, plus ils ont de matière.
+- **Sur le passé, apprendre n'a pas encore fait mieux que ne rien apprendre.** Deux premières versions de l'Apprenti faisaient même moins bien, car elles couraient après la chance. La version actuelle est plus prudente : sur les prix de 2020 à 2023, elle fait jeu égal.
+- **La chance peut encore tromper les bots.** Dans les tests, des leçons inutiles passent pour bonnes environ 1 fois sur 10.
+
+## 4. Les fichiers à double-cliquer
+
+| Fichier | Effet |
+|---|---|
+| `Ouvrir le tableau de bord.bat` | Affiche la course, les réglages et la fiche de chaque bot |
+| `Envoyer les reglages.bat` | Envoie tes réglages sur GitHub, pour la partie suivante |
+| `Activer le secours PC.bat` | Fait tourner les bots sur ce PC au lieu de GitHub |
+| `Couper le secours PC.bat` | Arrête les bots sur ce PC |
+
+**Choisir le montant :** ouvre le tableau de bord, puis « Réglages ». Tu peux y changer l'argent par bot, la durée, les cerveaux, les actifs et les limites de risque. Les réglages valent pour la partie **suivante** : celle en cours garde les siens.
+
+## 5. Mettre en ligne sur GitHub
+
+GitHub réveille les bots même quand ton PC est éteint.
+
+1. **Crée un compte** sur github.com, si tu n'en as pas.
+2. **Crée un dépôt** sur github.com/new : nom `arene-de-bots`, coche **Private**, n'ajoute aucun fichier.
+3. **Envoie les fichiers.** Claude peut le faire avec ton accord. Une fenêtre GitHub s'ouvrira pour que tu te connectes.
+4. **Crée le jeton de l'IA.** Dans un terminal, lance `claude setup-token` et suis les étapes. Le jeton ne s'affiche qu'une fois. **Ne le colle jamais dans une discussion** : il donne accès à ton abonnement.
+5. **Range le jeton dans GitHub.** Dans ton dépôt : Settings, Secrets and variables, Actions, New repository secret. Nom : `CLAUDE_CODE_OAUTH_TOKEN`. Valeur : le jeton.
+6. **Teste les sources.** Onglet Actions, « 1 - Test des sources », Run workflow. Tout doit être « OK ».
+7. **Lance la répétition.** Onglet Actions, « 2 - Passage des bots », Run workflow, choisis « nouvelle essai ». Laisse tourner 24 h.
+8. **Lance la vraie partie** de la même façon, avec « nouvelle officielle ».
+
+Avant l'étape 8, vérifie après 24 h :
+
+- au moins 80 % des passages sont arrivés ;
+- aucune décision de 4 h n'a été manquée ;
+- ton abonnement supporte les appels à l'IA (regarde ta consommation dans Claude avant et après).
+
+**Sur téléphone,** ouvre `RESULTATS.md` dans le dépôt : il est mis à jour à chaque passage.
+
+**À la fin de la partie,** le réveil s'éteint tout seul. Pour en lancer une autre : onglet Actions, « 2 - Passage des bots », **Enable workflow**, puis Run workflow.
+
+## 6. Si GitHub ne marche pas : ton PC
+
+Double-clique sur `Activer le secours PC.bat`. Windows lance alors un passage toutes les 15 minutes. Laisse le PC allumé, sans mise en veille.
+
+- Désactive d'abord « 2 - Passage des bots » sur GitHub (onglet Actions, menu « … », Disable workflow). Sinon les bots tourneraient aux deux endroits.
+- Une fois sur le PC, garde la partie sur le PC jusqu'à la fin.
+
+## 7. Ce que ça coûte
+
+- **Prix et actualités :** gratuit, sans compte.
+- **IA :** elle utilise les limites de ton abonnement Claude. Compte 84 appels par semaine, et jusqu'à environ 133 quand l'IA à mémoire a des leçons en service. Pour réduire, décoche des cerveaux IA dans les réglages.
+- **GitHub :** un dépôt privé a droit à des minutes gratuites chaque mois. Sans moyen de paiement enregistré, GitHub bloque au lieu de facturer. La répétition de 24 h montrera la consommation réelle.
+
+## 8. Lire le résultat
+
+Le verdict se fait sur le profil Équilibré, avec une règle fixée avant le départ :
+
+| Verdict | Ce que ça veut dire |
+|---|---|
+| Éliminé | Il perd de l'argent, ou fait moins bien que Tranquille |
+| À prolonger | Il gagne et bat Tranquille, mais ça peut être de la chance |
+| Prometteur | Il gagne, bat Tranquille et bat 99,3 % de ses jumeaux au hasard |
+
+Un « jumeau au hasard » mise autant et au même moment que le bot, mais tire la direction au sort. La zone grise du graphique montre où finissent 9 jumeaux sur 10. Tant qu'une courbe reste dedans, son gain peut n'être que de la chance.
+
+**À quoi t'attendre.** Sur 28 semaines passées, « Règles · Équilibré » a perdu de l'argent 57 % du temps, et « Tranquille · Équilibré » 54 %. Une semaine négative est donc normale. Même « Prometteur » veut dire « on recommence en fictif », pas « on y met du vrai argent ».
+
+## 9. Quand tu as fini
+
+1. Arrête la partie : « 2 - Passage des bots », Run workflow, « arreter ».
+2. Supprime le secret `CLAUDE_CODE_OAUTH_TOKEN` dans Settings, Secrets and variables, Actions.
+3. Révoque le jeton dans les réglages de ton compte Claude. Il est valable un an, donc ne saute pas cette étape.
+4. Si tu as activé le secours PC, double-clique sur `Couper le secours PC.bat`.
+
+## Lexique
+
+- **Position :** un pari en cours sur un actif, à la hausse ou à la baisse.
+- **Levier :** miser plus que ce qu'on possède. Gains et pertes sont multipliés.
+- **Coupure :** vente automatique quand une position perd trop.
+- **Frais :** ce que prend la plateforme à chaque ordre.
+- **Financement :** petite somme payée ou reçue chaque heure tant qu'une position reste ouverte.
+- **Pire baisse :** la plus grosse chute depuis le meilleur moment du bot.
+- **Avis juste :** le prix a bougé dans le sens annoncé 24 h plus tard.
+- **Répétition :** partie d'essai de 24 h, qui ne compte pas.

@@ -1,0 +1,95 @@
+# Le réveil des bots : un passage toutes les 15 minutes, un seul à la fois.
+name: 2 - Passage des bots
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *" # minutes creuses : GitHub est surchargé aux heures rondes
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Que faire ?
+        type: choice
+        default: passage
+        options:
+          - passage
+          - nouvelle essai
+          - nouvelle officielle
+          - arreter
+
+permissions:
+  contents: write # enregistrer les résultats
+  actions: write # éteindre ce réveil à la fin de la partie
+
+concurrency:
+  group: arene
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ACTION: ${{ inputs.action || 'passage' }}
+  PYTHONUTF8: "1"
+
+jobs:
+  passage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Installer les outils
+        run: pip install --quiet --disable-pip-version-check -r requirements.txt
+      - name: Voir ce qu'il y a à faire
+        id: quoi
+        run: |
+          case "$ACTION" in
+            passage) besoin=$(python -m arene.moteur a-faire) ;;
+            nouvelle*) besoin=ia ;;
+            *) besoin=simple ;;
+          esac
+          echo "besoin=$besoin" | tee -a "$GITHUB_OUTPUT"
+      - name: Installer Claude Code (seulement si une décision arrive)
+        if: steps.quoi.outputs.besoin == 'ia'
+        run: |
+          npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.358
+          claude --version
+      - name: Faire le passage
+        id: passage
+        if: steps.quoi.outputs.besoin == 'ia' || steps.quoi.outputs.besoin == 'simple'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          arguments=()
+          [ "$ACTION" = passage ] || read -ra arguments <<< "$ACTION"
+          python -m arene.moteur "${arguments[@]}" | tee "$RUNNER_TEMP/sortie.txt"
+      - name: Enregistrer les résultats
+        if: steps.passage.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add etat RESULTATS.md
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Passage du $(date -u +'%d/%m %H:%M') UTC"
+          for essai in 1 2 3; do
+            git push --quiet && exit 0
+            git pull --quiet --rebase
+          done
+          exit 1
+      - name: Éteindre le réveil quand la partie est finie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(python -m arene.moteur a-faire)" = finie ]; then
+            gh workflow disable passage.yml
+          fi
+      - name: Prévenir par mail si une IA n'a pas répondu
+        if: steps.passage.outcome == 'success'
+        run: |
+          if grep -qE "muet|sans réfléchir" "$RUNNER_TEMP/sortie.txt"; then
+            echo "::error::Un cerveau n'a pas répondu normalement. Le passage est bien enregistré, le détail est dans RESULTATS.md."
+            exit 1
+          fi
