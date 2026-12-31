@@ -115,7 +115,7 @@
   }
   const BRIEFING = { argent: "mon argent réel", paiements: "mes paiements reçus", fictif: "mon argent fictif", hier: "mes objectifs d'hier", projets: "la prochaine étape de mes projets", rappels: "mes rappels" };
   const PARTIES = {
-    argent: async (x) => { const v = variation(x); await dire(x, `Ton argent réel : {argent}${Math.abs(v) >= 0.01 ? `, ${N.montantDit(Math.abs(v))} de ${v > 0 ? "plus" : "moins"} qu'hier` : ""}.`); },
+    argent: async (x, demande) => { if (!x.S.mouvements.length && !N.total(x.S, x.L())) return demande && dire(x, "Tu n'as encore rien noté dans ton argent."); const v = variation(x); await dire(x, `Ton argent réel : {argent}${Math.abs(v) >= 0.01 ? `, ${N.montantDit(Math.abs(v))} de ${v > 0 ? "plus" : "moins"} qu'hier` : ""}.`); },
     paiements: async (x) => { for (const s of recus(x)) await dire(x, s); },
     fictif: async (x) => { const e = x.L()?.etrave; if (e?.total) await dire(x, `Tes bots fictifs ${e.gain < 0 ? "perdent" : "gagnent"} ${N.montantDit(Math.abs(e.gain), "USD")} depuis le début.`); },
     hier: async (x) => { const b = N.bilanJour(x.S, N.decaler(auj(x), -1)); if (b.repondu) await dire(x, `Hier, tu as réussi ${b.fait} objectif${b.fait > 1 ? "s" : ""} sur ${b.prevu}.`); },
@@ -156,7 +156,7 @@
     programme: { f: "si", phrase: "Continuer avec le programme [programme]", champs: { programme: parmi("programme", "Le programme") }, faire: async (b, x) => { const p = x.S.programmes.find((k) => k.id === b.programme); if (!p || (x.profondeur = (x.profondeur || 0) + 1) > 6) return; await executer(p.blocs, x); x.profondeur--; } },
     stop: { f: "si", phrase: "Terminer l'appel", faire: (b, x) => { x.fini ||= "fin"; } },
 
-    argent: { f: "argent", phrase: "Annoncer [quoi]", champs: { quoi: choix("Quoi", { argent: "mon argent réel", fictif: "mon argent fictif", tout: "mon argent réel et fictif" }) }, faire: async (b, x) => { if (b.quoi !== "fictif") await PARTIES.argent(x); if (b.quoi !== "argent") await PARTIES.fictif(x); } },
+    argent: { f: "argent", phrase: "Annoncer [quoi]", champs: { quoi: choix("Quoi", { argent: "mon argent réel", fictif: "mon argent fictif", tout: "mon argent réel et fictif" }) }, faire: async (b, x) => { if (b.quoi !== "fictif") await PARTIES.argent(x, true); if (b.quoi !== "argent") await PARTIES.fictif(x); } },
     paiements: { f: "argent", phrase: "Annoncer les paiements reçus", faire: async (b, x) => { const l = recus(x); if (!l.length) await dire(x, "Aucun nouveau paiement depuis le dernier appel."); for (const s of l) await dire(x, s); } },
     depenses: { f: "argent", phrase: "Noter mes dépenses du jour", faire: async (b, x) => {
       let q = "Tu as dépensé de l'argent aujourd'hui ?";

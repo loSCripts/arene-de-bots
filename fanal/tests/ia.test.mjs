@@ -12,7 +12,7 @@ function telephone(ia, etat = {}) {
   const boite = { m: [], r: new Map() }, reveils = [], bulles = [], appels = { enCours: false };
   let temps = 0; // les attentes passent tout de suite
   const c = vm.createContext({ console, URLSearchParams, TextEncoder, TextDecoder, btoa, atob, structuredClone, setImmediate, scrollY: 0, scrollTo() {}, location: { search: "" }, document: { hidden: false, activeElement: null }, clearTimeout() {},
-    setTimeout: (f, ms) => { temps += ms; if (ms < 20000) setImmediate(f); return 1; }, $: () => null, dessiner() {}, bulle: (t) => bulles.push(t), sauver() {}, enregistrer() {}, resumeProgramme: (p) => p.heure, Appel: { enCours: () => appels.enCours, ouvert: () => false }, Recit: { annee: () => ({ marche: [], rate: [], jamais: [], fierte: [], suivi: [], jours: 1, appels: 1, fait: 1, prevu: 2 }) } });
+    setTimeout: (f, ms) => { temps += ms; if (ms < 20000) setImmediate(f); return 1; }, $: () => null, dessiner() {}, rafraichir() {}, bulle: (t) => bulles.push(t), sauver() {}, enregistrer() {}, resumeProgramme: (p) => p.heure, Appel: { enCours: () => appels.enCours, ouvert: () => false }, Recit: { annee: () => ({ marche: [], rate: [], jamais: [], fierte: [], suivi: [], jours: 1, appels: 1, fait: 1, prevu: 2 }) } });
   c.Date = class extends Date { constructor(...a) { a.length ? super(...a) : super(Date.now() + temps); } static now() { return Date.now() + temps; } };
   c.Telephone = { lire: () => "", releves: () => "{}", etat: () => "{}", voix: () => "[]", reveil: (t) => reveils.push(t), boite(id, methode, chemin, corps) {
     setImmediate(async () => {
