@@ -13,7 +13,6 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Shader;
-import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -25,7 +24,7 @@ import java.util.Locale;
 /** Les notifications : celle qui change en direct, et les alertes qui sonnent. */
 final class Avis {
     static final int DIRECT = 1, ALERTE = 2;
-    private static final int GAIN = 0xff007a4b, PERTE = 0xffc5202c, BLEU = 0xff2f6bff; // les alertes, sur le fond du téléphone
+    private static final int GAIN = 0xff007a4b, PERTE = 0xffc5202c; // les alertes, sur le fond du téléphone
     private static final int GAIN_NOIR = 0xff2ee59d, PERTE_NOIR = 0xffff6f7a, NUL_NOIR = 0xfff5f6f8; // le suivi en direct, sur nos cases noires
     private static final int[][] CASES = {
         {R.id.case1, R.id.nom1, R.id.montant1, R.id.part1, R.id.courbe1}, {R.id.case2, R.id.nom2, R.id.montant2, R.id.part2, R.id.courbe2}, {R.id.case3, R.id.nom3, R.id.montant3, R.id.part3, R.id.courbe3}};
@@ -34,7 +33,7 @@ final class Avis {
 
     static void canaux(Context c) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
-        NotificationChannel direct = new NotificationChannel("direct", "Suivi en direct", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel direct = new NotificationChannel("direct", "Suivi en direct", NotificationManager.IMPORTANCE_DEFAULT); // sans son, elle ne compte pas dans la limite de bruit d'Android : les alertes gardent leur volume
         direct.setDescription("Tes gains, mis à jour en permanence, sans son.");
         direct.setSound(null, null); direct.enableVibration(false); direct.setShowBadge(false); direct.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         NotificationChannel veille = new NotificationChannel("veille", "Surveillance", NotificationManager.IMPORTANCE_MIN);
@@ -61,6 +60,7 @@ final class Avis {
         String heure = new SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(new Date(quand));
         String etat = !p.enCours ? "Partie finie" : enLigne ? "En direct à " + heure : "Hors connexion depuis " + heure;
         RemoteViews petit = new RemoteViews(c.getPackageName(), R.layout.direct_petit), grand = new RemoteViews(c.getPackageName(), R.layout.direct_grand);
+        boolean gros = c.getResources().getConfiguration().fontScale > 1.15f; // en gros caractères, le montant garde toute la place
         StringBuilder resume = new StringBuilder();
         for (int i = 0; i < CASES.length; i++) {
             int[] ou = CASES[i];
@@ -71,7 +71,7 @@ final class Avis {
             int couleur = v.gain >= 0.005 ? GAIN_NOIR : v.gain <= -0.005 ? PERTE_NOIR : NUL_NOIR;
             String nom = vues.size() == 1 ? "Tes bots" : Calcul.partie(v.panier), montant = Calcul.ecart(v.gain);
             for (RemoteViews r : new RemoteViews[] {petit, grand}) { r.setTextViewText(ou[1], nom); r.setTextViewText(ou[2], montant); r.setTextColor(ou[2], couleur); }
-            grand.setTextViewText(ou[3], Calcul.pourcent(v.part)); grand.setTextColor(ou[3], couleur);
+            grand.setTextViewText(ou[3], Calcul.pourcent(v.part)); grand.setTextColor(ou[3], couleur); grand.setViewVisibility(ou[3], gros ? View.GONE : View.VISIBLE);
             grand.setImageViewBitmap(ou[4], courbe(v.courbe, 300, 90)); grand.setInt(ou[4], "setColorFilter", couleur);
             resume.append(i == 0 ? "" : ", ").append(nom).append(' ').append(montant);
         }
@@ -98,7 +98,7 @@ final class Avis {
         new Reglages(c).noter(e.titre, suite.toString().replace('\n', ' '), System.currentTimeMillis());
         Notification n = new Notification.Builder(c, "alertes")
             .setSmallIcon(e.sens > 0 ? R.drawable.barre_hausse : e.sens < 0 ? R.drawable.barre_baisse : R.drawable.barre_egal)
-            .setColor(e.sens < 0 ? PERTE : e.sens > 0 ? GAIN : Color.GRAY).setLargeIcon(pastille(e.sens))
+            .setColor(e.sens < 0 ? PERTE : e.sens > 0 ? GAIN : Color.GRAY)
             .setContentTitle(e.titre).setContentText(e.texte).setStyle(new Notification.BigTextStyle().bigText(suite))
             .setContentIntent(ouvrir(c, e.route)).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_STATUS).build();
         c.getSystemService(NotificationManager.class).notify(ALERTE, n);
@@ -126,18 +126,5 @@ final class Avis {
         p.setColor(Color.WHITE); p.setStrokeWidth(6); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeCap(Paint.Cap.ROUND); c.drawPath(ligne, p);
         p.setStyle(Paint.Style.FILL); c.drawCircle(x, y, 8, p);
         return b;
-    }
-
-    private static Icon pastille(int sens) {
-        Bitmap b = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(sens > 0 ? GAIN : sens < 0 ? PERTE : BLEU); c.drawCircle(72, 72, 72, p);
-        p.setColor(Color.WHITE); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(12); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
-        Path f = new Path();
-        if (sens == 0) { f.moveTo(44, 58); f.lineTo(100, 58); f.moveTo(44, 86); f.lineTo(100, 86); }
-        else { f.moveTo(72, 106); f.lineTo(72, 40); f.moveTo(46, 66); f.lineTo(72, 40); f.lineTo(98, 66); if (sens < 0) c.rotate(180, 72, 72); }
-        c.drawPath(f, p);
-        return Icon.createWithBitmap(b);
     }
 }

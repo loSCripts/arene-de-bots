@@ -184,7 +184,7 @@ function choixPanier(bot) {
   return l.length < 2 ? null : el("div", { class: "paniers", role: "group", "aria-label": "Partie" }, l.map((p) => el("button", { type: "button", "aria-pressed": String(p === panier), onclick: () => choisir(p, dans(p)) },
     el("span", {}, PANIERS[p]), montantVif("strong", () => (bot ? gain(D.bots[dans(p)]) : somme(miens(p).map(([, b]) => gain(b)))), ecart))));
 }
-const entete = (titre, texte, avec) => el("header", { class: "entete" }, gerbe("82%", 58, 20, 150, (x, y) => (x < -120 ? -1 : 1), nouveau), el("h1", {}, titre), texte ? el("p", {}, texte) : null, avec ? choixPanier() : null);
+const entete = (titre, texte, avec) => el("header", { class: "entete" }, gerbe("82%", 58, 20, 150, (x, y) => (x < -120 ? -1 : y > 4 ? 0 : 1), nouveau), el("h1", {}, titre), texte ? el("p", {}, texte) : null, avec ? choixPanier() : null);
 
 function champ({ titre, bot, valeurs, capital, temoin, vif, sujet, legende, pied }) {
   const naissance = performance.now(), premier = nouveau && !reduit.matches;
@@ -411,7 +411,7 @@ function changer(r, sens) {
   const faire = () => { route = r; nouveau = true; dessiner(); scrollTo(0, 0); ecran.focus({ preventScroll: true }); };
   if (!document.startViewTransition || reduit.matches) return faire();
   racine.dataset.sens = fiches ? sens : "";
-  document.startViewTransition(faire);
+  document.startViewTransition(faire).ready.catch(() => {}); // deux touches rapprochées : la première animation est abandonnée
 }
 addEventListener("popstate", () => changer(lire(), "arriere"));
 window.ouvrir = (r) => {
@@ -452,5 +452,5 @@ addEventListener("resize", () => $(".champ", ecran)?.tracer?.());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") charger(); else debrancher(); });
 setInterval(() => { if (document.visibilityState !== "visible" || !D?.partie || !enCours()) return; retenir(); vivants.forEach((f) => f()); }, 1000);
 setInterval(() => { if (document.visibilityState === "visible") charger(); }, 60000);
-if (!TEL && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if (!TEL && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); // sans lui, il manque seulement la copie hors ligne
 route = lire(); dessiner(); charger();

@@ -87,7 +87,7 @@ public final class TestCalcul {
         m = new LinkedHashMap<>();
         verifier("trois parties : silence au premier regard", "", titres(Calcul.evenements(p, Calcul.vues(p, a(100)), m, "normal")));
         l = Calcul.evenements(p, Calcul.vues(p, a(102)), m, "normal");
-        verifier("chaque alerte dit sa partie", "Actions : tu passes en perte | Crypto : tu gagnes encore 20,00 $ | Mélange : tu gagnes encore 16,00 $ | Copie agressif (Crypto) gagne 20,00 $ | Copie agressif (Actions) perd 20,00 $ | Copie agressif (Mélange) gagne 20,00 $", titres(l));
+        verifier("chaque alerte dit sa partie", "Actions : tu passes en perte | Crypto : encore +20,00 $ | Mélange : encore +16,00 $ | Copie agressif (Crypto) gagne 20,00 $ | Copie agressif (Actions) perd 20,00 $ | Copie agressif (Mélange) gagne 20,00 $", titres(l));
         verifier("elle ouvre la bonne partie", "partie/actions", l.get(0).route); verifier("ou le bon bot", "bot/copie_agressif_crypto", l.get(3).route);
         verifier("trois parties : pas de répétition", "", titres(Calcul.evenements(p, Calcul.vues(p, a(102)), m, "normal")));
         p.enCours = false; for (Calcul.Bot b : p.bots) b.valeur = b.capital + 1;

@@ -105,14 +105,16 @@ public final class Ecran extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        visible = true;
         page.onResume();
         r.masquer(false);
         Suivi.lancer(this);
         dire("reglagesChanges");
     }
 
-    @Override protected void onPause() { visible = false; page.onPause(); super.onPause(); }
+    @Override protected void onPause() { page.onPause(); super.onPause(); }
+
+    /** Volet des notifications baissé ou application quittée : le suivi reprend tout de suite son rythme rapide. */
+    @Override public void onWindowFocusChanged(boolean oui) { super.onWindowFocusChanged(oui); visible = oui; if (!oui) Suivi.presser(); }
 
     @Override protected void onDestroy() { page.destroy(); super.onDestroy(); }
 

@@ -33,6 +33,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--haut
 .champ[data-etat="gain"] { --c: var(--gain); } .champ[data-etat="perte"] { --c: var(--perte); }
 .eclats { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
 .eclats svg { overflow: visible; }
+.champ > .eclats, .entete > .eclats { top: var(--haut, env(safe-area-inset-top)); height: calc(100% - var(--haut, env(safe-area-inset-top))); }
 .eclats .part { animation: part 1.1s var(--doux); } .eclats .part + .part { animation-duration: 1.7s; }
 @keyframes part { from { transform: scale(.12); opacity: 0; } }
 .haut { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 var(--cote); font-size: 15px; font-weight: 600; }
@@ -92,7 +93,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--haut
 
 /* La feuille : le contenu, posé sur le champ. */
 .feuille { position: relative; margin-top: -24px; padding: 24px var(--cote) 0; background: var(--fond); border-top: 1px solid var(--trait); border-radius: 24px 24px 0 0; isolation: isolate; }
-.feuille > section + section { margin-top: 36px; }
+.feuille > section + section, .feuille > p + section { margin-top: 36px; }
 .titre { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .lien { color: var(--bleu-clair); font-weight: 600; font-size: 15px; min-height: 48px; margin: -14px 0; display: inline-flex; align-items: center; }
 .phrase { font-size: 17px; line-height: 1.4; } .phrase strong { font-weight: 700; }
@@ -112,6 +113,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--haut
 .carte-bots button:active, .rang:active { transform: scale(.97); }
 
 .segments { display: flex; padding: 4px; border-radius: 14px; background: var(--plan); border: 1px solid var(--trait); margin: 0 0 12px; }
+h2 + .segments { margin-top: 12px; }
 .segments button { flex: 1; min-height: 48px; border-radius: 10px; text-align: center; font-size: 15px; font-weight: 600; color: var(--encre-2); }
 .segments button[aria-pressed="true"] { background: var(--bleu-sombre); color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--bleu); }
 .rang { display: grid; grid-template-columns: 44px minmax(0, 1fr) 56px auto; gap: 4px 12px; align-items: center; width: 100%; padding: 13px 0; transition: transform .16s var(--doux); }

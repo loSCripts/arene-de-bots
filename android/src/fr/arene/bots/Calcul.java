@@ -182,7 +182,8 @@ final class Calcul {
             if (Math.abs(saut) >= s[0] * v.capital) {
                 m.put(c + "total", String.valueOf(v.gain));
                 String verbe = saut > 0 ? (v.gain >= 0 ? "Tu gagnes encore " : "Tu remontes de ") : (v.gain < 0 ? "Tu perds encore " : "Tu redescends de ");
-                sauts.add(new Evenement(titre(v, plusieurs, verbe + argent(Math.abs(saut))), total, route, signe(saut), false));
+                boolean encore = saut > 0 ? v.gain >= 0 : v.gain < 0; // un titre court, sinon Android coupe le montant
+                sauts.add(new Evenement(plusieurs ? partie(v.panier) + " : " + (encore ? "encore " : "") + ecart(saut) : verbe + argent(Math.abs(saut)), total, route, signe(saut), false));
             }
             List<Rang> bouge = new ArrayList<>();
             for (Rang r : v.rangs) if (!r.bot.arret && Math.abs(r.gain - lire(m, "bot:" + r.bot.nom, r.gain)) >= s[1] * r.bot.capital) bouge.add(r);

@@ -64,6 +64,8 @@ public final class Suivi extends Service {
         s.bientot();
     }
 
+    static void presser() { Suivi s = actif; if (s != null) s.bientot(); }
+
     @Override public void onCreate() {
         super.onCreate();
         r = new Reglages(this);
