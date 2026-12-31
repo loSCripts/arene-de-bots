@@ -4,7 +4,7 @@
  "statut": "en_cours",
  "debut": 1798733247275,
  "fin": 1799338047275,
- "vu_jusqua": 1798736400000,
+ "vu_jusqua": 1798737300000,
  "dernier_creneau": 0,
  "config": {
   "capital_par_bot": 1000,
@@ -201,7 +201,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.8500048397982,
+   "especes": 999.8474654402365,
    "positions": {
     "BTC": {
      "qte": 0.002694174185096502,
@@ -229,10 +229,10 @@
    },
    "bloques": {},
    "frais": 0.1499951602017699,
-   "financement": 0.0,
+   "financement": -0.0025393995615454585,
    "ordres": 3,
    "sommet": 1000.0309880454569,
-   "pire_baisse": 0.003187032365810305,
+   "pire_baisse": 0.0034020203413922534,
    "arret": null
   },
   "opinion_prudent_crypto": {
@@ -240,7 +240,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9700033340406,
+   "especes": 999.9708314558308,
    "positions": {
     "BTC": {
      "qte": -0.001347087092548251,
@@ -256,7 +256,7 @@
    },
    "bloques": {},
    "frais": 0.029996665959445945,
-   "financement": 0.0,
+   "financement": 0.0008281217901440374,
    "ordres": 1,
    "sommet": 1000.5155736065226,
    "pire_baisse": 0.00021143009055935025,
@@ -267,7 +267,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.8500048397982,
+   "especes": 999.8474654402365,
    "positions": {
     "BTC": {
      "qte": 0.002694174185096502,
@@ -295,10 +295,10 @@
    },
    "bloques": {},
    "frais": 0.1499951602017699,
-   "financement": 0.0,
+   "financement": -0.0025393995615454585,
    "ordres": 3,
    "sommet": 1000.0309880454569,
-   "pire_baisse": 0.003187032365810305,
+   "pire_baisse": 0.0034020203413922534,
    "arret": null
   },
   "ia_rapide_prudent_crypto": {
@@ -306,7 +306,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9100060288275,
+   "especes": 999.9116248941102,
    "positions": {
     "BTC": {
      "qte": -0.001347087092548251,
@@ -334,9 +334,9 @@
    },
    "bloques": {},
    "frais": 0.0899939711724764,
-   "financement": 0.0,
+   "financement": 0.001618865282608219,
    "ordres": 3,
-   "sommet": 1001.6356479234453,
+   "sommet": 1001.7956976935029,
    "pire_baisse": 0.0004978645405946391,
    "arret": null
   },
@@ -345,7 +345,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9100060288275,
+   "especes": 999.9116248941102,
    "positions": {
     "BTC": {
      "qte": -0.001347087092548251,
@@ -373,9 +373,9 @@
    },
    "bloques": {},
    "frais": 0.0899939711724764,
-   "financement": 0.0,
+   "financement": 0.001618865282608219,
    "ordres": 3,
-   "sommet": 1001.6356479234453,
+   "sommet": 1001.7956976935029,
    "pire_baisse": 0.0004978645405946391,
    "arret": null
   },
@@ -384,7 +384,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9100060288275,
+   "especes": 999.9116248941102,
    "positions": {
     "BTC": {
      "qte": -0.001347087092548251,
@@ -412,9 +412,9 @@
    },
    "bloques": {},
    "frais": 0.0899939711724764,
-   "financement": 0.0,
+   "financement": 0.001618865282608219,
    "ordres": 3,
-   "sommet": 1001.6356479234453,
+   "sommet": 1001.7956976935029,
    "pire_baisse": 0.0004978645405946391,
    "arret": null
   },
@@ -423,7 +423,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9550015240068,
+   "especes": 999.9541920913655,
    "positions": {
     "BTC": {
      "qte": 0.0006735435462741255,
@@ -451,10 +451,10 @@
    },
    "bloques": {},
    "frais": 0.04499847599324219,
-   "financement": 0.0,
+   "financement": -0.0008094326413041095,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.0009111314388664526,
+   "pire_baisse": 0.000991156323895348,
    "arret": null
   },
   "tranquille_prudent_crypto": {
@@ -462,7 +462,7 @@
    "profil": "prudent",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.820006096027,
+   "especes": 999.8167683654617,
    "positions": {
     "BTC": {
      "qte": 0.002694174185096502,
@@ -486,10 +486,10 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.17999390397296877,
-   "financement": 0.0,
+   "financement": -0.003237730565216438,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.0036445257554662547,
+   "pire_baisse": 0.003964625295581281,
    "arret": null
   },
   "regles_equilibre_crypto": {
@@ -497,7 +497,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.6250120994955,
+   "especes": 999.6186636005917,
    "positions": {
     "BTC": {
      "qte": 0.006735435462741255,
@@ -525,10 +525,10 @@
    },
    "bloques": {},
    "frais": 0.3749879005044248,
-   "financement": 0.0,
+   "financement": -0.006348498903863645,
    "ordres": 3,
    "sommet": 1000.0774701136422,
-   "pire_baisse": 0.007967210593575302,
+   "pire_baisse": 0.008504655551750506,
    "arret": null
   },
   "opinion_equilibre_crypto": {
@@ -536,7 +536,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.9250105709059,
+   "especes": 999.9270808753813,
    "positions": {
     "BTC": {
      "qte": -0.0033677177313706274,
@@ -552,7 +552,7 @@
    },
    "bloques": {},
    "frais": 0.07498942909413653,
-   "financement": 0.0,
+   "financement": 0.002070304475360093,
    "ordres": 1,
    "sommet": 1001.2839677977147,
    "pire_baisse": 0.0005283433357248235,
@@ -563,7 +563,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.6250120994955,
+   "especes": 999.6186636005917,
    "positions": {
     "BTC": {
      "qte": 0.006735435462741255,
@@ -591,10 +591,10 @@
    },
    "bloques": {},
    "frais": 0.3749879005044248,
-   "financement": 0.0,
+   "financement": -0.006348498903863645,
    "ordres": 3,
    "sommet": 1000.0774701136422,
-   "pire_baisse": 0.007967210593575302,
+   "pire_baisse": 0.008504655551750506,
    "arret": null
   },
   "ia_rapide_equilibre_crypto": {
@@ -602,7 +602,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.7750208904664,
+   "especes": 999.779068053673,
    "positions": {
     "BTC": {
      "qte": -0.0033677177313706274,
@@ -630,9 +630,9 @@
    },
    "bloques": {},
    "frais": 0.22497910953361722,
-   "financement": 0.0,
+   "financement": 0.004047163206520547,
    "ordres": 3,
-   "sommet": 1004.0761958546246,
+   "sommet": 1004.4763202797684,
    "pire_baisse": 0.0012418884996219237,
    "arret": null
   },
@@ -641,7 +641,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.7750208904664,
+   "especes": 999.779068053673,
    "positions": {
     "BTC": {
      "qte": -0.0033677177313706274,
@@ -669,9 +669,9 @@
    },
    "bloques": {},
    "frais": 0.22497910953361722,
-   "financement": 0.0,
+   "financement": 0.004047163206520547,
    "ordres": 3,
-   "sommet": 1004.0761958546246,
+   "sommet": 1004.4763202797684,
    "pire_baisse": 0.0012418884996219237,
    "arret": null
   },
@@ -680,7 +680,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.7750208904664,
+   "especes": 999.779068053673,
    "positions": {
     "BTC": {
      "qte": -0.0033677177313706274,
@@ -708,9 +708,9 @@
    },
    "bloques": {},
    "frais": 0.22497910953361722,
-   "financement": 0.0,
+   "financement": 0.004047163206520547,
    "ordres": 3,
-   "sommet": 1004.0761958546246,
+   "sommet": 1004.4763202797684,
    "pire_baisse": 0.0012418884996219237,
    "arret": null
   },
@@ -719,7 +719,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.8875038100169,
+   "especes": 999.8854802284136,
    "positions": {
     "BTC": {
      "qte": 0.0016838588656853137,
@@ -747,10 +747,10 @@
    },
    "bloques": {},
    "frais": 0.11249618998310548,
-   "financement": 0.0,
+   "financement": -0.0020235816032602733,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.002277828597166409,
+   "pire_baisse": 0.00247789080973837,
    "arret": null
   },
   "tranquille_equilibre_crypto": {
@@ -758,7 +758,7 @@
    "profil": "equilibre",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.5500152400675,
+   "especes": 999.5419209136545,
    "positions": {
     "BTC": {
      "qte": 0.006735435462741255,
@@ -782,10 +782,10 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.44998475993242193,
-   "financement": 0.0,
+   "financement": -0.008094326413041093,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.009111314388665748,
+   "pire_baisse": 0.009911563238953258,
    "arret": null
   },
   "regles_agressif_crypto": {
@@ -793,7 +793,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 998.8750362984867,
+   "especes": 998.8559908017752,
    "positions": {
     "BTC": {
      "qte": 0.020206306388223766,
@@ -821,10 +821,10 @@
    },
    "bloques": {},
    "frais": 1.1249637015132743,
-   "financement": 0.0,
+   "financement": -0.019045496711590938,
    "ordres": 3,
    "sommet": 1000.232410340927,
-   "pire_baisse": 0.023897929316956334,
+   "pire_baisse": 0.025510014433996253,
    "arret": null
   },
   "opinion_agressif_crypto": {
@@ -832,7 +832,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.7750454272024,
+   "especes": 999.7812563406285,
    "positions": {
     "BTC": {
      "qte": -0.010103153194111883,
@@ -848,7 +848,7 @@
    },
    "bloques": {},
    "frais": 0.2249545727975993,
-   "financement": 0.0,
+   "financement": 0.00621091342608028,
    "ordres": 1,
    "sommet": 1003.8214404747171,
    "pire_baisse": 0.001582753154516281,
@@ -859,7 +859,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 998.8750362984867,
+   "especes": 998.8559908017752,
    "positions": {
     "BTC": {
      "qte": 0.020206306388223766,
@@ -887,10 +887,10 @@
    },
    "bloques": {},
    "frais": 1.1249637015132743,
-   "financement": 0.0,
+   "financement": -0.019045496711590938,
    "ordres": 3,
    "sommet": 1000.232410340927,
-   "pire_baisse": 0.023897929316956334,
+   "pire_baisse": 0.025510014433996253,
    "arret": null
   },
   "ia_rapide_agressif_crypto": {
@@ -898,7 +898,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.3251244999093,
+   "especes": 999.3372659895289,
    "positions": {
     "BTC": {
      "qte": -0.010103153194111883,
@@ -926,9 +926,9 @@
    },
    "bloques": {},
    "frais": 0.6748755000906307,
-   "financement": 0.0,
+   "financement": 0.012141489619561643,
    "ordres": 3,
-   "sommet": 1012.0912527030039,
+   "sommet": 1013.2916259784351,
    "pire_baisse": 0.0036986419944325943,
    "arret": null
   },
@@ -937,7 +937,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.3251244999093,
+   "especes": 999.3372659895289,
    "positions": {
     "BTC": {
      "qte": -0.010103153194111883,
@@ -965,9 +965,9 @@
    },
    "bloques": {},
    "frais": 0.6748755000906307,
-   "financement": 0.0,
+   "financement": 0.012141489619561643,
    "ordres": 3,
-   "sommet": 1012.0912527030039,
+   "sommet": 1013.2916259784351,
    "pire_baisse": 0.0036986419944325943,
    "arret": null
   },
@@ -976,7 +976,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.3251244999093,
+   "especes": 999.3372659895289,
    "positions": {
     "BTC": {
      "qte": -0.010103153194111883,
@@ -1004,9 +1004,9 @@
    },
    "bloques": {},
    "frais": 0.6748755000906307,
-   "financement": 0.0,
+   "financement": 0.012141489619561643,
    "ordres": 3,
-   "sommet": 1012.0912527030039,
+   "sommet": 1013.2916259784351,
    "pire_baisse": 0.0036986419944325943,
    "arret": null
   },
@@ -1015,7 +1015,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 999.6625114300507,
+   "especes": 999.656440685241,
    "positions": {
     "BTC": {
      "qte": 0.0050515765970559415,
@@ -1043,10 +1043,10 @@
    },
    "bloques": {},
    "frais": 0.3374885699493165,
-   "financement": 0.0,
+   "financement": -0.006070744809780822,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.0068334857914992275,
+   "pire_baisse": 0.007433672429214777,
    "arret": null
   },
   "tranquille_agressif_crypto": {
@@ -1054,7 +1054,7 @@
    "profil": "agressif",
    "panier": "crypto",
    "capital": 1000,
-   "especes": 998.6500457202027,
+   "especes": 998.6257627409635,
    "positions": {
     "BTC": {
      "qte": 0.020206306388223766,
@@ -1078,10 +1078,10 @@
    "niveaux": {},
    "bloques": {},
    "frais": 1.349954279797266,
-   "financement": 0.0,
+   "financement": -0.024282979239123287,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.027333943165997132,
+   "pire_baisse": 0.029734689716859664,
    "arret": null
   },
   "regles_prudent_actions": {
@@ -1089,7 +1089,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.6399946241959,
+   "especes": 999.6417025257622,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.7404390803746621,
@@ -1125,10 +1125,10 @@
    },
    "bloques": {},
    "frais": 0.3600053758041126,
-   "financement": 0.0,
+   "financement": 0.0017079015663334551,
    "ordres": 4,
-   "sommet": 1000.6487064782995,
-   "pire_baisse": 0.000441735549710498,
+   "sommet": 1000.8284934315398,
+   "pire_baisse": 0.0004943784912718741,
    "arret": null
   },
   "opinion_prudent_actions": {
@@ -1136,7 +1136,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.8199989216614,
+   "especes": 999.8194226254792,
    "positions": {
     "xyz:AAPL": {
      "qte": -0.2971282554114483,
@@ -1166,10 +1166,10 @@
    },
    "bloques": {},
    "frais": 0.18000107833857054,
-   "financement": 0.0,
+   "financement": -0.0005762961820730327,
    "ordres": 3,
    "sommet": 1000.0326890086089,
-   "pire_baisse": 0.0005796699226775504,
+   "pire_baisse": 0.0005811295665903993,
    "arret": null
   },
   "copie_prudent_actions": {
@@ -1177,7 +1177,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.819986839229,
+   "especes": 999.8189500208046,
    "positions": {
     "xyz:NVDA": {
      "qte": 0.37021954018733105,
@@ -1207,10 +1207,10 @@
    },
    "bloques": {},
    "frais": 0.18001316077109397,
-   "financement": 0.0,
+   "financement": -0.001036818424453342,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.0008069693469593409,
+   "pire_baisse": 0.000932484457748739,
    "arret": null
   },
   "ia_rapide_prudent_actions": {
@@ -1218,7 +1218,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.8649964757133,
+   "especes": 999.8655389313196,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.37021954018733105,
@@ -1248,10 +1248,10 @@
    },
    "bloques": {},
    "frais": 0.13500352428664453,
-   "financement": 0.0,
+   "financement": 0.000542455606317853,
    "ordres": 3,
-   "sommet": 1000.1797718961019,
-   "pire_baisse": 0.00018235513777609125,
+   "sommet": 1000.2386864426438,
+   "pire_baisse": 0.00018629273407688718,
    "arret": null
   },
   "ia_reflechie_prudent_actions": {
@@ -1259,7 +1259,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.8199973120978,
+   "especes": 999.8208512628811,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.37021954018733105,
@@ -1295,10 +1295,10 @@
    },
    "bloques": {},
    "frais": 0.1800026879020563,
-   "financement": 0.0,
+   "financement": 0.0008539507831667276,
    "ordres": 4,
-   "sommet": 1000.3243532391496,
-   "pire_baisse": 0.00022093939080447544,
+   "sommet": 1000.4142467157699,
+   "pire_baisse": 0.00024726939627117694,
    "arret": null
   },
   "ia_memoire_prudent_actions": {
@@ -1306,7 +1306,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.8649964757133,
+   "especes": 999.8655389313196,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.37021954018733105,
@@ -1336,10 +1336,10 @@
    },
    "bloques": {},
    "frais": 0.13500352428664453,
-   "financement": 0.0,
+   "financement": 0.000542455606317853,
    "ordres": 3,
-   "sommet": 1000.1797718961019,
-   "pire_baisse": 0.00018235513777609125,
+   "sommet": 1000.2386864426438,
+   "pire_baisse": 0.00018629273407688718,
    "arret": null
   },
   "apprenti_prudent_actions": {
@@ -1347,7 +1347,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.9324982378566,
+   "especes": 999.9327694656598,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.18510977009366553,
@@ -1377,10 +1377,10 @@
    },
    "bloques": {},
    "frais": 0.06750176214332226,
-   "financement": 0.0,
+   "financement": 0.0002712278031589265,
    "ordres": 3,
-   "sommet": 1000.0898859480509,
-   "pire_baisse": 9.118576373368104e-05,
+   "sommet": 1000.1193432213219,
+   "pire_baisse": 9.315473883542147e-05,
    "arret": null
   },
   "tranquille_prudent_actions": {
@@ -1388,7 +1388,7 @@
    "profil": "prudent",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.639976655502,
+   "especes": 999.638770588161,
    "positions": {
     "xyz:NVDA": {
      "qte": 0.5923512642997297,
@@ -1424,7 +1424,7 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.36002334449807594,
-   "financement": 0.0,
+   "financement": -0.001206067340999995,
    "ordres": 5,
    "sommet": 1000,
    "pire_baisse": 0.001345194865022603,
@@ -1435,7 +1435,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.0999865604897,
+   "especes": 999.1042563144056,
    "positions": {
     "xyz:NVDA": {
      "qte": -1.8510977009366554,
@@ -1471,10 +1471,10 @@
    },
    "bloques": {},
    "frais": 0.9000134395102817,
-   "financement": 0.0,
+   "financement": 0.0042697539158336375,
    "ordres": 4,
-   "sommet": 1001.6217661957486,
-   "pire_baisse": 0.0011032660265115624,
+   "sommet": 1002.0712335788495,
+   "pire_baisse": 0.0012347455259500428,
    "arret": null
   },
   "opinion_equilibre_actions": {
@@ -1482,7 +1482,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.5499973041536,
+   "especes": 999.5485565636985,
    "positions": {
     "xyz:AAPL": {
      "qte": -0.7428206385286209,
@@ -1512,10 +1512,10 @@
    },
    "bloques": {},
    "frais": 0.4500026958464263,
-   "financement": 0.0,
+   "financement": -0.0014407404551825815,
    "ordres": 3,
    "sommet": 1000.0817225215225,
-   "pire_baisse": 0.0014491037543690188,
+   "pire_baisse": 0.0014527526852364803,
    "arret": null
   },
   "copie_equilibre_actions": {
@@ -1523,7 +1523,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.5499670980722,
+   "especes": 999.5473750520111,
    "positions": {
     "xyz:NVDA": {
      "qte": 0.9255488504683277,
@@ -1553,10 +1553,10 @@
    },
    "bloques": {},
    "frais": 0.450032901927735,
-   "financement": 0.0,
+   "financement": -0.002592046061133355,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.0020174233673987407,
+   "pire_baisse": 0.0023312111443720696,
    "arret": null
   },
   "ia_rapide_equilibre_actions": {
@@ -1564,7 +1564,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.6624911892833,
+   "especes": 999.6638473282991,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.9255488504683277,
@@ -1594,10 +1594,10 @@
    },
    "bloques": {},
    "frais": 0.3375088107166114,
-   "financement": 0.0,
+   "financement": 0.0013561390157946322,
    "ordres": 3,
-   "sommet": 1000.4494297402547,
-   "pire_baisse": 0.0004557649659320262,
+   "sommet": 1000.5967161066095,
+   "pire_baisse": 0.0004656063033672275,
    "arret": null
   },
   "ia_reflechie_equilibre_actions": {
@@ -1605,7 +1605,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.5499932802447,
+   "especes": 999.5521281572027,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.9255488504683277,
@@ -1641,10 +1641,10 @@
    },
    "bloques": {},
    "frais": 0.45000671975514084,
-   "financement": 0.0,
+   "financement": 0.0021348769579168187,
    "ordres": 4,
-   "sommet": 1000.8108830978741,
-   "pire_baisse": 0.0005520799607202642,
+   "sommet": 1001.0356167894246,
+   "pire_baisse": 0.0006178729745004441,
    "arret": null
   },
   "ia_memoire_equilibre_actions": {
@@ -1652,7 +1652,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.6624911892833,
+   "especes": 999.6638473282991,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.9255488504683277,
@@ -1682,10 +1682,10 @@
    },
    "bloques": {},
    "frais": 0.3375088107166114,
-   "financement": 0.0,
+   "financement": 0.0013561390157946322,
    "ordres": 3,
-   "sommet": 1000.4494297402547,
-   "pire_baisse": 0.0004557649659320262,
+   "sommet": 1000.5967161066095,
+   "pire_baisse": 0.0004656063033672275,
    "arret": null
   },
   "apprenti_equilibre_actions": {
@@ -1693,7 +1693,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.8312455946417,
+   "especes": 999.8319236641495,
    "positions": {
     "xyz:NVDA": {
      "qte": -0.46277442523416384,
@@ -1723,10 +1723,10 @@
    },
    "bloques": {},
    "frais": 0.1687544053583057,
-   "financement": 0.0,
+   "financement": 0.0006780695078973161,
    "ordres": 3,
-   "sommet": 1000.2247148701274,
-   "pire_baisse": 0.00022793368004381254,
+   "sommet": 1000.2983580533047,
+   "pire_baisse": 0.0002328554542606609,
    "arret": null
   },
   "tranquille_equilibre_actions": {
@@ -1734,7 +1734,7 @@
    "profil": "equilibre",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.0999416387548,
+   "especes": 999.0969264704022,
    "positions": {
     "xyz:NVDA": {
      "qte": 1.4808781607493242,
@@ -1770,7 +1770,7 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.9000583612451898,
-   "financement": 0.0,
+   "financement": -0.003015168352499988,
    "ordres": 5,
    "sommet": 1000,
    "pire_baisse": 0.0033629871625564522,
@@ -1781,7 +1781,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 997.2999596814691,
+   "especes": 997.3127689432166,
    "positions": {
     "xyz:NVDA": {
      "qte": -5.553293102809966,
@@ -1817,10 +1817,10 @@
    },
    "bloques": {},
    "frais": 2.700040318530845,
-   "financement": 0.0,
+   "financement": 0.01280926174750091,
    "ordres": 4,
-   "sommet": 1004.8652985872455,
-   "pire_baisse": 0.0032991146204724986,
+   "sommet": 1006.2137007365482,
+   "pire_baisse": 0.003692279939141563,
    "arret": null
   },
   "opinion_agressif_actions": {
@@ -1828,7 +1828,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 998.6499919124608,
+   "especes": 998.6456696910953,
    "positions": {
     "xyz:AAPL": {
      "qte": -2.2284619155858625,
@@ -1858,10 +1858,10 @@
    },
    "bloques": {},
    "frais": 1.3500080875392788,
-   "financement": 0.0,
+   "financement": -0.004322221365547745,
    "ordres": 3,
    "sommet": 1000.245167564567,
-   "pire_baisse": 0.004346600890790531,
+   "pire_baisse": 0.004357545894632997,
    "arret": null
   },
   "copie_agressif_actions": {
@@ -1869,7 +1869,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 998.6499012942168,
+   "especes": 998.6421251560333,
    "positions": {
     "xyz:NVDA": {
      "qte": 2.776646551404983,
@@ -1899,10 +1899,10 @@
    },
    "bloques": {},
    "frais": 1.3500987057832048,
-   "financement": 0.0,
+   "financement": -0.007776138183400065,
    "ordres": 3,
    "sommet": 1000,
-   "pire_baisse": 0.006052270102195889,
+   "pire_baisse": 0.006993633433116542,
    "arret": null
   },
   "ia_rapide_agressif_actions": {
@@ -1910,7 +1910,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 998.9874735678501,
+   "especes": 998.9915419848975,
    "positions": {
     "xyz:NVDA": {
      "qte": -2.776646551404983,
@@ -1940,10 +1940,10 @@
    },
    "bloques": {},
    "frais": 1.012526432149834,
-   "financement": 0.0,
+   "financement": 0.004068417047383897,
    "ordres": 3,
-   "sommet": 1001.3482892207644,
-   "pire_baisse": 0.0013660675466390382,
+   "sommet": 1001.7901483198287,
+   "pire_baisse": 0.001395565056739212,
    "arret": null
   },
   "ia_reflechie_agressif_actions": {
@@ -1951,7 +1951,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 998.6499798407345,
+   "especes": 998.6563844716082,
    "positions": {
     "xyz:NVDA": {
      "qte": -2.776646551404983,
@@ -1987,10 +1987,10 @@
    },
    "bloques": {},
    "frais": 1.3500201592654224,
-   "financement": 0.0,
+   "financement": 0.006404630873750455,
    "ordres": 4,
-   "sommet": 1002.4326492936228,
-   "pire_baisse": 0.0016535603666295584,
+   "sommet": 1003.106850368274,
+   "pire_baisse": 0.0018506200821212238,
    "arret": null
   },
   "ia_memoire_agressif_actions": {
@@ -1998,7 +1998,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 998.9874735678501,
+   "especes": 998.9915419848975,
    "positions": {
     "xyz:NVDA": {
      "qte": -2.776646551404983,
@@ -2028,10 +2028,10 @@
    },
    "bloques": {},
    "frais": 1.012526432149834,
-   "financement": 0.0,
+   "financement": 0.004068417047383897,
    "ordres": 3,
-   "sommet": 1001.3482892207644,
-   "pire_baisse": 0.0013660675466390382,
+   "sommet": 1001.7901483198287,
+   "pire_baisse": 0.001395565056739212,
    "arret": null
   },
   "apprenti_agressif_actions": {
@@ -2039,7 +2039,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 999.493736783925,
+   "especes": 999.4957709924486,
    "positions": {
     "xyz:NVDA": {
      "qte": -1.3883232757024915,
@@ -2069,10 +2069,10 @@
    },
    "bloques": {},
    "frais": 0.506263216074917,
-   "financement": 0.0,
+   "financement": 0.0020342085236919483,
    "ordres": 3,
-   "sommet": 1000.6741446103821,
-   "pire_baisse": 0.0006834939266465723,
+   "sommet": 1000.8950741599142,
+   "pire_baisse": 0.0006982526177921056,
    "arret": null
   },
   "tranquille_agressif_actions": {
@@ -2080,7 +2080,7 @@
    "profil": "agressif",
    "panier": "actions",
    "capital": 1000,
-   "especes": 997.299820629453,
+   "especes": 997.2907751243956,
    "positions": {
     "xyz:NVDA": {
      "qte": 4.442634482247973,
@@ -2116,7 +2116,7 @@
    "niveaux": {},
    "bloques": {},
    "frais": 2.700179370546965,
-   "financement": 0.0,
+   "financement": -0.009045505057499965,
    "ordres": 5,
    "sommet": 1000,
    "pire_baisse": 0.010093728898253662,
@@ -2127,7 +2127,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7300002159767,
+   "especes": 999.7293305270231,
    "positions": {
     "BTC": {
      "qte": 0.0016165045110579012,
@@ -2184,10 +2184,10 @@
    },
    "bloques": {},
    "frais": 0.26999978402311825,
-   "financement": 0.0,
+   "financement": -0.0006696889537605477,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0017903436622164204,
+   "pire_baisse": 0.0018232854330553216,
    "arret": null
   },
   "opinion_prudent": {
@@ -2195,7 +2195,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7975014221918,
+   "especes": 999.7975462173522,
    "positions": {
     "BTC": {
      "qte": -0.0010103153194111882,
@@ -2234,7 +2234,7 @@
    },
    "bloques": {},
    "frais": 0.202498577808155,
-   "financement": 0.0,
+   "financement": 4.4795160534995284e-05,
    "ordres": 4,
    "sommet": 1000.2546878164368,
    "pire_baisse": 0.0005421691208249424,
@@ -2245,7 +2245,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7299897431079,
+   "especes": 999.7274292849465,
    "positions": {
     "BTC": {
      "qte": 0.0016165045110579012,
@@ -2296,10 +2296,10 @@
    },
    "bloques": {},
    "frais": 0.2700102568921559,
-   "financement": 0.0,
+   "financement": -0.002560458161380617,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.002629629239519593,
+   "pire_baisse": 0.0029128254115420305,
    "arret": null
   },
   "ia_rapide_prudent": {
@@ -2307,7 +2307,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7975009973338,
+   "especes": 999.7992576019021,
    "positions": {
     "BTC": {
      "qte": -0.0010103153194111882,
@@ -2358,9 +2358,9 @@
    },
    "bloques": {},
    "frais": 0.20249900266600185,
-   "financement": 0.0,
+   "financement": 0.0017566045682740172,
    "ordres": 6,
-   "sommet": 1001.275756265709,
+   "sommet": 1001.5286190855592,
    "pire_baisse": 0.0005014694362269756,
    "arret": null
   },
@@ -2369,7 +2369,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7525018337184,
+   "especes": 999.7545699334636,
    "positions": {
     "BTC": {
      "qte": -0.0010103153194111882,
@@ -2426,9 +2426,9 @@
    },
    "bloques": {},
    "frais": 0.24749816628141363,
-   "financement": 0.0,
+   "financement": 0.0020680997451228917,
    "ordres": 7,
-   "sommet": 1001.4324187194755,
+   "sommet": 1001.695815512803,
    "pire_baisse": 0.0005329502690517574,
    "arret": null
   },
@@ -2437,7 +2437,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7975009973338,
+   "especes": 999.7992576019021,
    "positions": {
     "BTC": {
      "qte": -0.0010103153194111882,
@@ -2488,9 +2488,9 @@
    },
    "bloques": {},
    "frais": 0.20249900266600185,
-   "financement": 0.0,
+   "financement": 0.0017566045682740172,
    "ordres": 6,
-   "sommet": 1001.275756265709,
+   "sommet": 1001.5286190855592,
    "pire_baisse": 0.0005014694362269756,
    "arret": null
   },
@@ -2499,7 +2499,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.8987493808618,
+   "especes": 999.898413534184,
    "positions": {
     "BTC": {
      "qte": 0.0005051576597055941,
@@ -2550,10 +2550,10 @@
    },
    "bloques": {},
    "frais": 0.10125061913825392,
-   "financement": 0.0,
+   "financement": -0.0003358466778191557,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.0006728360646988119,
+   "pire_baisse": 0.0006918560744283431,
    "arret": null
   },
   "tranquille_prudent": {
@@ -2561,7 +2561,7 @@
    "profil": "prudent",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7299913757644,
+   "especes": 999.7277694768112,
    "positions": {
     "BTC": {
      "qte": 0.001347087092548251,
@@ -2615,7 +2615,7 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.27000862423552235,
-   "financement": 0.0,
+   "financement": -0.002221898953108217,
    "ordres": 8,
    "sommet": 1000,
    "pire_baisse": 0.0023446386524416107,
@@ -2626,7 +2626,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.325000539942,
+   "especes": 999.3233263175576,
    "positions": {
     "BTC": {
      "qte": 0.004041261277644753,
@@ -2683,10 +2683,10 @@
    },
    "bloques": {},
    "frais": 0.6749994600577957,
-   "financement": 0.0,
+   "financement": -0.0016742223844013688,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.00447585915554094,
+   "pire_baisse": 0.004558213582638082,
    "arret": null
   },
   "opinion_equilibre": {
@@ -2694,7 +2694,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.49375423863,
+   "especes": 999.4938662265314,
    "positions": {
     "BTC": {
      "qte": -0.0025257882985279707,
@@ -2733,7 +2733,7 @@
    },
    "bloques": {},
    "frais": 0.5062457613700011,
-   "financement": 0.0,
+   "financement": 0.00011198790133748829,
    "ordres": 4,
    "sommet": 1000.6352021122727,
    "pire_baisse": 0.0013549073717117333,
@@ -2744,7 +2744,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.3249743577695,
+   "especes": 999.3185732123661,
    "positions": {
     "BTC": {
      "qte": 0.004041261277644753,
@@ -2795,10 +2795,10 @@
    },
    "bloques": {},
    "frais": 0.67502564223039,
-   "financement": 0.0,
+   "financement": -0.006401145403451542,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.006574073098799094,
+   "pire_baisse": 0.007282063528855409,
    "arret": null
   },
   "ia_rapide_equilibre": {
@@ -2806,7 +2806,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.4937531764851,
+   "especes": 999.4981446879059,
    "positions": {
     "BTC": {
      "qte": -0.0025257882985279707,
@@ -2857,9 +2857,9 @@
    },
    "bloques": {},
    "frais": 0.5062468235146181,
-   "financement": 0.0,
+   "financement": 0.004391511420685043,
    "ordres": 6,
-   "sommet": 1003.1878732354534,
+   "sommet": 1003.8200302850787,
    "pire_baisse": 0.0012513023013939195,
    "arret": null
   },
@@ -2868,7 +2868,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.3812552674466,
+   "especes": 999.3864255168095,
    "positions": {
     "BTC": {
      "qte": -0.0025257882985279707,
@@ -2925,9 +2925,9 @@
    },
    "bloques": {},
    "frais": 0.6187447325531475,
-   "financement": 0.0,
+   "financement": 0.00517024936280723,
    "ordres": 7,
-   "sommet": 1003.5795293698696,
+   "sommet": 1004.2380213531882,
    "pire_baisse": 0.0013295721768737945,
    "arret": null
   },
@@ -2936,7 +2936,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.4937531764851,
+   "especes": 999.4981446879059,
    "positions": {
     "BTC": {
      "qte": -0.0025257882985279707,
@@ -2987,9 +2987,9 @@
    },
    "bloques": {},
    "frais": 0.5062468235146181,
-   "financement": 0.0,
+   "financement": 0.004391511420685043,
    "ordres": 6,
-   "sommet": 1003.1878732354534,
+   "sommet": 1003.8200302850787,
    "pire_baisse": 0.0012513023013939195,
    "arret": null
   },
@@ -2998,7 +2998,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.7468734521544,
+   "especes": 999.7460338354598,
    "positions": {
     "BTC": {
      "qte": 0.0012628941492639854,
@@ -3049,10 +3049,10 @@
    },
    "bloques": {},
    "frais": 0.2531265478456348,
-   "financement": 0.0,
+   "financement": -0.0008396166945478892,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.0016820901617469186,
+   "pire_baisse": 0.0017296401860708022,
    "arret": null
   },
   "tranquille_equilibre": {
@@ -3060,7 +3060,7 @@
    "profil": "equilibre",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.3249784394112,
+   "especes": 999.3194236920284,
    "positions": {
     "BTC": {
      "qte": 0.0033677177313706274,
@@ -3114,7 +3114,7 @@
    "niveaux": {},
    "bloques": {},
    "frais": 0.6750215605888058,
-   "financement": 0.0,
+   "financement": -0.005554747382770541,
    "ordres": 8,
    "sommet": 1000,
    "pire_baisse": 0.00586159663110386,
@@ -3125,7 +3125,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 997.9750016198266,
+   "especes": 997.9699789526733,
    "positions": {
     "BTC": {
      "qte": 0.012123783832934259,
@@ -3182,10 +3182,10 @@
    },
    "bloques": {},
    "frais": 2.024998380173387,
-   "financement": 0.0,
+   "financement": -0.005022667153204107,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.013427577466622265,
+   "pire_baisse": 0.013674640747914246,
    "arret": null
   },
   "opinion_agressif": {
@@ -3193,7 +3193,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 998.481274268639,
+   "especes": 998.4816102323432,
    "positions": {
     "BTC": {
      "qte": -0.007577364895583911,
@@ -3232,7 +3232,7 @@
    },
    "bloques": {},
    "frais": 1.518725731360989,
-   "financement": 0.0,
+   "financement": 0.0003359637040124644,
    "ordres": 4,
    "sommet": 1001.8799451139807,
    "pire_baisse": 0.0040596720745277315,
@@ -3243,7 +3243,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 997.9749230733088,
+   "especes": 997.9557196370984,
    "positions": {
     "BTC": {
      "qte": 0.012123783832934259,
@@ -3294,10 +3294,10 @@
    },
    "bloques": {},
    "frais": 2.0250769266911695,
-   "financement": 0.0,
+   "financement": -0.019203436210354627,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.01972221929639717,
+   "pire_baisse": 0.021846190586566006,
    "arret": null
   },
   "ia_rapide_agressif": {
@@ -3305,7 +3305,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 998.4813092153773,
+   "especes": 998.4944837496395,
    "positions": {
     "BTC": {
      "qte": -0.007577364895583911,
@@ -3356,9 +3356,9 @@
    },
    "bloques": {},
    "frais": 1.5186907846226014,
-   "financement": 0.0,
+   "financement": 0.01317453426205513,
    "ordres": 6,
-   "sommet": 1009.4532562339416,
+   "sommet": 1011.3497273828174,
    "pire_baisse": 0.00373078754992473,
    "arret": null
   },
@@ -3367,7 +3367,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 998.1438154882618,
+   "especes": 998.1593262363502,
    "positions": {
     "BTC": {
      "qte": -0.007577364895583911,
@@ -3424,9 +3424,9 @@
    },
    "bloques": {},
    "frais": 1.8561845117381899,
-   "financement": 0.0,
+   "financement": 0.015510748088421688,
    "ordres": 7,
-   "sommet": 1010.6282246371904,
+   "sommet": 1012.603700587146,
    "pire_baisse": 0.00396136010340864,
    "arret": null
   },
@@ -3435,7 +3435,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 998.4813092153773,
+   "especes": 998.4944837496395,
    "positions": {
     "BTC": {
      "qte": -0.007577364895583911,
@@ -3486,9 +3486,9 @@
    },
    "bloques": {},
    "frais": 1.5186907846226014,
-   "financement": 0.0,
+   "financement": 0.01317453426205513,
    "ordres": 6,
-   "sommet": 1009.4532562339416,
+   "sommet": 1011.3497273828174,
    "pire_baisse": 0.00373078754992473,
    "arret": null
   },
@@ -3497,7 +3497,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 999.2406203564631,
+   "especes": 999.2381015063793,
    "positions": {
     "BTC": {
      "qte": 0.0037886824477919557,
@@ -3548,10 +3548,10 @@
    },
    "bloques": {},
    "frais": 0.7593796435369045,
-   "financement": 0.0,
+   "financement": -0.002518850083643668,
    "ordres": 6,
    "sommet": 1000,
-   "pire_baisse": 0.0050462704852412,
+   "pire_baisse": 0.0051889205582125175,
    "arret": null
   },
   "tranquille_agressif": {
@@ -3559,7 +3559,7 @@
    "profil": "agressif",
    "panier": "mixte",
    "capital": 1000,
-   "especes": 997.9749353182336,
+   "especes": 997.9582710760852,
    "positions": {
     "BTC": {
      "qte": 0.010103153194111883,
@@ -3613,12 +3613,12 @@
    "niveaux": {},
    "bloques": {},
    "frais": 2.025064681766418,
-   "financement": 0.0,
+   "financement": -0.016664242148311623,
    "ordres": 8,
    "sommet": 1000,
    "pire_baisse": 0.017584789893311692,
    "arret": null
   }
  },
- "dernier_passage": 1798736677805
+ "dernier_passage": 1798737491564
 }
