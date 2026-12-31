@@ -186,6 +186,7 @@ final class Calcul {
         List<Evenement> l = new ArrayList<>(), camps = new ArrayList<>(), sauts = new ArrayList<>(), bots = new ArrayList<>(), tetes = new ArrayList<>();
         if (vues.isEmpty()) return l;
         double[] s = seuils(sensibilite);
+        double bond = 0; // la somme des écarts depuis la dernière alerte de chaque niveau
         String comptee = String.valueOf(p.t[p.t.length - 1]);
         if (!p.debut.equals(m.get("partie"))) { // nouvelle partie : on apprend, sans prévenir
             m.clear();
@@ -216,7 +217,7 @@ final class Calcul {
             }
             double avant = lire(m, c + "total", v.gain), saut = v.gain - avant; // « encore » : on s'éloigne de zéro, du même côté qu'à la dernière alerte
             if (Math.abs(saut) >= s[0] * v.capital) {
-                m.put(c + "total", String.valueOf(v.gain));
+                m.put(c + "total", String.valueOf(v.gain)); bond += saut;
                 sauts.add(new Evenement(nom + " : " + (avant * saut > 0 ? "encore " : "") + ecart(saut), total, route, signe(saut))); // un titre court, sinon Android coupe le montant
             }
             List<Rang> bouge = new ArrayList<>();
@@ -247,8 +248,21 @@ final class Calcul {
             String quoi = (achats.isEmpty() ? "" : "Achats : " + joindre(achats) + ".") + (achats.isEmpty() || ventes.isEmpty() ? "" : " ") + (ventes.isEmpty() ? "" : "Ventes : " + joindre(ventes) + ".");
             l.add(new Evenement(n == 1 ? "Un de tes bots a passé un ordre" : "Tes bots ont passé " + n + " ordres", quoi, "activite", 0));
         }
+        ensemble(camps, vues, (camps.size() == vues.size() ? "Tes " : "") + camps.size() + " niveaux passent en ", "gain", "perte");
+        ensemble(sauts, vues, "Ça ", "monte : " + ecart(bond), "baisse : " + ecart(bond));
         for (List<Evenement> x : Arrays.asList(camps, sauts, bots, tetes)) l.addAll(x);
         return l;
+    }
+
+    /** Les niveaux achètent les mêmes choses à des doses différentes, donc ils bougent presque toujours ensemble : une phrase pour tous, et le total de chacun dessous. */
+    private static void ensemble(List<Evenement> l, List<Vue> vues, String titre, String gain, String perte) {
+        if (l.size() < 2) return;
+        int sens = l.get(0).sens;
+        for (Evenement e : l) if (e.sens != sens) return;
+        StringBuilder totaux = new StringBuilder("Total : ");
+        for (Vue v : vues) totaux.append(totaux.length() == 8 ? "" : ", ").append(niveau(v.niveau)).append(' ').append(ecart(v.gain));
+        l.clear();
+        l.add(new Evenement(titre + (sens > 0 ? gain : perte), totaux.append('.').toString(), "accueil", sens));
     }
 
     private static String dernier(Partie p) {

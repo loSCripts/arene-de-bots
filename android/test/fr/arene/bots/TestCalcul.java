@@ -77,13 +77,19 @@ public final class TestCalcul {
         verifier("premier regard : silence", "", titres(voir(p, 100, m, "normal")));
         verifier("rien ne bouge : silence", "", titres(voir(p, 100, m, "normal")));
         List<Calcul.Evenement> l = voir(p, 98, m, "normal");
-        verifier("perte", "Prudent : tu passes en perte | Équilibré : tu passes en perte | Offensif : tu passes en perte | Ancre (Équilibré) perd 20,00 $ | Courant (Offensif) perd 30,00 $", titres(l));
-        verifier("chaque alerte ouvre le bon écran", "niveau/prudent bot/courant-offensif", l.get(0).route + " " + l.get(4).route);
+        verifier("les trois niveaux ensemble : une seule phrase", "Tes 3 niveaux passent en perte | Ancre (Équilibré) perd 20,00 $ | Courant (Offensif) perd 30,00 $", titres(l));
+        verifier("et le total de chacun dessous", "Total : Prudent \u221210,00 $, Équilibré \u221220,00 $, Offensif \u221230,00 $.", propre(l.get(0).texte));
+        verifier("chaque alerte ouvre le bon écran", "accueil bot/courant-offensif", l.get(0).route + " " + l.get(2).route);
         verifier("même prix : pas de répétition", "", titres(voir(p, 98, m, "normal")));
         m = Calcul.relire(Calcul.ecrire(m)); // la mémoire survit à un redémarrage
-        verifier("encore une perte", "Prudent : encore \u22125,00 $ | Équilibré : encore \u221210,00 $ | Offensif : encore \u221215,00 $ | Ancre (Prudent) perd 15,00 $ | Courant (Offensif) perd 15,00 $", titres(voir(p, 97, m, "normal")));
-        verifier("remontée", "Prudent : +10,00 $ | Équilibré : +20,00 $ | Offensif : +30,00 $ | Courant (Offensif) gagne 30,00 $", titres(voir(p, 99, m, "normal")));
-        verifier("de la perte au gain, d'un coup : jamais « encore »", "Offensif : +15,30 $", titres(voir(p, 100.02, new LinkedHashMap<>(m), "normal")).replaceAll(".*\\| (Offensif[^|]*?)( \\|.*|$)", "$1"));
+        verifier("la baisse continue", "Ça baisse : \u221230,00 $ | Ancre (Prudent) perd 15,00 $ | Courant (Offensif) perd 15,00 $", titres(voir(p, 97, m, "normal")));
+        verifier("un niveau seul : son nom, et « encore »", "Offensif : encore \u22126,00 $", titres(voir(p, 96.6, new LinkedHashMap<>(m), "normal")));
+        l = voir(p, 96.6, new LinkedHashMap<>(m), "normal");
+        verifier("il ouvre son niveau", "niveau/offensif Total : \u221251,00 $ (\u22125,10 %).", l.get(0).route + " " + propre(l.get(0).texte));
+        verifier("deux niveaux sur trois", "Ça baisse : \u221212,50 $", propre(voir(p, 96.5, new LinkedHashMap<>(m), "normal").get(0).titre));
+        verifier("remontée", "Ça monte : +60,00 $ | Courant (Offensif) gagne 30,00 $", titres(voir(p, 99, m, "normal")));
+        Map<String, String> seul = new LinkedHashMap<>(m); seul.put("prudent:total", "0"); seul.put("equilibre:total", "0");
+        verifier("de la perte au gain, d'un coup : jamais « encore »", "Offensif : +15,30 $", propre(voir(p, 100.02, seul, "normal").get(0).titre));
         voir(p, 99.6, m, "vif");
         verifier("autour de zéro : silence", "", titres(voir(p, 100.02, m, "calme")));
         p.ordres.add(new Calcul.Ordre("2027-01-04", "SPY", true)); p.ordres.add(new Calcul.Ordre("2027-01-04", "SPY", true)); p.ordres.add(new Calcul.Ordre("2027-01-04", "XLE", false));
@@ -99,7 +105,7 @@ public final class TestCalcul {
         p = partie(); p.debut = "2027-12-31";
         verifier("nouvelle partie : silence", "", titres(voir(p, 105, m, "vif")));
         p.bots.add(bot("equipage-equilibre", 0, 1030)); m.clear(); voir(p, 100, m, "normal");
-        verifier("changement de tête", "Équilibré : encore +100,00 $ | Ancre (Équilibré) gagne 100,00 $ | Ancre (Équilibré) prend la tête", titres(voir(p, 110, m, "normal")).replaceAll("(Prudent|Offensif) : [^|]*\\| |Ancre \\(Prudent\\)[^|]*\\| |Courant[^|]*\\| ", ""));
+        verifier("changement de tête", "Ça monte : +300,00 $ | Ancre (Équilibré) gagne 100,00 $ | Ancre (Équilibré) prend la tête", titres(voir(p, 110, m, "normal")).replaceAll("Ancre \\(Prudent\\)[^|]*\\| |Courant[^|]*\\| ", ""));
         System.out.println(faits - rates + " contrôles réussis sur " + faits);
         if (rates > 0) System.exit(1);
     }

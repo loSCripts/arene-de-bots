@@ -67,7 +67,7 @@ const miens = (niv = niveau) => Object.keys(BOTS).map((b) => `${b}-${niv}`);
 /* ---------- La bourse et les prix en direct ----------
    Pendant les séances, l'application recalcule l'argent des bots avec les vrais prix, lus toutes les 5 secondes à l'adresse publique de CNBC. */
 const COTES = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=itv&noform=1&partnerId=2&fund=0&exthrs=0&output=json&symbols=";
-let cours = {}, recu = 0, passe = [], vivants = [], coupe = null, reveil = 0, rates = 0;
+let cours = {}, recu = 0, passe = [], vivants = [], coupe = null, reveil = 0, retour = 0, rates = 0;
 const enCours = () => { const s = D.seances.findLast(([, o]) => o <= Date.now()); return s && s[1] > D.t.at(-1) ? s : null; }; // la séance ouverte, ou finie mais pas encore comptée par les bots
 const ouverte = () => { const s = enCours(); return !!s && Date.now() < s[2]; };
 const prochaine = () => D.seances.find(([, o]) => o > Date.now());
@@ -495,11 +495,13 @@ async function charger() {
     if (!D || d.maj !== D.maj || avant !== horsLigne) { const y = scrollY; nouveau = !D; D = d; dessiner(); if (!nouveau) scrollTo(0, y); }
   } catch (e) {
     panne = e; if (!D) dessiner(); else if (!horsLigne) { horsLigne = true; dessiner(); }
-  } finally { occupe = false; coter(); }
+  } finally { occupe = false; coter(); clearTimeout(retour); if (horsLigne || panne) retour = setTimeout(relire, 10000); }
 }
+const relire = () => { if (document.visibilityState === "visible" && document.activeElement?.id !== "libre") charger(); }; // jamais pendant qu'on tape un montant
 addEventListener("resize", () => $(".champ", ecran)?.tracer?.());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") charger(); else { clearTimeout(reveil); passe = []; } });
 setInterval(() => { if (document.visibilityState !== "visible" || !D?.bots) return; retenir(); vivants.forEach((f) => f()); }, 1000);
-setInterval(() => { if (document.visibilityState === "visible" && document.activeElement?.id !== "libre") charger(); }, 60000);
+setInterval(relire, 60000);
+addEventListener("online", relire);
 if (!TEL && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); // sans lui, il manque seulement la copie hors ligne
 route = lire(); dessiner(); charger();

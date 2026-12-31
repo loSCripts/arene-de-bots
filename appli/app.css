@@ -97,7 +97,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--haut
 
 /* La feuille : le contenu, posé sur le champ. */
 .feuille { position: relative; margin-top: -24px; padding: 24px var(--cote) 0; background: var(--fond); border-top: 1px solid var(--trait); border-radius: 24px 24px 0 0; isolation: isolate; }
-.feuille > section + section, .feuille > p + section { margin-top: 36px; }
+.feuille > section + section, .feuille > p + section, .feuille > .liste + section { margin-top: 36px; }
 .titre { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .lien { color: var(--bleu-clair); font-weight: 600; font-size: 15px; min-height: 48px; margin: -14px 0; display: inline-flex; align-items: center; }
 .phrase { font-size: 17px; line-height: 1.4; } .phrase strong { font-weight: 700; }
