@@ -4,7 +4,7 @@
  "statut": "en_cours",
  "debut": 1798733247275,
  "fin": 1799338047275,
- "vu_jusqua": 1798749300000,
+ "vu_jusqua": 1798750200000,
  "dernier_creneau": 1,
  "config": {
   "capital_par_bot": 1000,
@@ -258,7 +258,7 @@
    "frais": 0.11984908252728611,
    "financement": 0.003313817409080041,
    "ordres": 3,
-   "sommet": 1000.5379551217936,
+   "sommet": 1000.5554962735426,
    "pire_baisse": 0.00045880202374393164,
    "arret": null
   },
@@ -536,7 +536,7 @@
    "frais": 0.29969510048726744,
    "financement": 0.0082845435227001,
    "ordres": 3,
-   "sommet": 1001.3399215858921,
+   "sommet": 1001.3840865651248,
    "pire_baisse": 0.0011460864306586105,
    "arret": null
   },
@@ -814,7 +814,7 @@
    "frais": 0.8998071584682279,
    "financement": 0.024853630568100304,
    "ordres": 3,
-   "sommet": 1003.989301839249,
+   "sommet": 1004.1248729104167,
    "pire_baisse": 0.003429186230881176,
    "arret": null
   },
@@ -2315,7 +2315,7 @@
    "financement": 0.007732224194944674,
    "ordres": 13,
    "sommet": 1002.2600654167197,
-   "pire_baisse": 0.001997654040909458,
+   "pire_baisse": 0.002121176803817737,
    "arret": null
   },
   "ia_memoire_prudent": {
@@ -2433,7 +2433,7 @@
    "financement": -0.0001219794272329148,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0007396118265791118,
+   "pire_baisse": 0.0007436933103704968,
    "arret": null
   },
   "tranquille_prudent": {
@@ -2784,7 +2784,7 @@
    "financement": 0.019330560487361682,
    "ordres": 13,
    "sommet": 1005.64864611298,
-   "pire_baisse": 0.004977599020673851,
+   "pire_baisse": 0.005285962489608553,
    "arret": null
   },
   "ia_memoire_equilibre": {
@@ -2902,7 +2902,7 @@
    "financement": -0.0003049485680822862,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.0018490295664482792,
+   "pire_baisse": 0.0018592332759267416,
    "arret": null
   },
   "tranquille_equilibre": {
@@ -3253,7 +3253,7 @@
    "financement": 0.05799168146208506,
    "ordres": 13,
    "sommet": 1016.8355748665216,
-   "pire_baisse": 0.014771288802991056,
+   "pire_baisse": 0.015691884407424084,
    "arret": null
   },
   "ia_memoire_agressif": {
@@ -3371,7 +3371,7 @@
    "financement": -0.0009148457042468566,
    "ordres": 7,
    "sommet": 1000,
-   "pire_baisse": 0.005547088699344616,
+   "pire_baisse": 0.005577699827780003,
    "arret": null
   },
   "tranquille_agressif": {
@@ -3440,5 +3440,5 @@
    "arret": null
   }
  },
- "dernier_passage": 1798749478882
+ "dernier_passage": 1798750290240
 }
