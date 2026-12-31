@@ -138,7 +138,7 @@ def ecrire_resume():
     heure = lambda ms: f"{datetime.fromtimestamp(ms / 1000, timezone.utc):%d/%m %H:%M} UTC"
     finie = p["statut"] == "terminee"
     t = [
-        f"# Arène de bots : {'bilan final' if finie else 'en cours'}", "",
+        f"# Étrave : {'bilan final' if finie else 'en cours'}", "",
         f"Argent **fictif**. Partie {'officielle' if p['genre'] == 'officielle' else 'd’essai'}, du {heure(p['debut'])} au {heure(p['fin'])}.",
         f"Dernier passage : **{heure(p['dernier_passage'])}**. Passages : {s['passages']} sur {s['attendus']} attendus. Décisions : {s['decisions']}.", "",
     ]

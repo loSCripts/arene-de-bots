@@ -1,4 +1,4 @@
-# Arène de bots
+# Étrave : des bots de trading en argent fictif
 
 Des bots de trading s'affrontent pendant une semaine sur les vrais prix, avec de l'argent **fictif**. À la fin, tu vois lequel a gagné le plus, et si c'était du talent ou de la chance.
 
