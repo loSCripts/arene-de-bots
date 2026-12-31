@@ -6,7 +6,7 @@ on:
     - cron: "7,22,37,52 * * * *" # en secours : GitHub en oublie beaucoup. C'est le travail « suivant », plus bas, qui tient le rythme
   push: # le PC de secours a envoyé des résultats, ou l'application a changé
     branches: [main]
-    paths: ["etat/**", "appli/**", "arene/appli.py", ".github/workflows/passage.yml"]
+    paths: ["etat/**", "appli/**", "fanal/ecrans/**", "fanal/site/**", "fanal/fanal.apk", "arene/appli.py", ".github/workflows/passage.yml"]
   workflow_dispatch:
     inputs:
       action:

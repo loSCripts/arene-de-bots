@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Fanal</title>
+<meta name="description" content="Un appel par jour pour tenir tes objectifs.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<style>
+:root { color-scheme: dark; --encre: #f5f6f8; --encre-2: #a4a7b1; --bleu: #2f6bff; --bleu-clair: #7aabff; --trait: #24262e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: var(--encre); font: 400 17px/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, p, ol { margin: 0; padding: 0; }
+a { color: var(--bleu-clair); }
+:focus-visible { outline: 3px solid var(--bleu-clair); outline-offset: 3px; }
+.haut { position: relative; isolation: isolate; overflow: hidden; padding: max(56px, env(safe-area-inset-top)) 24px 56px; text-align: center; }
+.eclats { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; } .eclats svg { overflow: visible; }
+.lanterne { width: 148px; height: 162px; display: block; margin: 0 auto 26px; }
+h1 { font-size: clamp(34px, 9vw, 56px); font-weight: 700; letter-spacing: -.03em; line-height: 1.08; text-wrap: balance; }
+.haut p { max-width: 34em; margin: 16px auto 0; color: var(--encre-2); text-wrap: balance; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; margin-top: 30px; padding: 14px 34px; border-radius: 18px; background: var(--bleu); color: #fff; font-weight: 700; text-decoration: none; }
+.bouton:active { background: #2459dd; }
+.haut small { display: block; text-wrap: balance; margin-top: 12px; color: var(--encre-2); font-size: 14px; }
+.suite { max-width: 980px; margin: 0 auto; padding: 24px 24px max(72px, env(safe-area-inset-bottom)); display: grid; gap: 56px; }
+.images { display: flex; justify-content: center; gap: 18px; }
+.images img { width: min(44%, 270px); height: auto; border-radius: 26px; border: 1px solid var(--trait); }
+.images img + img { margin-top: 42px; }
+h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 18px; }
+ol { list-style: none; counter-reset: e; display: grid; gap: 18px; }
+li { counter-increment: e; position: relative; padding-left: 48px; }
+li::before { content: counter(e); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--bleu); color: var(--bleu-clair); font-weight: 700; font-size: 15px; }
+li span, .note { display: block; color: var(--encre-2); font-size: 15px; }
+.note { margin-top: 26px; }
+@media (min-width: 820px) { .suite { grid-template-columns: 1fr 1fr; align-items: center; gap: 72px; } }
+</style>
+</head>
+<body>
+<header class="haut">
+<svg class="eclats" aria-hidden="true"><svg x="50%" y="138"><g transform="translate(131.5 -23.4) rotate(12)" opacity="0.8"><path d="M-3.5 0L1.3 -1.7L3.5 0Z" fill="#1b4fd6"/><path d="M-3.5 0L1.3 1.3L3.5 0Z" fill="#0b2468"/></g><g transform="translate(260.1 -71.7) rotate(10)" opacity="0.7"><path d="M-5.5 0L2 -2.9L5.5 0Z" fill="#1b4fd6"/><path d="M-5.5 0L2 2.3L5.5 0Z" fill="#0b2468"/></g><g transform="translate(650 -122.2) rotate(9)" opacity="0.9"><path d="M-7 0L2.5 -2.9L7 0Z" fill="#7aabff"/><path d="M-7 0L2.5 2.3L7 0Z" fill="#2f6bff"/></g><g transform="translate(627.6 205) rotate(10)" opacity="0.8"><path d="M-9.3 0L3.3 -3.4L9.3 0Z" fill="#7aabff"/><path d="M-9.3 0L3.3 2.7L9.3 0Z" fill="#2f6bff"/></g><g transform="translate(234 42.8) rotate(21)" opacity="0.9"><path d="M-3.8 0L1.4 -2.3L3.8 0Z" fill="#7aabff"/><path d="M-3.8 0L1.4 1.8L3.8 0Z" fill="#2f6bff"/></g><g transform="translate(576.5 301) rotate(49)" opacity="0.8"><path d="M-3.5 0L1.3 -1.7L3.5 0Z" fill="#2f6bff"/><path d="M-3.5 0L1.3 1.4L3.5 0Z" fill="#123a9e"/></g><g transform="translate(-605.3 198.5) rotate(128)" opacity="0.6"><path d="M-10.7 0L3.9 -4.6L10.7 0Z" fill="#7aabff"/><path d="M-10.7 0L3.9 3.7L10.7 0Z" fill="#2f6bff"/></g><g transform="translate(-523.7 192.3) rotate(155)" opacity="0.7"><path d="M-4 0L1.4 -2L4 0Z" fill="#1b4fd6"/><path d="M-4 0L1.4 1.6L4 0Z" fill="#0b2468"/></g><g transform="translate(-662.9 102.7) rotate(156)" opacity="0.8"><path d="M-4.9 0L1.8 -2.7L4.9 0Z" fill="#1b4fd6"/><path d="M-4.9 0L1.8 2.2L4.9 0Z" fill="#0b2468"/></g><g transform="translate(-365.8 39.4) rotate(203)" opacity="0.8"><path d="M-25.8 0L9.3 -7.5L25.8 0Z" fill="#1b4fd6"/><path d="M-25.8 0L9.3 6L25.8 0Z" fill="#0b2468"/></g><g transform="translate(-608.4 29.1) rotate(167)" opacity="0.8"><path d="M-3.5 0L1.3 -2.1L3.5 0Z" fill="#2f6bff"/><path d="M-3.5 0L1.3 1.7L3.5 0Z" fill="#123a9e"/></g><g transform="translate(-190.6 8.2) rotate(156)" opacity="0.7"><path d="M-21.7 0L7.8 -6.2L21.7 0Z" fill="#2f6bff"/><path d="M-21.7 0L7.8 5L21.7 0Z" fill="#123a9e"/></g><g transform="translate(-509.3 -96.6) rotate(161)" opacity="0.8"><path d="M-5.5 0L2 -2L5.5 0Z" fill="#1b4fd6"/><path d="M-5.5 0L2 1.6L5.5 0Z" fill="#0b2468"/></g><g transform="translate(-168.9 35.9) rotate(169)" opacity="0.9"><path d="M-4.8 0L1.7 -2.5L4.8 0Z" fill="#2f6bff"/><path d="M-4.8 0L1.7 2L4.8 0Z" fill="#123a9e"/></g><g transform="translate(-345.9 -64.7) rotate(182)" opacity="0.8"><path d="M-5.7 0L2 -2.9L5.7 0Z" fill="#2f6bff"/><path d="M-5.7 0L2 2.3L5.7 0Z" fill="#123a9e"/></g><g transform="translate(-138.6 -7.4) rotate(188)" opacity="0.6"><path d="M-7.5 0L2.7 -3.2L7.5 0Z" fill="#2f6bff"/><path d="M-7.5 0L2.7 2.5L7.5 0Z" fill="#123a9e"/></g><g transform="translate(-133.2 -11.8) rotate(188)" opacity="0.8"><path d="M-8.2 0L2.9 -3.4L8.2 0Z" fill="#2f6bff"/><path d="M-8.2 0L2.9 2.7L8.2 0Z" fill="#123a9e"/></g><g transform="translate(-223 -108.9) rotate(200)" opacity="0.9"><path d="M-4.1 0L1.5 -1.9L4.1 0Z" fill="#2f6bff"/><path d="M-4.1 0L1.5 1.5L4.1 0Z" fill="#123a9e"/></g><g transform="translate(-153.8 -36.8) rotate(170)" opacity="0.9"><path d="M-6.8 0L2.5 -2.3L6.8 0Z" fill="#2f6bff"/><path d="M-6.8 0L2.5 1.8L6.8 0Z" fill="#123a9e"/></g><g transform="translate(-348 -87.8) rotate(221)" opacity="0.6"><path d="M-4.9 0L1.8 -1.9L4.9 0Z" fill="#2f6bff"/><path d="M-4.9 0L1.8 1.5L4.9 0Z" fill="#123a9e"/></g><g transform="translate(-122.2 -95) rotate(237)" opacity="0.9"><path d="M-13 0L4.7 -4.7L13 0Z" fill="#2f6bff"/><path d="M-13 0L4.7 3.8L13 0Z" fill="#123a9e"/></g><g transform="translate(-137.5 -109.5) rotate(186)" opacity="0.7"><path d="M-5.2 0L1.9 -2.3L5.2 0Z" fill="#2f6bff"/><path d="M-5.2 0L1.9 1.8L5.2 0Z" fill="#123a9e"/></g><g transform="translate(-45.2 -123.3) rotate(221)" opacity="0.7"><path d="M-4.2 0L1.5 -2.3L4.2 0Z" fill="#7aabff"/><path d="M-4.2 0L1.5 1.8L4.2 0Z" fill="#2f6bff"/></g><g transform="translate(67.7 -117.3) rotate(294)" opacity="0.6"><path d="M-17 0L6.1 -3.3L17 0Z" fill="#7aabff"/><path d="M-17 0L6.1 2.7L17 0Z" fill="#2f6bff"/></g><g transform="translate(135.5 -105.3) rotate(343)" opacity="0.9"><path d="M-3.6 0L1.3 -2.1L3.6 0Z" fill="#2f6bff"/><path d="M-3.6 0L1.3 1.6L3.6 0Z" fill="#123a9e"/></g><g transform="translate(220.3 -69.6) rotate(358)" opacity="0.8"><path d="M-4.1 0L1.5 -1.9L4.1 0Z" fill="#7aabff"/><path d="M-4.1 0L1.5 1.5L4.1 0Z" fill="#2f6bff"/></g><g transform="translate(310.6 -123.2) rotate(340)" opacity="0.9"><path d="M-3.5 0L1.3 -2.1L3.5 0Z" fill="#7aabff"/><path d="M-3.5 0L1.3 1.7L3.5 0Z" fill="#2f6bff"/></g><g transform="translate(603.4 -100.1) rotate(334)" opacity="0.8"><path d="M-4 0L1.5 -2.3L4 0Z" fill="#2f6bff"/><path d="M-4 0L1.5 1.8L4 0Z" fill="#123a9e"/></g><g transform="translate(375.8 -128.7) rotate(322)" opacity="0.9"><path d="M-5 0L1.8 -2.3L5 0Z" fill="#2f6bff"/><path d="M-5 0L1.8 1.8L5 0Z" fill="#123a9e"/></g><g transform="translate(122.6 -89.7) rotate(322)" opacity="0.7"><path d="M-10.2 0L3.7 -4.3L10.2 0Z" fill="#1b4fd6"/><path d="M-10.2 0L3.7 3.4L10.2 0Z" fill="#0b2468"/></g><g transform="translate(492.1 -124.3) rotate(359)" opacity="0.8"><path d="M-11.2 0L4 -4.5L11.2 0Z" fill="#7aabff"/><path d="M-11.2 0L4 3.6L11.2 0Z" fill="#2f6bff"/></g><g transform="translate(326.1 -127.2) rotate(307)" opacity="0.7"><path d="M-3.7 0L1.3 -1.8L3.7 0Z" fill="#2f6bff"/><path d="M-3.7 0L1.3 1.5L3.7 0Z" fill="#123a9e"/></g><g transform="translate(625 101.7) rotate(371)" opacity="0.9"><path d="M-10.3 0L3.7 -3.2L10.3 0Z" fill="#2f6bff"/><path d="M-10.3 0L3.7 2.5L10.3 0Z" fill="#123a9e"/></g><g transform="translate(124.8 -36.3) rotate(375)" opacity="0.7"><path d="M-3.9 0L1.4 -1.9L3.9 0Z" fill="#2f6bff"/><path d="M-3.9 0L1.4 1.5L3.9 0Z" fill="#123a9e"/></g></svg></svg>
+<svg class="lanterne" viewBox="22 0 212 244" role="img" aria-label="Fanal"><path fill="#f5f6f8" fill-rule="evenodd" d="M110 12 L146 12 L159.86 36 L142.86 36 L137.08 26 L118.92 26 L113.14 36 L96.14 36 Z M88 48 L168 48 L186.48 80 L69.52 80 Z M69.52 200 L186.48 200 L168 232 L88 232 Z M34 140 L58.25 98 L82.25 98 L58 140 L82.25 182 L58.25 182 Z M197.75 182 L173.75 182 L198 140 L173.75 98 L197.75 98 L222 140 Z"/>
+  <path fill="#2f6bff" fill-rule="evenodd" d="M128 96 L153.4 140 L128 184 L102.6 140 Z"/></svg>
+<h1>Un appel par jour pour tenir tes objectifs</h1>
+<p>Fanal t'appelle à l'heure que tu choisis. Il te demande où tu en es, note tes réponses, et garde tes objectifs, tes projets et ton argent au même endroit.</p>
+<a class="bouton" href="fanal.apk" download>Télécharger pour Android</a>
+<small>Version {version}, moins de 1 Mo. Sans compte et sans publicité.</small>
+</header>
+<main class="suite">
+<div class="images"><img src="accueil.webp" width="585" height="1266" alt="L'écran Aujourd'hui, avec le prochain appel et les objectifs du jour"><img src="sonne.webp" width="585" height="1266" alt="L'écran d'appel : Fanal t'appelle, avec les boutons Refuser, Dans 10 minutes et Répondre"></div>
+<section>
+<h2>L'installer</h2>
+<ol>
+<li>Touche « Télécharger », puis ouvre le fichier.<span>Il est aussi dans les téléchargements de ton navigateur.</span></li>
+<li>Android demande si tu fais confiance à ton navigateur : accepte.<span>C'est normal, Fanal ne passe pas par le Play Store.</span></li>
+<li>Ouvre Fanal et choisis ton heure.<span>Autorise les notifications et le micro pour qu'il puisse t'appeler et t'entendre.</span></li>
+</ol>
+<p class="note">Tes réponses sont rangées dans ton téléphone. C'est le service vocal d'Android qui reconnaît ta voix. Si tu relies l'IA, seul le nécessaire passe par ta boîte privée.</p>
+</section>
+</main>
+</body>
+</html>

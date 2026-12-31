@@ -33,6 +33,15 @@ class Appli(unittest.TestCase):
             self.assertLess(o[7], len(d["motifs"]))
         self.assertEqual(d["ordres"], sorted(d["ordres"], key=lambda o: -o[0]))
 
+    def test_total_pour_fanal(self):
+        moteur.nouvelle_partie("essai", self.m, T0)
+        self.jouer(range(T0, T0 + 30 * H, 15 * MN))
+        d = appli.resume()
+        t = appli.total({**d, "maj": d["t"][-1]})
+        self.assertAlmostEqual(t["total"], sum(l["valeur"] for l in bilan.calculer()["lignes"] if l["cerveau"] != moteur.TEMOIN), places=1)
+        self.assertAlmostEqual(t["total"] - t["capital"], t["gain"], places=2)
+        self.assertEqual(appli.total(appli.resume() | {"bots": {}, "t": []})["total"], 0)
+
     def test_paniers_separes(self):
         moteur.nouvelle_partie("essai", self.m, T0)
         self.jouer([T0])

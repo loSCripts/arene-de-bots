@@ -24,7 +24,10 @@ def poser_ecrans(dossier):
 
 
 def publier(dossier):
+    dossier = Path(dossier)
     shutil.copytree(ICI / "site", dossier, dirs_exist_ok=True)
+    page = dossier / "index.html"
+    page.write_text(page.read_text("utf-8").replace("{version}", str(version())), "utf-8")
     shutil.copytree(ECRANS / "icones", dossier / "icones", dirs_exist_ok=True)
     shutil.copy(ICI / "fanal.apk", dossier)
     poser_ecrans(dossier / "ecrans")

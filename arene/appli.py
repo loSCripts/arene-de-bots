@@ -4,6 +4,7 @@ import shutil
 import time
 from pathlib import Path
 
+from fanal import publier as fanal
 from outils import ecrans
 
 from . import bilan, moteur
@@ -82,13 +83,25 @@ def resume():
     }
 
 
+def total(d):
+    """L'argent fictif de tous les bots ensemble : c'est tout ce que Fanal en lit."""
+    bots = [b for b in d.get("bots", {}).values() if b["cerveau"] != moteur.TEMOIN]
+    capital, valeur = sum(b["capital"] for b in bots), sum(b["valeur"] for b in bots)
+    veille = max((i for i, t in enumerate(d.get("t", [])) if t <= d["maj"] - 24 * 3600 * 1000), default=0)
+    return {"maj": d["maj"], "total": round(valeur, 2), "capital": capital, "gain": round(valeur - capital, 2), "jour": round(valeur - sum(b["valeurs"][veille] for b in bots), 2)}
+
+
 def publier(dossier):
-    """Copie l'application dans `dossier` et y ajoute les derniers résultats."""
+    """Copie l'application dans `dossier`, y ajoute les derniers résultats, et Fanal à côté."""
     dossier = Path(dossier)
     if dossier.resolve() != SOURCE.resolve():
         shutil.copytree(SOURCE, dossier, dirs_exist_ok=True, ignore=shutil.ignore_patterns("donnees.json", "interface.json"))
-    moteur.ecrire_json(dossier / "donnees.json", resume(), serre=True)
+    d = resume()
+    moteur.ecrire_json(dossier / "donnees.json", d, serre=True)
+    moteur.ecrire_json(dossier / "resume.json", total(d), serre=True)
     moteur.ecrire_json(dossier / "interface.json", interface(), serre=True)
+    if (fanal.ICI / "fanal.apk").exists():
+        fanal.publier(dossier / "fanal")
 
 
 if __name__ == "__main__":
