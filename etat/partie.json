@@ -1,0 +1,1698 @@
+{
+ "id": "20261231-143029-essai",
+ "genre": "essai",
+ "statut": "en_cours",
+ "debut": 1798727429071,
+ "fin": 1799332229071,
+ "vu_jusqua": 1798727400000,
+ "dernier_creneau": 0,
+ "config": {
+  "capital_par_bot": 1000,
+  "capitaux_speciaux": {},
+  "duree_jours": 7,
+  "passage_minutes": 15,
+  "decision_heures": 4,
+  "actifs": {
+   "crypto": [
+    "BTC",
+    "ETH",
+    "SOL"
+   ],
+   "actions": [
+    "xyz:NVDA",
+    "xyz:AAPL",
+    "xyz:GOOGL",
+    "xyz:AMZN",
+    "xyz:TSLA"
+   ]
+  },
+  "cerveaux": [
+   "regles",
+   "opinion",
+   "copie",
+   "ia_rapide",
+   "ia_reflechie",
+   "ia_memoire",
+   "apprenti"
+  ],
+  "profils": {
+   "prudent": {
+    "part_max": 0.4,
+    "part_max_actif": 0.1,
+    "arret": 0.05
+   },
+   "equilibre": {
+    "part_max": 1.0,
+    "part_max_actif": 0.25,
+    "arret": 0.15
+   },
+   "agressif": {
+    "part_max": 3.0,
+    "part_max_actif": 0.75,
+    "arret": 0.4
+   }
+  },
+  "part_max_par_marche": 0.5,
+  "coupure_multiple": 2.0,
+  "frais": {
+   "crypto": 0.00045,
+   "actions": 0.0009
+  },
+  "glissement_coupure": 0.001,
+  "ia": {
+   "modele": "claude-opus-5-6",
+   "effort_rapide": "low",
+   "effort_reflechie": "max",
+   "delai_max_s": 420
+  },
+  "copie": {
+   "traders_par_marche": 10,
+   "capital_min": 100000,
+   "roi_mois_min": 0.05,
+   "roi_mois_max": 1.0,
+   "rotation_max": 60
+  }
+ },
+ "copie": {
+  "traders": {
+   "crypto": [
+    {
+     "adresse": "0x75ab1e89bf0ddbad5be36510afdc515b37c757b1",
+     "capital": 190617,
+     "roi_mois": 0.974
+    },
+    {
+     "adresse": "0xb6268de8e0e7b59f3a0b7501fd3415905e06acca",
+     "capital": 727090,
+     "roi_mois": 0.515
+    },
+    {
+     "adresse": "0x83b913845aedff9487476a9d7b2874ddd45f591c",
+     "capital": 168635,
+     "roi_mois": 0.151
+    },
+    {
+     "adresse": "0x0c5eb552e6c6459c0df972f480bf51820f271179",
+     "capital": 2312908,
+     "roi_mois": 0.559
+    },
+    {
+     "adresse": "0x0ae8b212cd707be1cdbfaea00d843405bc9848f1",
+     "capital": 554900,
+     "roi_mois": 0.389
+    },
+    {
+     "adresse": "0xeec43209eae3cdc9209e97f6ff5bc763ca8ffebe",
+     "capital": 1872058,
+     "roi_mois": 0.735
+    },
+    {
+     "adresse": "0x830c67d86aab0fae51cd03b8666cc145872f504c",
+     "capital": 144126,
+     "roi_mois": 0.883
+    },
+    {
+     "adresse": "0x128f1e3427f8d84b63ca9c61a31b99e874f13345",
+     "capital": 370460,
+     "roi_mois": 0.151
+    },
+    {
+     "adresse": "0x04b573367253abdd97931cd9e1fff528444643f6",
+     "capital": 297733,
+     "roi_mois": 0.447
+    },
+    {
+     "adresse": "0x722811a667a236424f9b74c27890a36f92ec7689",
+     "capital": 2783305,
+     "roi_mois": 0.584
+    }
+   ],
+   "actions": [
+    {
+     "adresse": "0xe310623f7c93a4a396faed2a4f168f682744d444",
+     "capital": 618691,
+     "roi_mois": 0.164
+    },
+    {
+     "adresse": "0x024294c53a69c1e6b39810b3fac87385752fffa1",
+     "capital": 30892957,
+     "roi_mois": 0.536
+    },
+    {
+     "adresse": "0x6b27def44a68d5f38ceee05d094163ce141093e0",
+     "capital": 387128,
+     "roi_mois": 0.444
+    },
+    {
+     "adresse": "0x5dc31afc7d864bdb28721369358c2198549e83e6",
+     "capital": 1069604,
+     "roi_mois": 0.234
+    },
+    {
+     "adresse": "0x9dead8fffcbf130e7658f672d2c081d91178d617",
+     "capital": 3204651,
+     "roi_mois": 0.1
+    },
+    {
+     "adresse": "0xd764ea5a00599068f0428241db568de7e218a9d3",
+     "capital": 652424,
+     "roi_mois": 0.058
+    },
+    {
+     "adresse": "0xfbba5b20b744ad036ed002c447944212bd558149",
+     "capital": 592661,
+     "roi_mois": 0.185
+    },
+    {
+     "adresse": "0xda3768e9299e1fd81708ec030dac5ea37125f7b5",
+     "capital": 17315745,
+     "roi_mois": 0.248
+    },
+    {
+     "adresse": "0xbd15524f8465b3ab7f57ce9102833d519fe71e66",
+     "capital": 260206,
+     "roi_mois": 0.558
+    },
+    {
+     "adresse": "0x4ff65e040a90c1a94fe26ef3addba3af9dcf88d0",
+     "capital": 929579,
+     "roi_mois": 0.069
+    }
+   ]
+  },
+  "eligibles": 956,
+  "examines": 260
+ },
+ "bots": {
+  "regles_prudent": {
+   "cerveau": "regles",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.7299298402355,
+   "positions": {
+    "BTC": {
+     "qte": 0.0015684583035162874,
+     "entree": 51033.8468984593,
+     "coupure": 48572.4103342783,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.048559895596224464,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.636430895537824,
+     "entree": 62.87852841103692,
+     "coupure": 59.615871248786966,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.3665286075578199,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.1479968624665157,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.17759150402244755,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -0.1846006165660593,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 2,
+    "SOL": 1,
+    "xyz:NVDA": -2,
+    "xyz:AAPL": -2,
+    "xyz:GOOGL": -2,
+    "xyz:AMZN": -2,
+    "xyz:TSLA": 0
+   },
+   "bloques": {},
+   "frais": 0.27007015976441917,
+   "financement": 0.0,
+   "ordres": 7,
+   "sommet": 1000,
+   "pire_baisse": 0.0003401933610173158,
+   "arret": null
+  },
+  "opinion_prudent": {
+   "cerveau": "opinion",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.8649875958416,
+   "positions": {
+    "xyz:NVDA": {
+     "qte": -0.3665286075578199,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.1846006165660593,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": -0.1281344899606627,
+     "entree": 390.2,
+     "coupure": 400.652583224185,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 0,
+    "ETH": 0,
+    "SOL": 0,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": -1
+   },
+   "bloques": {},
+   "frais": 0.1350124041583679,
+   "financement": 0.0,
+   "ordres": 3,
+   "sommet": 1000,
+   "pire_baisse": 0.00015630412311928854,
+   "arret": null
+  },
+  "copie_prudent": {
+   "cerveau": "copie",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.8199426321311,
+   "positions": {
+    "BTC": {
+     "qte": 0.0019605728793953593,
+     "entree": 51033.87751869395,
+     "coupure": 48572.43947765456,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.030349934747640292,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.7955386194222799,
+     "entree": 62.87862272826362,
+     "coupure": 59.61596067205729,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -0.1846006165660593,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.1281344899606627,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": 0,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": -1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.18005736786900037,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.00027387905722076056,
+   "arret": null
+  },
+  "ia_rapide_prudent": {
+   "cerveau": "ia_rapide",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.7524390131697,
+   "positions": {
+    "BTC": {
+     "qte": 0.0009802864396976797,
+     "entree": 51033.75503797582,
+     "coupure": 48572.32290435937,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.030349934747640292,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.7955386194222799,
+     "entree": 62.87862272826362,
+     "coupure": 59.61596067205729,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.2932228860462559,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.11839748997321256,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.14207320321795805,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.14768049325284746,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.10250759196853018,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.2475609868304257,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.00032223231231753857,
+   "arret": null
+  },
+  "ia_reflechie_prudent": {
+   "cerveau": "ia_reflechie",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.7524390131697,
+   "positions": {
+    "BTC": {
+     "qte": 0.0009802864396976797,
+     "entree": 51033.75503797582,
+     "coupure": 48572.32290435937,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.030349934747640292,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.7955386194222799,
+     "entree": 62.87862272826362,
+     "coupure": 59.61596067205729,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.2932228860462559,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.11839748997321256,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.14207320321795805,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.14768049325284746,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.10250759196853018,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.2475609868304257,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.00032223231231753857,
+   "arret": null
+  },
+  "ia_memoire_prudent": {
+   "cerveau": "ia_memoire",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.7524390131697,
+   "positions": {
+    "BTC": {
+     "qte": 0.0009802864396976797,
+     "entree": 51033.75503797582,
+     "coupure": 48572.32290435937,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.030349934747640292,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.7955386194222799,
+     "entree": 62.87862272826362,
+     "coupure": 59.61596067205729,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.2932228860462559,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.11839748997321256,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.14207320321795805,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.14768049325284746,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.10250759196853018,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.2475609868304257,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.00032223231231753857,
+   "arret": null
+  },
+  "apprenti_prudent": {
+   "cerveau": "apprenti",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.9099754756262,
+   "positions": {
+    "BTC": {
+     "qte": 0.0009802864396976797,
+     "entree": 51033.75503797582,
+     "coupure": 48572.32290435937,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.015174967373820146,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.39776930971113994,
+     "entree": 62.87824546105447,
+     "coupure": 59.61560298058557,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.18326430377890995,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.08879575201122378,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1.0,
+    "ETH": 0.5,
+    "SOL": 0.5,
+    "xyz:NVDA": -0.5,
+    "xyz:AAPL": 0.0,
+    "xyz:GOOGL": -0.5,
+    "xyz:AMZN": 0.0,
+    "xyz:TSLA": 0.0
+   },
+   "bloques": {},
+   "frais": 0.09002452437387246,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.00013794854357473962,
+   "arret": null
+  },
+  "tranquille_prudent": {
+   "cerveau": "tranquille",
+   "profil": "prudent",
+   "capital": 1000,
+   "especes": 999.7299183354353,
+   "positions": {
+    "BTC": {
+     "qte": 0.001307048586263573,
+     "entree": 51033.816278261394,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.040466579663520394,
+     "entree": 1648.2,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.0607181592297066,
+     "entree": 62.87871704577329,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": 0.2932228860462559,
+     "entree": 136.42,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": 0.11839748997321256,
+     "entree": 337.97,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": 0.14207320321795805,
+     "entree": 281.61,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.14768049325284746,
+     "entree": 270.95,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.10250759196853018,
+     "entree": 390.24,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {},
+   "bloques": {},
+   "frais": 0.2700816645645709,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.0004094655791779811,
+   "arret": null
+  },
+  "regles_equilibre": {
+   "cerveau": "regles",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.3248242359094,
+   "positions": {
+    "BTC": {
+     "qte": 0.003921145758790719,
+     "entree": 51033.938759273486,
+     "coupure": 48572.49776451199,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.12139973899056117,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.5910772388445598,
+     "entree": 62.8788113635659,
+     "coupure": 59.61613951940277,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.9163215188945498,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.3699921561662892,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.4439787600561189,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -0.4615015414151483,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 2,
+    "SOL": 1,
+    "xyz:NVDA": -2,
+    "xyz:AAPL": -2,
+    "xyz:GOOGL": -2,
+    "xyz:AMZN": -2,
+    "xyz:TSLA": 0
+   },
+   "bloques": {},
+   "frais": 0.6751757640905847,
+   "financement": 0.0,
+   "ordres": 7,
+   "sommet": 1000,
+   "pire_baisse": 0.0008512941661932283,
+   "arret": null
+  },
+  "opinion_equilibre": {
+   "cerveau": "opinion",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.6624689896041,
+   "positions": {
+    "xyz:NVDA": {
+     "qte": -0.9163215188945498,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.4615015414151483,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": -0.3203362249016568,
+     "entree": 390.2,
+     "coupure": 400.652583224185,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 0,
+    "ETH": 0,
+    "SOL": 0,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": -1
+   },
+   "bloques": {},
+   "frais": 0.3375310103959198,
+   "financement": 0.0,
+   "ordres": 3,
+   "sommet": 1000,
+   "pire_baisse": 0.00039076030779827686,
+   "arret": null
+  },
+  "copie_equilibre": {
+   "cerveau": "copie",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.5498562156474,
+   "positions": {
+    "BTC": {
+     "qte": 0.004901432198488398,
+     "entree": 51033.951007407035,
+     "coupure": 48572.509421900264,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.07587483686910072,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.9888465485556996,
+     "entree": 62.87884909076218,
+     "coupure": 59.61617528900064,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -0.4615015414151483,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.3203362249016568,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": 0,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": -1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.4501437843525993,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.0006855084079504525,
+   "arret": null
+  },
+  "ia_rapide_equilibre": {
+   "cerveau": "ia_rapide",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.3810971682444,
+   "positions": {
+    "BTC": {
+     "qte": 0.002450716099244199,
+     "entree": 51033.90201490812,
+     "coupure": 48572.462792380735,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.07587483686910072,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.9888465485556996,
+     "entree": 62.87884909076218,
+     "coupure": 59.61617528900064,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.7330572151156398,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.2959937249330314,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.3551830080448951,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.3692012331321186,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.2562689799213254,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.6189028317556179,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.0008063915444816994,
+   "arret": null
+  },
+  "ia_reflechie_equilibre": {
+   "cerveau": "ia_reflechie",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.3810971682444,
+   "positions": {
+    "BTC": {
+     "qte": 0.002450716099244199,
+     "entree": 51033.90201490812,
+     "coupure": 48572.462792380735,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.07587483686910072,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.9888465485556996,
+     "entree": 62.87884909076218,
+     "coupure": 59.61617528900064,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.7330572151156398,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.2959937249330314,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.3551830080448951,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.3692012331321186,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.2562689799213254,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.6189028317556179,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.0008063915444816994,
+   "arret": null
+  },
+  "ia_memoire_equilibre": {
+   "cerveau": "ia_memoire",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.3810971682444,
+   "positions": {
+    "BTC": {
+     "qte": 0.002450716099244199,
+     "entree": 51033.90201490812,
+     "coupure": 48572.462792380735,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.07587483686910072,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 1.9888465485556996,
+     "entree": 62.87884909076218,
+     "coupure": 59.61617528900064,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.7330572151156398,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.2959937249330314,
+     "entree": 337.94,
+     "coupure": 342.9659820787892,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.3551830080448951,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.3692012331321186,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.2562689799213254,
+     "entree": 390.24,
+     "coupure": 379.7863452654896,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 0.6189028317556179,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.0008063915444816994,
+   "arret": null
+  },
+  "apprenti_equilibre": {
+   "cerveau": "apprenti",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.7749383243876,
+   "positions": {
+    "BTC": {
+     "qte": 0.002450716099244199,
+     "entree": 51033.90201490812,
+     "coupure": 48572.462792380735,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.03793741843455036,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 0.9944232742778498,
+     "entree": 62.87869818224872,
+     "coupure": 59.61603221086671,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -0.4581607594472749,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.22198938002805946,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1.0,
+    "ETH": 0.5,
+    "SOL": 0.5,
+    "xyz:NVDA": -0.5,
+    "xyz:AAPL": 0.0,
+    "xyz:GOOGL": -0.5,
+    "xyz:AMZN": 0.0,
+    "xyz:TSLA": 0.0
+   },
+   "bloques": {},
+   "frais": 0.22506167561253307,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.0003456821188414505,
+   "arret": null
+  },
+  "tranquille_equilibre": {
+   "cerveau": "tranquille",
+   "profil": "equilibre",
+   "capital": 1000,
+   "especes": 999.3247954739084,
+   "positions": {
+    "BTC": {
+     "qte": 0.003267621465658932,
+     "entree": 51033.926511145815,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.10116644915880096,
+     "entree": 1648.2,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 2.6517953980742663,
+     "entree": 62.87888681800373,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": 0.7330572151156398,
+     "entree": 136.42,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": 0.2959937249330314,
+     "entree": 337.97,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": 0.3551830080448951,
+     "entree": 281.61,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 0.3692012331321186,
+     "entree": 270.95,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.2562689799213254,
+     "entree": 390.24,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {},
+   "bloques": {},
+   "frais": 0.6752045260916786,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.0010244747131836762,
+   "arret": null
+  },
+  "regles_agressif": {
+   "cerveau": "regles",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 997.9744703029726,
+   "positions": {
+    "BTC": {
+     "qte": 0.011763437276372156,
+     "entree": 51033.97958640817,
+     "coupure": 48572.53662249466,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.3641992169716835,
+     "entree": 1648.2444266920802,
+     "coupure": 1565.897416330969,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 4.7732317165336795,
+     "entree": 62.87893712106289,
+     "coupure": 59.61625875156259,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -2.7489645566836494,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -1.1099764684988678,
+     "entree": 337.93463195735535,
+     "coupure": 342.96053420041596,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -1.3319362801683567,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -1.3845046242454448,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 2,
+    "SOL": 1,
+    "xyz:NVDA": -2,
+    "xyz:AAPL": -2,
+    "xyz:GOOGL": -2,
+    "xyz:AMZN": -2,
+    "xyz:TSLA": 0
+   },
+   "bloques": {},
+   "frais": 2.0255296970274492,
+   "financement": 0.0,
+   "ordres": 7,
+   "sommet": 1000,
+   "pire_baisse": 0.002577104007932318,
+   "arret": null
+  },
+  "opinion_agressif": {
+   "cerveau": "opinion",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 998.9874069688124,
+   "positions": {
+    "xyz:NVDA": {
+     "qte": -2.7489645566836494,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 1.3845046242454448,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": -0.9610086747049704,
+     "entree": 390.2,
+     "coupure": 400.652583224185,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 0,
+    "ETH": 0,
+    "SOL": 0,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": -1
+   },
+   "bloques": {},
+   "frais": 1.0125930311877593,
+   "financement": 0.0,
+   "ordres": 3,
+   "sommet": 1000,
+   "pire_baisse": 0.0011722809233948306,
+   "arret": null
+  },
+  "copie_agressif": {
+   "cerveau": "copie",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 998.6495597366668,
+   "positions": {
+    "BTC": {
+     "qte": 0.014704296595465195,
+     "entree": 51033.98366912522,
+     "coupure": 48572.54050829634,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.22762451060730218,
+     "entree": 1648.211084506028,
+     "coupure": 1565.8657399350725,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 5.966539645667099,
+     "entree": 62.878949696840245,
+     "coupure": 59.616270674804795,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": -1.3845046242454448,
+     "entree": 270.91,
+     "coupure": 274.7554858543563,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.9610086747049704,
+     "entree": 390.24842706695176,
+     "coupure": 379.7945465902101,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 2,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": 0,
+    "xyz:AAPL": 0,
+    "xyz:GOOGL": 0,
+    "xyz:AMZN": -1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 1.3504402633331485,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.0020682362615745964,
+   "arret": null
+  },
+  "ia_rapide_agressif": {
+   "cerveau": "ia_rapide",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 998.1432911482344,
+   "positions": {
+    "BTC": {
+     "qte": 0.0073521482977325974,
+     "entree": 51033.9673382609,
+     "coupure": 48572.524965093326,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.22762451060730218,
+     "entree": 1648.211084506028,
+     "coupure": 1565.8657399350725,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 5.966539645667099,
+     "entree": 62.878949696840245,
+     "coupure": 59.616270674804795,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -2.1991716453469197,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.8879811747990942,
+     "entree": 337.9357899665348,
+     "coupure": 342.9617094319822,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -1.0655490241346854,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 1.1076036993963558,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.7688069397639763,
+     "entree": 390.24303420633635,
+     "coupure": 379.7892981922405,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 1.8567088517655128,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.002428849781684783,
+   "arret": null
+  },
+  "ia_reflechie_agressif": {
+   "cerveau": "ia_reflechie",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 998.1432911482344,
+   "positions": {
+    "BTC": {
+     "qte": 0.0073521482977325974,
+     "entree": 51033.9673382609,
+     "coupure": 48572.524965093326,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.22762451060730218,
+     "entree": 1648.211084506028,
+     "coupure": 1565.8657399350725,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 5.966539645667099,
+     "entree": 62.878949696840245,
+     "coupure": 59.616270674804795,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -2.1991716453469197,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.8879811747990942,
+     "entree": 337.9357899665348,
+     "coupure": 342.9617094319822,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -1.0655490241346854,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 1.1076036993963558,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.7688069397639763,
+     "entree": 390.24303420633635,
+     "coupure": 379.7892981922405,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 1.8567088517655128,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.002428849781684783,
+   "arret": null
+  },
+  "ia_memoire_agressif": {
+   "cerveau": "ia_memoire",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 998.1432911482344,
+   "positions": {
+    "BTC": {
+     "qte": 0.0073521482977325974,
+     "entree": 51033.9673382609,
+     "coupure": 48572.524965093326,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.22762451060730218,
+     "entree": 1648.211084506028,
+     "coupure": 1565.8657399350725,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 5.966539645667099,
+     "entree": 62.878949696840245,
+     "coupure": 59.616270674804795,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -2.1991716453469197,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": -0.8879811747990942,
+     "entree": 337.9357899665348,
+     "coupure": 342.9617094319822,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -1.0655490241346854,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 1.1076036993963558,
+     "entree": 270.95,
+     "coupure": 267.1039463576913,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.7688069397639763,
+     "entree": 390.24303420633635,
+     "coupure": 379.7892981922405,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1,
+    "ETH": 1,
+    "SOL": 1,
+    "xyz:NVDA": -1,
+    "xyz:AAPL": -1,
+    "xyz:GOOGL": -1,
+    "xyz:AMZN": 1,
+    "xyz:TSLA": 1
+   },
+   "bloques": {},
+   "frais": 1.8567088517655128,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.002428849781684783,
+   "arret": null
+  },
+  "apprenti_agressif": {
+   "cerveau": "apprenti",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 999.3248144869216,
+   "positions": {
+    "BTC": {
+     "qte": 0.0073521482977325974,
+     "entree": 51033.9673382609,
+     "coupure": 48572.524965093326,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.11381225530365109,
+     "entree": 1648.2,
+     "coupure": 1565.8552092157997,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 2.9832698228335497,
+     "entree": 62.87889939376098,
+     "coupure": 59.616222981864574,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": -1.3744822783418247,
+     "entree": 136.41,
+     "coupure": 141.48036587100793,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": -0.6659681400841784,
+     "entree": 281.58,
+     "coupure": 287.2251832146629,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {
+    "BTC": 1.0,
+    "ETH": 0.5,
+    "SOL": 0.5,
+    "xyz:NVDA": -0.5,
+    "xyz:AAPL": 0.0,
+    "xyz:GOOGL": -0.5,
+    "xyz:AMZN": 0.0,
+    "xyz:TSLA": 0.0
+   },
+   "bloques": {},
+   "frais": 0.6751855130784434,
+   "financement": 0.0,
+   "ordres": 5,
+   "sommet": 1000,
+   "pire_baisse": 0.001038127377974818,
+   "arret": null
+  },
+  "tranquille_agressif": {
+   "cerveau": "tranquille",
+   "profil": "agressif",
+   "capital": 1000,
+   "especes": 997.9743792863937,
+   "positions": {
+    "BTC": {
+     "qte": 0.009802864396976797,
+     "entree": 51033.975503691756,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "ETH": {
+     "qte": 0.3034993474764029,
+     "entree": 1648.2333124801771,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "SOL": {
+     "qte": 7.955386194222799,
+     "entree": 62.87896227262264,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:NVDA": {
+     "qte": 2.1991716453469197,
+     "entree": 136.42,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AAPL": {
+     "qte": 0.8879811747990942,
+     "entree": 337.97,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:GOOGL": {
+     "qte": 1.0655490241346854,
+     "entree": 281.61,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:AMZN": {
+     "qte": 1.1076036993963558,
+     "entree": 270.95,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    },
+    "xyz:TSLA": {
+     "qte": 0.7688069397639763,
+     "entree": 390.24303420633635,
+     "coupure": null,
+     "ouvert_ms": 1798727534801
+    }
+   },
+   "niveaux": {},
+   "bloques": {},
+   "frais": 2.0256207136062967,
+   "financement": 0.0,
+   "ordres": 8,
+   "sommet": 1000,
+   "pire_baisse": 0.003086954847684509,
+   "arret": null
+  }
+ },
+ "dernier_passage": 1798727534802
+}
