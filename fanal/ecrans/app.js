@@ -198,10 +198,10 @@ function reglages() {
 }
 
 // ---------- Premier lancement ----------
-let debutant; // les choix du premier lancement, gardés si une autorisation change en route
-function bienvenue(etape = 0, v = { heure: "19:00", objectifs: ["20 pompes"] }) {
-  debutant = v;
-  const suite = () => { if (etape < 3) return montrer(etape + 1); S.programmes = [B.programme("soir")]; S.programmes[0].heure = v.heure; S.objectifs.push(...v.objectifs.map((nom) => ({ id: N.id(), nom, type: "ouinon", jours: [...N.TOUS], cree: N.jourDe() }))); S.pret = true; enregistrer(); dessiner(); scrollTo(0, 0); }, montrer = (n) => { etape = n; $("#ecran").replaceChildren(...bienvenue(n, v)); scrollTo(0, 0); };
+let etapeDebut = 0, debutant = null; // où tu en es, et tes choix, gardés si l'écran est redessiné en route
+function bienvenue() {
+  const etape = etapeDebut, v = (debutant ||= { heure: "19:00", objectifs: ["20 pompes"] });
+  const suite = () => { if (etape < 3) { etapeDebut++; dessiner(); return scrollTo(0, 0); } S.programmes = [B.programme("soir")]; S.programmes[0].heure = v.heure; S.objectifs.push(...v.objectifs.map((nom) => ({ id: N.id(), nom, type: "ouinon", jours: [...N.TOUS], cree: N.jourDe() }))); S.pret = true; etapeDebut = 0; debutant = null; enregistrer(); dessiner(); scrollTo(0, 0); };
   const nom = saisie({ value: S.prenom, maxlength: 30, placeholder: "Ton prénom", "aria-label": "Ton prénom", autocapitalize: "words" }), autre = saisie({ maxlength: 60, placeholder: "Un autre objectif", "aria-label": "Un autre objectif" }), garder = (x) => { v.objectifs = x; };
   const E1 = [
     () => [lanterne(1, "grande"), el("h1", {}, "Je suis Fanal"), el("p", { class: "intro" }, "Je t'appelle tous les jours. On fait le point sur tes objectifs, ton argent et tes projets."), el("form", { onsubmit: (e) => { e.preventDefault(); S.prenom = N.majuscule(nom.value.trim()); suite(); } }, champ("Comment tu t'appelles ?", nom), el("button", { type: "submit", class: "bouton large" }, "Continuer"))],
@@ -219,8 +219,10 @@ function dessiner() {
   const actif = PARENT[ecran] || ecran; $("#ecran").dataset.route = S.pret ? ecran : "bienvenue"; $("#ecran").replaceChildren(...[S.pret ? ECRANS[ecran](i) : bienvenue()].flat().filter(Boolean)); $("#onglets").hidden = !S.pret;
   $("#onglets").replaceChildren(...ONGLETS.map(([r, texte, ic]) => el("button", { type: "button", class: r === "appel" ? "appeler" : "", "aria-current": r === actif ? "page" : null, "aria-label": texte, onclick: () => (r === "appel" ? choisirAppel() : aller(r)) }, el("span", {}, icone(ic)), r === "appel" ? null : texte)));
 }
-Pont.quand("releves", () => { L = Pont.releves(); if (N.relever(S, L)) sauver(); if (!$("dialog[open]") && !Appel.ouvert() && ["accueil", "argent", "compte"].includes(route.split("/")[0])) { const y = scrollY; dessiner(); scrollTo(0, y); } });
-Pont.quand("etat", () => { E = Pont.etat(); if (!$("dialog[open]") && !Appel.ouvert()) { if (!S.pret && $(".etapes-points")) { const n = document.querySelectorAll('.etapes-points .plein[style*="--p:1"]').length - 1; if (n === 3) $("#ecran").replaceChildren(...bienvenue(3, debutant)); } else dessiner(); } });
+/* Un changement venu d'ailleurs : l'écran est redessiné sans bouger, mais jamais pendant que tu écris, ni au milieu d'un appel. */
+function rafraichir() { if ($("dialog[open]") || Appel.ouvert() || (S.pret ? document.activeElement?.matches("input, textarea") : etapeDebut !== 3)) return; const y = scrollY; dessiner(); scrollTo(0, y); }
+Pont.quand("releves", () => { L = Pont.releves(); if (N.relever(S, L)) sauver(); if (["accueil", "argent", "compte"].includes(route.split("/")[0])) rafraichir(); });
+Pont.quand("etat", () => { E = Pont.etat(); rafraichir(); });
 Pont.quand("importe", (t) => { try { const x = JSON.parse(t); if (!x || !Array.isArray(x.objectifs) || !x.jours) throw 0; S = N.reparer(x); S.pret = true; enregistrer(); dessiner(); bulle("Sauvegarde restaurée."); } catch { bulle("Ce fichier n'est pas une sauvegarde de Fanal."); } });
 Pont.quand("sauve", (ok) => bulle(ok ? "Sauvegarde enregistrée." : "La sauvegarde n'a pas pu être enregistrée."));
 Pont.quand("installe", (ok) => ok || bulle("L'installation n'a pas marché. Réessaie dans un moment."));

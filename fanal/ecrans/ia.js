@@ -110,7 +110,7 @@ const Ia = (() => {
     if (x.genre === "discussion") N.jour(S, N.jourDe(new Date(x.t))).notes.push({ t: Date.now(), texte: r.texte, question: "L'IA a lu tes réponses" });
     finRange(d ? (d.etat === "prete" ? "Ta modification est prête à installer." : d.etat === "faite" ? "Ta demande est faite." : "") : { resume: "L'IA a résumé ta journée.", bilan: "L'IA a écrit son bilan de l'année.", discussion: "L'IA a lu tes réponses." }[x.genre]); return "";
   }
-  function finRange(mot) { enregistrer(); if (Appel.ouvert()) return; if (!$("dialog[open]") && !document.activeElement?.matches("input, textarea")) { const y = scrollY; dessiner(); scrollTo(0, y); } if (mot) bulle(mot); }
+  function finRange(mot) { enregistrer(); rafraichir(); if (mot && !Appel.ouvert()) bulle(mot); }
   /* Le regard de l'IA sur l'année, demandé une seule fois, quand la capsule peut s'ouvrir. */
   function bilan(a) { if (reliee() && !S.bilansIA[a] && !S.file.some((x) => x.genre === "bilan" && x.annee === a)) { S.file.push({ id: N.id(), t: Date.now(), genre: "bilan", annee: a }); sauver(); vider(); } }
   function modifier(texte) { S.demandes.push({ id: N.id(), t: Date.now(), texte: N.nettoyer(texte), etat: "attente" }); sauver(); dessiner(); vider(); }
@@ -128,12 +128,13 @@ const Ia = (() => {
     }, { classe: "haute", fermee: () => off() });
   }
   const annuler = (d) => bouton("Annuler ce changement", () => { for (const a of d.avant) { const p = S.programmes.find((x) => x.id === a.id); if (p) Object.assign(p, structuredClone(a)); else S.programmes.push(structuredClone(a)); } S.programmes = S.programmes.filter((p) => d.avant.some((a) => a.id === p.id)); delete d.avant; d.reponse = "Annulé."; sauver(); dessiner(); bulle("Tes appels sont comme avant."); }, { classe: "bouton lien" });
+  let brouillon = ""; // la demande en cours d'écriture, gardée si l'écran est redessiné
   function ecran() {
-    const zone = el("textarea", { rows: 3, maxlength: 1500, "aria-label": "Ce que tu veux changer", placeholder: "Ajoute un appel le matin qui me demande ma priorité" }), l = [...S.demandes].reverse().slice(0, 20), deja = S.jours[N.jourDe()];
+    const zone = el("textarea", { rows: 3, maxlength: 1500, oninput: (e) => { brouillon = e.target.value; }, "aria-label": "Ce que tu veux changer", placeholder: "Ajoute un appel le matin qui me demande ma priorité" }), l = [...S.demandes].reverse().slice(0, 20), deja = S.jours[N.jourDe()]; zone.value = brouillon;
     return [tete("L'IA", { retour: true }),
       ...(reliee() ? [el("div", { class: "resume" }, icone("ia"), el("p", {}, limite() ? `Ton quota est atteint ${jusqua()}. Je garde tout, et je le traite dès qu'il revient.` : "Reliée. Je discute avec toi pendant l'appel, je résume tes journées et je modifie l'application à ta demande."))]
         : [el("p", { class: "intro" }, "Sans elle, Fanal t'appelle et pose toutes tes questions. Avec elle, il discute, résume tes journées et modifie l'application à ta demande."), bouton("Relier l'IA", relier, { classe: "bouton large" })]),
-      section("Demander une modification", null, el("form", { class: "demander", onsubmit: (e) => { e.preventDefault(); const v = zone.value.trim(); if (v.length < 4) return zone.focus(); modifier(v); bulle(reliee() ? "C'est parti. Je te préviens quand c'est prêt." : "C'est noté. Relie l'IA pour qu'elle s'en occupe."); } }, zone, el("button", { type: "submit", class: "bouton second large" }, "Envoyer"))),
+      section("Demander une modification", null, el("form", { class: "demander", onsubmit: (e) => { e.preventDefault(); const v = zone.value.trim(); if (v.length < 4) return zone.focus(); brouillon = ""; zone.blur(); modifier(v); bulle(reliee() ? "C'est parti. Je te préviens quand c'est prêt." : "C'est noté. Relie l'IA pour qu'elle s'en occupe."); } }, zone, el("button", { type: "submit", class: "bouton second large" }, "Envoyer"))),
       l.length ? section("Mes demandes", null, el("ul", { class: "demandes" }, l.map((d) => el("li", {}, el("p", {}, d.texte), el("small", { class: d.etat }, `${d.etat === "attente" && d.envoye ? "L'IA y travaille" : ETATS[d.etat] || ETATS.attente}, ${N.quandJour(N.jourDe(new Date(d.t)))}`), d.reponse ? el("p", { class: "doux" }, d.reponse) : null,
         d.etat === "prete" ? bouton("Installer", () => { enregistrer(); bulle("Installation…"); tel.installer("ia"); }) : null, d.etat === "panne" ? bouton("Réessayer", () => { Object.assign(d, { id: N.id(), etat: "attente", envoye: 0, reponse: "" }); sauver(); dessiner(); vider(); }, { classe: "bouton second" }) : null, d.avant && d.etat === "faite" ? annuler(d) : null)))) : null,
       E.ecransAvant ? bouton("Revenir aux écrans d'avant", () => tel.ecrans("avant"), { classe: "bouton second large" }) : null,
