@@ -256,5 +256,33 @@ class TestAtelier(AvecBoite):
         self.assertNotIn("ecrans/interface.json", self.branche("reponses"))
 
 
+class TestPassage(AvecBoite):
+    def test_du_message_a_la_reponse_avec_un_jeton_coupe(self):
+        """Tout le programme, comme chez GitHub : il lit, répond, range et s'arrête tout seul."""
+        self.poster({"id": "p", "genre": "resume", "donnees": "journée"}, dossier="reveil")
+        vus = []
+        FauxClaude.reponses = [lambda *_: vus.append(travail.os.environ["CLAUDE_CODE_OAUTH_TOKEN"]) or {"texte": "Bien reçu.", "actions": []}]
+        copie = self.d / "github"
+        git("clone", "-q", "--depth=1", "-b", "main", (self.d / "boite.git").as_uri(), copie.name, ou=self.d)
+        with mock.patch.dict(travail.os.environ, {"FANAL_DEPOT": str(copie), "CLAUDE_CODE_OAUTH_TOKEN": "abc-\n123"}), mock.patch.object(travail, "REPOS", 0.5):
+            travail.principal()
+        self.assertEqual(vus, ["abc-123"])
+        self.assertEqual(self.recu("r/p.json")["texte"], "Bien reçu.")
+        self.assertEqual(self.branche("entree"), ["travail.py"])
+
+
+class Jeton(unittest.TestCase):
+    def test_un_jeton_coupe_en_deux_lignes_est_recolle(self):
+        for colle in ("abc-123_XYZ", "abc-\n123_XYZ\n", " abc-\r\n  123_XYZ "):
+            with mock.patch.dict(travail.os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": colle}):
+                travail.nettoyer_jeton()
+                self.assertEqual(travail.os.environ["CLAUDE_CODE_OAUTH_TOKEN"], "abc-123_XYZ")
+
+    def test_sans_jeton_on_le_dit(self):
+        with mock.patch.dict(travail.os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "", "GITHUB_ACTIONS": "true"}), mock.patch("builtins.print") as dire:
+            travail.nettoyer_jeton()
+        self.assertIn("CLAUDE_CODE_OAUTH_TOKEN", dire.call_args[0][0])
+
+
 if __name__ == "__main__":
     unittest.main()

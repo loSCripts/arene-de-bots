@@ -9,4 +9,4 @@ Ce dépôt est privé : c'est par ici que ton téléphone et l'IA se parlent.
 
 Pour tout arrêter : dans Fanal, « L'IA », puis « Ne plus relier l'IA ». Tu peux aussi supprimer ce dépôt, Fanal continue de t'appeler avec tes questions préparées.
 
-Il faut un secret nommé `CLAUDE_CODE_OAUTH_TOKEN` dans « Settings », « Secrets and variables », « Actions ». On l'obtient avec la commande `claude setup-token`.
+Il faut un secret nommé `CLAUDE_CODE_OAUTH_TOKEN` dans « Settings », « Secrets and variables », « Actions ». On l'obtient avec la commande `claude setup-token` (sous Windows, dans PowerShell : `claude.cmd setup-token`).

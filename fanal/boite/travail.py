@@ -308,7 +308,17 @@ class Travail:
         return r["etat"] != "limite" or m["genre"] == "tour"
 
 
+def nettoyer_jeton():
+    """Copié depuis un terminal, le jeton peut arriver coupé en deux lignes : on recolle les morceaux."""
+    jeton = re.sub(r"\s", "", os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", ""))
+    if jeton:
+        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = jeton
+    elif os.environ.get("GITHUB_ACTIONS"):
+        print("Il manque le secret CLAUDE_CODE_OAUTH_TOKEN : l'IA ne peut pas répondre.", flush=True)
+
+
 def principal():
+    nettoyer_jeton()
     boite = Boite(os.environ.get("FANAL_DEPOT", "."))
     travail, debut, signe, attente = Travail(boite), time.time(), time.time(), False
     while time.time() - debut < MAXIMUM:
