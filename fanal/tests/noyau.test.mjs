@@ -66,3 +66,10 @@ test("la capsule s'ouvre au bon moment et raconte l'année", () => {
 test("les montants se lisent bien", () => {
   assert.equal(N.montant(1284.5), "1\u202f284,50\u00a0€"); assert.equal(N.montant(-3, "USD"), "−3,00\u00a0$"); assert.equal(N.montant(2, "EUR", true), "+2,00\u00a0€"); assert.equal(N.montantDit(12.5), "12 euros 50"); assert.equal(N.montantDit(-1), "moins 1 euro"); assert.equal(N.heureDite("19:30"), "19 heures 30");
 });
+test("un téléphone déjà installé : ce qui envoyait la journée à l'IA disparaît, le reste est gardé", () => {
+  const ancien = { ...N.neuf(), prenom: "Sam", bilansIA: { 2026: "x" }, file: [{ id: "a", genre: "resume", jour: "2027-01-01" }, { id: "b", genre: "bilan" }, { id: "c", genre: "discussion", sujet: "x", reponses: [] }], jours: { "2027-01-01": { notes: [{ t: 1, texte: "gardée" }], resume: "lu par l'IA" } },
+    programmes: [{ id: "s", nom: "Appel du soir", blocs: [{ t: "dire", texte: "Salut" }, { t: "ouinon", q: "Ça va ?", oui: [{ t: "ia_resume" }, { t: "dire", texte: "Super" }], non: [] }, { t: "ia", sujet: "ma journée : ce qui a marché, mes problèmes, mes idées", minutes: 3 }, { t: "ia", sujet: "mon sujet à moi" }, { t: "ia_resume" }] }], projets: [{ id: "p", nom: "Site", blocs: [{ t: "ia_resume" }], notes: [] }] };
+  const S = N.reparer(JSON.parse(JSON.stringify(ancien))), p = S.programmes[0]; assert.doesNotMatch(JSON.stringify(S), /ia_resume|bilansIA|lu par l'IA|ma journée/); assert.deepEqual(S.file.map((m) => m.id), ["c"]);
+  assert.deepEqual(p.blocs.map((b) => b.t), ["dire", "ouinon", "ia", "ia"]); assert.deepEqual(p.blocs[1].oui, [{ t: "dire", texte: "Super" }]); assert.equal(p.blocs[2].sujet, N.SUJET_IA); assert.equal(p.blocs[2].minutes, 3); assert.equal(p.blocs[3].sujet, "mon sujet à moi"); assert.equal(S.jours["2027-01-01"].notes[0].texte, "gardée"); assert.equal(S.prenom, "Sam");
+  assert.deepEqual(JSON.parse(JSON.stringify(N.reparer(JSON.parse(JSON.stringify(S))))), JSON.parse(JSON.stringify(S)), "rouvrir l'application ne change plus rien");
+});

@@ -27,15 +27,15 @@ function telephone(ia, etat = {}) {
   return { ...c.api, S: c.api.S, api: c.api, boite, reveils, bulles, appels, plusTard: (ms) => (temps += ms) };
 }
 const jusqua = async (f, n = 4000) => { for (let i = 0; i < n; i++) { if (f()) return; await calme(); } assert.fail("trop long : " + f); };
-const programme = (t) => ({ id: "p", nom: "Appel", blocs: [t.B.creer("ouinon", { q: "Ça va ?", oui: [t.B.creer("ia", { sujet: "ma journée" })] })] });
+const programme = (t) => ({ id: "p", nom: "Appel", blocs: [t.B.creer("ouinon", { q: "Ça va ?", oui: [t.B.creer("ia", { sujet: "mon site" })] })] });
 
 test("elle se réveille dès que ça sonne, et sa première question est prête d'avance", async () => {
   const t = telephone((m) => (m.genre === "tour" ? { etat: "ok", texte: m.id.endsWith("-0") ? "Alors, ce site ?" : "Et demain ?", actions: [], fin: false } : null));
   t.Ia.reveiller(programme(t)); await jusqua(() => t.boite.m.length === 1);
-  const [ou, m] = t.boite.m[0]; assert.equal(ou, "reveil"); assert.equal(m.sujet, "ma journée"); assert.match(m.contexte, /Prénom : Sam/);
-  assert.equal((await t.Ia.preparer("ma journée")).ok, true);
-  assert.equal((await t.Ia.tour({ sujet: "ma journée", historique: [], dernier: false })).texte, "Alors, ce site ?");
-  assert.equal((await t.Ia.tour({ sujet: "ma journée", historique: [["fanal", "Alors, ce site ?"], ["moi", "il avance"]], dernier: false })).texte, "Et demain ?");
+  const [ou, m] = t.boite.m[0]; assert.equal(ou, "reveil"); assert.equal(m.sujet, "mon site"); assert.match(m.contexte, /^Nous sommes le [^.]+, il est [^.]+\.$/);
+  assert.equal((await t.Ia.preparer("mon site")).ok, true);
+  assert.equal((await t.Ia.tour({ sujet: "mon site", historique: [], dernier: false })).texte, "Alors, ce site ?");
+  assert.equal((await t.Ia.tour({ sujet: "mon site", historique: [["fanal", "Alors, ce site ?"], ["moi", "il avance"]], dernier: false })).texte, "Et demain ?");
   assert.equal(t.boite.m.length, 2); assert.deepEqual(t.boite.m[1][1].historique.at(-1), ["moi", "il avance"]);
   t.Ia.finir(); await jusqua(() => t.boite.m.length === 3); assert.equal(t.boite.m[2][1].genre, "fin");
 });
@@ -51,11 +51,11 @@ test("quota atteint : on le sait, on n'insiste pas, et le téléphone la réveil
   const n = t.boite.m.length; assert.equal(t.Ia.prete(), false); assert.equal((await t.Ia.preparer("x")).raison, "limite"); t.Ia.reveiller(programme(t)); await calme(); assert.equal(t.boite.m.length, n);
 });
 test("elle ne répond pas : l'appel continue sans elle", async () => { const t = telephone(() => null); assert.equal((await t.Ia.preparer("x")).raison, "panne"); });
-test("pas reliée : rien ne part", async () => { const t = telephone(() => assert.fail("message envoyé"), { ia: "absente" }); assert.equal((await t.Ia.preparer("x")).raison, "absente"); t.S.file.push({ id: "f1", t: Date.now(), genre: "resume", jour: t.N.jourDe() }); await t.Ia.vider(); assert.equal(t.S.file.length, 1); });
-test("après l'appel, le résumé et les réponses gardées reviennent dans le journal", async () => {
+test("pas reliée : rien ne part", async () => { const t = telephone(() => assert.fail("message envoyé"), { ia: "absente" }); assert.equal((await t.Ia.preparer("x")).raison, "absente"); t.S.file.push({ id: "f1", t: Date.now(), genre: "discussion", sujet: "x", reponses: [] }); await t.Ia.vider(); assert.equal(t.S.file.length, 1); });
+test("après l'appel, elle réagit seulement aux réponses gardées pour elle", async () => {
   const t = telephone((m) => (m.genre === "reprise" ? null : { etat: "ok", texte: "Texte de " + m.genre, actions: [{ type: "rappel", texte: "Payer", dans_jours: 1 }] })), j = t.N.jourDe();
-  t.S.file.push({ id: "f1", t: Date.now(), genre: "resume", jour: j }, { id: "f2", t: Date.now(), genre: "discussion", sujet: "ma journée", reponses: [["fanal", "Un souci ?"], ["moi", "le formulaire bloque"]] });
-  await t.Ia.vider(); assert.equal(t.S.file.length, 0); assert.equal(t.S.jours[j].resume, "Texte de resume"); assert.equal(t.S.jours[j].notes.at(-1).texte, "Texte de discussion"); assert.equal(t.S.rappels.length, 2);
+  t.S.file.push({ id: "f2", t: Date.now(), genre: "discussion", sujet: "mon site", reponses: [["fanal", "Un souci ?"], ["moi", "le formulaire bloque"]] });
+  await t.Ia.vider(); assert.equal(t.S.file.length, 0); assert.equal(t.S.jours[j].notes.at(-1).texte, "Texte de discussion"); assert.equal(t.S.rappels.length, 1);
   assert.ok(t.boite.m.some(([ou, m]) => ou === "reveil" && m.genre === "reprise")); assert.match(t.boite.m.find(([, m]) => m.id === "f2")[1].donnees, /le formulaire bloque/);
 });
 test("une demande : appels réécrits, annulables, écrans prêts à installer, puis en place", async () => {
@@ -68,4 +68,22 @@ test("une demande : appels réécrits, annulables, écrans prêts à installer, 
 test("un message perdu repart le lendemain, et s'arrête au bout d'une semaine", async () => {
   const t = telephone(() => null), jour = 864e5; t.S.demandes.push({ id: "d1", t: Date.now() - 2 * jour, texte: "x", etat: "attente", envoye: Date.now() - 1.5 * jour }, { id: "d2", t: Date.now() - 8 * jour, texte: "y", etat: "attente", envoye: Date.now() - jour / 2 });
   const fin = t.Ia.vider(); await jusqua(() => t.boite.m.some(([, m]) => m.id === "d1")); assert.equal(t.S.demandes[1].etat, "panne"); await fin;
+});
+/* La règle de l'utilisateur : « il peut me poser les questions, mais il est pas obligé de lire toute ma journée ». */
+test("vie privée : rien de la journée ne part, quel que soit le message", async () => {
+  const t = telephone((m) => (m.genre === "tour" ? { etat: "ok", texte: "Et après ?", actions: [], fin: false } : m.genre === "demande" ? { etat: "ok", genre: "donnees", texte: "Fait.", actions: [] } : { etat: "ok", texte: "Je t'ai lu.", actions: [] })), { S, N, B } = t, j = N.jourDe(), hier = N.plusJours ? N.plusJours(j, -1) : j;
+  S.prenom = "PRIVEprenom"; S.objectifs = [{ id: "o1", nom: "PRIVEpompes", type: "nombre", cible: 20, unite: "PRIVEunite", jours: [0, 1, 2, 3, 4, 5, 6], cree: "2026-12-01" }, { id: "o2", nom: "Lecture du soir", type: "ouinon", jours: [0, 1, 2, 3, 4, 5, 6], cree: "2026-12-01" }];
+  S.projets = [{ id: "p1", nom: "PRIVEprojet", but: "PRIVEbut", etape: "PRIVEetape", etat: "actif", notes: [{ t: 1, texte: "PRIVEnoteprojet" }], blocs: [], cree: j }]; S.comptes = [{ id: "especes", nom: "PRIVEcompte", genre: "especes", solde: 987654 }];
+  for (const k of [j, hier]) S.jours[k] = { faits: { o1: 54321, o2: true }, mesures: { PRIVEmesure: 7 }, notes: [{ t: 1, texte: "PRIVEnote", question: "PRIVEquestion" }], appels: [{ nom: "Appel", debut: 1, fin: 2, lignes: [["fanal", "PRIVEdit"], ["moi", "PRIVEreponse"]] }] };
+  S.mouvements = [{ jour: j, sens: "depense", montant: 76543, quoi: "PRIVEachat", compte: "especes", categorie: "PRIVEcategorie" }]; S.rappels = [{ jour: j, texte: "PRIVErappel" }]; S.capsule = [{ t: 1, genre: "fierte", texte: "PRIVEfierte" }]; S.boites = { PRIVEboite: "PRIVEvaleur" }; S.programmes = [B.programme("soir")];
+  const p = S.programmes[0]; t.Ia.reveiller(p); assert.equal((await t.Ia.preparer(N.SUJET_IA)).ok, true);
+  await t.Ia.tour({ sujet: N.SUJET_IA, historique: [], dernier: false }); await t.Ia.tour({ sujet: N.SUJET_IA, historique: [["fanal", "Et après ?"], ["moi", "mon site rame"]], dernier: true }); t.Ia.finir();
+  S.file.push({ id: "f9", t: Date.now(), genre: "discussion", sujet: "mon site", reponses: [["fanal", "Un souci ?"], ["moi", "il rame"]] }); await t.Ia.vider();
+  t.Ia.modifier("mets le titre en plus gros"); await jusqua(() => S.demandes[0].etat === "faite"); t.Ia.modifier("renomme mon objectif lecture"); await jusqua(() => S.demandes[1].etat === "faite");
+  const partis = t.boite.m.map(([, m]) => m); assert.deepEqual([...new Set(partis.map((m) => m.genre))].sort(), ["demande", "discussion", "fin", "reprise", "tour"].filter((g) => partis.some((m) => m.genre === g)));
+  assert.ok(["tour", "discussion", "demande"].every((g) => partis.some((m) => m.genre === g)));
+  for (const m of partis) { const dit = JSON.stringify(m); assert.doesNotMatch(dit, /PRIVE|987654|54321|76543/, m.genre + " : " + (dit.match(/.{30}(?:PRIVE|987654|54321|76543).{30}/) || [""])[0]); }
+  const [titre, nom] = partis.filter((m) => m.genre === "demande"); assert.doesNotMatch(titre.donnees, /Lecture du soir/); assert.match(nom.donnees, /objectif o2 : Lecture du soir/, "le nom cité dans la demande, et lui seul"); assert.match(nom.donnees, /Appels, en JSON/);
+  assert.match(partis.find((m) => m.genre === "tour" && m.historique?.length)?.historique.at(-1)[1] || "", /mon site rame/);
+  assert.ok(partis.every((m) => ["tour", "discussion", "demande", "fin", "reprise"].includes(m.genre)), "ni résumé, ni bilan");
 });

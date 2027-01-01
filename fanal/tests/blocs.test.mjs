@@ -69,11 +69,11 @@ test("répéter, mémoire, choix, programme dans un programme", async () => {
 });
 test("sans IA : questions préparées, puis file d'attente si elle est reliée", async () => {
   const S = base(), limite = { reliee: () => true, prete: () => false, preparer: async () => ({ ok: false, raison: "limite", reprise: new Date(2027, 0, 4, 21, 0).getTime() }) };
-  const r = await jouer(S, [c("ia"), c("ia_resume")], ["un bug sur mon site", "plus de couleurs"], { ia: limite }); assert.match(r.texte, /quota d'IA est atteint jusqu'à 21 heures/); assert.equal(S.file[0].reponses.length, 2); assert.equal(S.file[1].genre, "resume"); assert.equal(S.jours["2027-01-04"].notes.length, 2);
+  const r = await jouer(S, [c("ia")], ["un bug sur mon site", "plus de couleurs"], { ia: limite }); assert.match(r.texte, /quota d'IA est atteint jusqu'à 21 heures/); assert.equal(S.file[0].reponses.length, 2); assert.equal(S.file.length, 1); assert.equal(S.jours["2027-01-04"].notes.length, 2);
   const T = base(); await jouer(T, [c("ia")], ["non", "non"]); assert.equal(T.file.length, 0);
 });
 test("avec l'IA : une vraie discussion, et ses changements s'appliquent", async () => {
-  const S = base(); let tours = 0; const ia = { reliee: () => true, prete: () => true, preparer: async () => ({ ok: true }), tour: async ({ historique }) => { tours++; return tours === 1 ? { texte: "Raconte-moi ta journée ?", actions: [] } : { texte: "Je t'ajoute ça. Bonne soirée !", actions: [{ type: "objectif_ajouter", nom: "Dormir avant minuit" }, { type: "pirate" }], fin: true, vu: historique }; } };
+  const S = base(); let tours = 0; const ia = { reliee: () => true, prete: () => true, preparer: async () => ({ ok: true }), tour: async ({ historique }) => { tours++; return tours === 1 ? { texte: "Qu'est-ce qui te bloque ?", actions: [] } : { texte: "Je t'ajoute ça. Bonne soirée !", actions: [{ type: "objectif_ajouter", nom: "Dormir avant minuit" }, { type: "pirate" }], fin: true, vu: historique }; } };
   const r = await jouer(S, [c("ia")], ["j'ai mal dormi"], { ia }); assert.equal(S.objectifs.at(-1).nom, "Dormir avant minuit"); assert.match(r.texte, /Bonne soirée/); assert.equal(r.r.changements.length, 1);
   const T = base(); let n = 0; const casse = { ...ia, tour: async () => { if (n++) throw { raison: "limite", reprise: 0 }; return { texte: "Alors ?", actions: [] }; } }; await jouer(T, [c("ia")], ["super journée", "aucun souci"], { ia: casse }); assert.equal(T.file[0].reponses[1][1], "super journée", "ce qui a été dit avant la coupure n'est pas perdu");
 });

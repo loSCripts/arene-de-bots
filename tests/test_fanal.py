@@ -88,39 +88,70 @@ class AvecBoite(unittest.TestCase):
 
 class TestBoite(AvecBoite):
     def test_messages_dans_l_ordre_et_une_seule_fois(self):
-        self.poster({"id": "b", "t": 2, "genre": "resume"}, {"id": "a", "t": 1, "genre": "resume"}, {"id": "../x", "t": 0, "genre": "resume"} | {"id": "c c"})
+        self.poster({"id": "b", "t": 2, "genre": "discussion"}, {"id": "a", "t": 1, "genre": "discussion"}, {"id": "../x", "t": 0, "genre": "discussion"} | {"id": "c c"})
         self.assertEqual([m["id"] for m in self.boite.messages()], ["a", "b"])
         self.assertEqual(self.boite.messages(), [])
         self.poster({"id": "d", "genre": "fin"}, dossier="reveil")
         self.assertEqual([m["id"] for m in self.boite.messages()], ["d"])
 
     def test_ranger_efface_tout_sauf_les_reponses(self):
-        self.poster({"id": "a", "genre": "resume", "donnees": "journée"})
-        FauxClaude.reponses = [{"texte": "Belle journée.", "actions": []}]
+        self.poster({"id": "a", "genre": "discussion", "donnees": "Sujet : mon site"})
+        FauxClaude.reponses = [{"texte": "Belle idée.", "actions": []}]
         self.assertEqual(self.tourner(), [True])
         self.assertTrue(self.boite.ranger(False))
         self.assertEqual(self.branche("entree"), ["travail.py"])
         self.assertEqual(self.branche("reponses"), ["r/a.json"])
         self.assertEqual(git("rev-list", "--count", "origin/reponses", ou=self.tel), "1")
-        self.assertEqual(self.recu("r/a.json")["texte"], "Belle journée.")
+        self.assertEqual(self.recu("r/a.json")["texte"], "Belle idée.")
 
     def test_un_message_arrive_au_dernier_moment(self):
         self.boite.messages()
-        self.poster({"id": "tard", "genre": "resume", "donnees": ""})
+        self.poster({"id": "tard", "genre": "discussion", "donnees": ""})
         self.assertFalse(self.boite.ranger(False))
         self.assertEqual([m["id"] for m in self.boite.messages()], ["tard"])
 
 
 class TestTravail(AvecBoite):
+    JOURNEE = "Nous sommes le vendredi 1 janvier 2027, il est 19 heures.\n\nPrénom : secret\nObjectifs :\n- secret : raté\nNotes :\n- secret\nArgent réel : secret"
+
+    def test_claude_ne_lit_jamais_la_journee(self):
+        """Même si un ancien écran envoie tout, seuls la date, le sujet et les réponses à ses questions lui arrivent."""
+        r = {"texte": "Noté.", "actions": [], "fin": False}
+        FauxClaude.reponses = [r, r, r, {"genre": "donnees", **r}]
+        self.poster({"id": "s-0", "t": 1000 * time.time(), "genre": "tour", "sujet": "mon site", "contexte": self.JOURNEE})
+        self.poster({"id": "s-1", "t": 1000 * time.time() + 1, "genre": "tour", "sujet": "mon site", "contexte": self.JOURNEE, "appel": "Réponse : secret", "nouveau": True, "historique": [["moi", "il rame"]]})
+        self.poster({"id": "e", "t": 1000 * time.time() + 2, "genre": "discussion", "donnees": self.JOURNEE + "\n\nSujet : mon site\nRéponse : il rame"})
+        self.poster({"id": "f", "t": 1000 * time.time() + 3, "genre": "demande", "texte": "plus gros", "donnees": self.JOURNEE + "\n\nAppels, en JSON :\n[]"})
+        self.poster({"id": "g", "genre": "resume", "donnees": self.JOURNEE}, {"id": "h", "genre": "bilan", "donnees": self.JOURNEE})
+        self.assertEqual(self.tourner(), [True] * 6)
+        self.assertEqual(len(FauxClaude.dits), 4)  # le résumé et le bilan n'existent plus
+        self.assertNotIn("secret", "".join(FauxClaude.dits))
+        self.assertIn("Réponse : il rame", FauxClaude.dits[2])
+        self.assertIn("Appels, en JSON", FauxClaude.dits[3])
+        self.assertEqual(self.branche("reponses").count("r/g.json"), 0)
+
+    def test_les_repliques_et_les_vieilles_reponses_s_effacent(self):
+        FauxClaude.reponses = [{"texte": "Alors ?", "actions": [], "fin": True}, {"genre": "donnees", "texte": "Fait.", "actions": []}]
+        self.poster({"id": "s-0", "t": 1, "genre": "tour", "contexte": self.JOURNEE} | {"t": 1000 * time.time()}, {"id": "d", "genre": "demande", "texte": "x", "donnees": ""})
+        self.tourner()
+        self.assertEqual(set(self.branche("reponses")), {"r/s-0.json", "r/d.json", "avis.json"})
+        self.assertTrue(self.boite.ranger(False))
+        self.assertEqual(set(self.branche("reponses")), {"r/d.json", "avis.json"})
+        self.nouvelle()
+        self.assertEqual(self.boite.messages(), [])
+        with mock.patch.object(travail.time, "time", return_value=time.time() + 9 * 86400):
+            self.assertTrue(self.boite.ranger(False))
+        self.assertEqual(self.branche("reponses"), [])
+
     def test_conversation(self):
         dit = {"texte": "Alors ?", "actions": [], "fin": False}
         FauxClaude.reponses = [dit, dit, {**dit, "fin": True}]
-        self.poster({"id": "s-0", "genre": "tour", "sujet": "ma journée", "contexte": "Prénom : Sam"}, dossier="reveil")
-        self.poster({"id": "s-1", "genre": "tour", "sujet": "ma journée", "historique": [["fanal", "Alors ?"], ["moi", "ça avance"]], "appel": "Toi : Salut"})
+        self.poster({"id": "s-0", "genre": "tour", "sujet": "mon site", "contexte": self.JOURNEE}, dossier="reveil")
+        self.poster({"id": "s-1", "genre": "tour", "sujet": "mon site", "historique": [["fanal", "Alors ?"], ["moi", "ça avance"]], "appel": "Toi : As-tu lu ?\nRéponse : secret"})
         self.assertEqual(self.tourner(), [True, True])
-        self.assertIn("Prénom : Sam", FauxClaude.dits[0])
+        self.assertIn("Nous sommes le vendredi 1 janvier 2027, il est 19 heures.", FauxClaude.dits[0])
+        self.assertIn("Sujet de la discussion : mon site", FauxClaude.dits[0])
         self.assertIn("Réponse : ça avance", FauxClaude.dits[1])
-        self.assertIn("Toi : Salut", FauxClaude.dits[1])
         self.assertEqual(FauxClaude.ouverts, 1)  # le même Claude tout au long de l'appel
         self.assertTrue(self.travail.en_appel)
         self.poster({"id": "s-2", "genre": "tour", "historique": [["moi", "non merci"]], "dernier": True})
@@ -133,12 +164,12 @@ class TestTravail(AvecBoite):
 
     def test_claude_reprend_apres_une_coupure(self):
         FauxClaude.reponses = [travail.Panne("coupé"), {"texte": "Reprenons.", "actions": [], "fin": False}]
-        self.poster({"id": "s-0", "genre": "tour", "contexte": "Prénom : Sam"})
+        self.poster({"id": "s-0", "genre": "tour", "contexte": self.JOURNEE})
         self.tourner()
         self.assertEqual(self.recu("r/s-0.json")["etat"], "panne")
         self.poster({"id": "s-1", "genre": "tour", "historique": [["moi", "tu es là ?"]]})
         self.tourner()
-        self.assertIn("Prénom : Sam", FauxClaude.dits[1])
+        self.assertIn("il est 19 heures", FauxClaude.dits[1])
         self.assertEqual(self.recu("r/s-1.json")["texte"], "Reprenons.")
 
     def test_quota_atteint_puis_revenu(self):
@@ -156,7 +187,7 @@ class TestTravail(AvecBoite):
 
     def test_une_panne_ne_bloque_pas_les_autres(self):
         FauxClaude.reponses = [ValueError("oups"), {"texte": "Bien.", "actions": []}]
-        self.poster({"id": "a", "t": 1, "genre": "resume", "donnees": ""}, {"id": "b", "t": 2, "genre": "resume", "donnees": ""})
+        self.poster({"id": "a", "t": 1, "genre": "discussion", "donnees": ""}, {"id": "b", "t": 2, "genre": "discussion", "donnees": ""})
         self.assertEqual(self.tourner(), [True, True])
         self.assertEqual((self.recu("r/a.json")["etat"], self.recu("r/b.json")["etat"]), ("panne", "ok"))
 
@@ -259,7 +290,7 @@ class TestAtelier(AvecBoite):
 class TestPassage(AvecBoite):
     def test_du_message_a_la_reponse_avec_un_jeton_coupe(self):
         """Tout le programme, comme chez GitHub : il lit, répond, range et s'arrête tout seul."""
-        self.poster({"id": "p", "genre": "resume", "donnees": "journée"}, dossier="reveil")
+        self.poster({"id": "p", "genre": "discussion", "donnees": "Sujet : mon site"}, dossier="reveil")
         vus = []
         FauxClaude.reponses = [lambda *_: vus.append(travail.os.environ["CLAUDE_CODE_OAUTH_TOKEN"]) or {"texte": "Bien reçu.", "actions": []}]
         copie = self.d / "github"

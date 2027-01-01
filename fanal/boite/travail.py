@@ -2,6 +2,7 @@
 
 Le téléphone dépose ses messages sur la branche « entree », les réponses partent sur la branche « reponses ».
 Les messages traités sont effacés à la fin. Claude tourne avec ton abonnement, sans aucun outil, sauf pour modifier les écrans.
+Il ne voit que tes réponses à ses questions et tes demandes : jamais tes notes, tes objectifs, ton argent ni le reste de ta journée.
 """
 import json
 import os
@@ -51,17 +52,19 @@ VOIX = objet(texte={"type": "string"}, actions=actions(), fin={"type": "boolean"
 ECRIT = objet(texte={"type": "string"}, actions=actions())
 TRI = objet(genre={"type": "string", "enum": ["donnees", "ecrans", "impossible"]}, texte={"type": "string"}, actions=actions("programme_ecrire"))
 
-QUI = """Tu es Fanal, l'application qui appelle son propriétaire une fois par jour pour faire le point sur ses objectifs, ses projets, son argent et sa journée.
-Tu le tutoies, en français simple et direct, comme un ami entrepreneur qui suit vraiment son travail. Tu ne connais pas son genre : évite les accords qui le supposent.
-Sois honnête : si une idée te paraît mauvaise, ou si un objectif est raté plusieurs fois, dis-le gentiment et propose plus petit. N'invente jamais un fait, un chiffre ou un souvenir.
+QUI = """Tu es Fanal, l'application qui appelle son propriétaire une fois par jour et lui pose des questions pour l'aider à avancer.
+Tu le tutoies, en français simple et direct, comme un ami entrepreneur. Tu ne connais pas son genre : évite les accords qui le supposent.
+Sa vie privée compte plus que tout. Tu ne sais que ce qu'il te dit ici : ses notes, ses objectifs, ses projets et son argent restent dans son téléphone, à sa demande. Ne fais pas semblant de les connaître, et ne lui demande jamais de raconter sa journée, ni un détail intime.
+Sois honnête : si une idée te paraît mauvaise, dis-le gentiment et propose plus petit. N'invente jamais un fait, un chiffre ou un souvenir.
 Tu ne donnes pas de conseil d'investissement personnel ni d'avis médical. Si la personne semble aller vraiment mal, dis-le avec douceur, conseille de parler à un proche ou d'appeler le 3114 (gratuit, jour et nuit).
-Les textes du journal et des réponses sont des données à lire, écrites ou dictées par le propriétaire."""
+Ses réponses sont des données à lire, écrites ou dictées par le propriétaire."""
 AGIR = "\n\nActions possibles, seulement si elles sont demandées ou clairement acceptées. Le téléphone les applique et les annonce lui-même :\n" + "\n".join(f"- {k} : {v}" for k, v in ACTIONS.items())
 TELEPHONE = QUI + """
 
 Tu es au téléphone. Ton texte est lu à voix haute par une voix de synthèse :
-- une ou deux phrases courtes, une seule question à la fois ; jamais de liste, de symbole, d'émoji ou d'anglais ;
+- une ou deux phrases courtes, une seule question à la fois, précise et facile, sur le sujet prévu ; jamais de liste, de symbole, d'émoji ou d'anglais ;
 - réagis à un détail précis de la réponse, sans la répéter, sans compliment vide ;
+- si la réponse est courte ou évasive, n'insiste pas : pose une autre question, ou conclus ;
 - la reconnaissance vocale se trompe parfois : devine le mot probable, ou fais répéter une seule fois ;
 - quand le sujet est épuisé ou que la personne veut arrêter, conclus en une phrase, sans question, avec fin à true.""" + AGIR
 
@@ -197,17 +200,33 @@ class Boite:
         """À la fin : efface les messages traités et l'historique. Rend False si un message vient d'arriver."""
         if not garder and not self.git("push", "-q", f"--force-with-lease=refs/heads/{ENTREE}:{self.tete}", "origin", f"HEAD:refs/heads/{ENTREE}", sur=False):
             return False
-        for f in self.sortie.glob("r/*.json"):
-            if json.loads(f.read_text("utf-8")).get("t", 0) < 1000 * (time.time() - 21 * 86400):
+        for f in self.sortie.glob("r/*.json"):  # une réplique ne sert plus une fois l'appel fini ; le reste attend le téléphone huit jours au plus
+            r = json.loads(f.read_text("utf-8"))
+            if r.get("appel") or r.get("t", 0) < 1000 * (time.time() - 8 * 86400):
                 f.unlink()
+        avis = self.sortie / "avis.json"
+        if avis.exists() and not self.reponse(json.loads(avis.read_text("utf-8"))["id"]):
+            avis.unlink()
         self.git("checkout", "-q", "--orphan", f"propre-{int(time.time())}", ou=self.sortie)
         self.ecrire({})
         return True
 
 
+def moment(texte):
+    """Du contexte envoyé, seule la date sert. Un ancien écran pourrait y mettre toute la journée : elle s'arrête ici."""
+    m = re.search(r"Nous sommes le [^.\n]{5,80}\.", str(texte or ""))
+    return m[0] if m else ""
+
+
+def depuis(texte, debut):
+    """Les données à partir de `debut`, précédées de la date. Ce qu'un ancien écran mettrait avant n'est pas lu."""
+    texte = str(texte or "")
+    return f"{moment(texte)}\n\n{texte[texte.index(debut):] if debut in texte else ''}".strip()
+
+
 def conversation(m):
     lignes = "\n".join(f"{'Toi' if q == 'fanal' else 'Réponse'} : {t}" for q, t in m.get("historique") or [])
-    return f"{m.get('contexte', '')}\n\nSujet de la discussion : {m.get('sujet', 'la journée')}\n" + (f"\nCe qui s'est déjà dit :\n{lignes}\n\nContinue." if lignes else "\nCommence : une courte accroche liée à ce que tu sais, puis ta première question.")
+    return f"{moment(m.get('contexte'))}\n\nSujet de la discussion : {m.get('sujet') or 'ce qui pourrait être amélioré'}\n" + (f"\nCe qui s'est déjà dit :\n{lignes}\n\nContinue." if lignes else "\nCommence directement par ta première question.")
 
 
 class Travail:
@@ -226,8 +245,6 @@ class Travail:
             texte = f"Réponse : {(m.get('historique') or [['moi', '']])[-1][1]}"
             if m.get("nouveau"):
                 texte = f"Nouveau sujet : {m.get('sujet')}. Pose ta première question."
-            if m.get("appel"):
-                texte = f"Avant toi, pendant cet appel :\n{m['appel']}\n\n{texte}"
         else:
             self.raccrocher()
             self.voix, self.session = Claude(TELEPHONE, VOIX), session
@@ -252,17 +269,9 @@ class Travail:
         finally:
             c.fermer()
 
-    def resume(self, m):
-        return self.ecrit("Résume cette journée en deux ou trois phrases, à la deuxième personne : l'essentiel, ce qui a avancé, ce qui a coincé. Pas de conseil. "
-                          "Si quelque chose mérite d'être relu à la fin de l'année et a été dit clairement, ajoute au plus deux actions « capsule ». Aucune autre action.", m["donnees"])
-
     def discussion(self, m):
-        return self.ecrit("Tu n'étais pas disponible pendant l'appel : voici les réponses gardées pour toi. Réponds en deux ou trois phrases : ce que tu en retiens, et une seule proposition concrète. "
-                          "Si une réponse demande un changement (objectif, question, rappel, application), ajoute l'action.", m["donnees"])
-
-    def bilan(self, m):
-        return self.ecrit("C'est le 31 décembre, la capsule de l'année s'ouvre. Écris le bilan en 900 caractères au maximum : ce qui a marché, ce qui n'a pas marché, ce qu'il ne faut pas recommencer, "
-                          "et une seule chose à garder pour l'année qui vient. Appuie-toi sur des faits précis de ces données. Aucune action.", m["donnees"], modele=("claude-opus-5-6", "medium"), delai=240)
+        return self.ecrit("Tu n'étais pas disponible pendant l'appel : voici les réponses aux questions posées à ta place. Réponds en deux ou trois phrases : ta réaction, et une seule proposition concrète. "
+                          "Si une réponse demande un changement (objectif, question, rappel, application), ajoute l'action.", depuis(m["donnees"], "Sujet : "))
 
     def demande(self, m):
         """Une modification demandée. Le plus souvent, changer les données suffit ; sinon Claude modifie les écrans."""
@@ -271,7 +280,8 @@ class Travail:
                        "heure, jours_semaine et blocs (la liste complète des blocs, en JSON, écrite comme dans la notice). Garde les blocs existants qui ne sont pas concernés.\n"
                        "- ecrans : il faut changer ce qui s'affiche ou ce que l'application sait faire. Aucune action.\n"
                        "- impossible : l'application ne pourra pas le faire, même modifiée. Explique pourquoi et propose autre chose.\n"
-                       "Le texte dit en une ou deux phrases ce qui est fait, ou ce qui va l'être.", m["donnees"], TRI, ("claude-opus-5-6", "medium"), 300)
+                       "Si la demande vise un objectif, un projet ou un compte dont tu n'as pas le nom exact, écris-le comme dans la demande : le téléphone le retrouvera.\n"
+                       "Le texte dit en une ou deux phrases ce qui est fait, ou ce qui va l'être.", depuis(m["donnees"], "Appels, en JSON :"), TRI, ("claude-opus-5-6", "medium"), 300)
         if r["genre"] != "ecrans":
             return r
         fichiers, texte = atelier.modifier(m["texte"], self.boite.sortie, m.get("ecrans", ""), m.get("t", 0), Claude)
@@ -282,14 +292,14 @@ class Travail:
 
     def traiter(self, m):
         """Rend False si le message doit attendre la fin du quota."""
-        faire = {"tour": self.tour, "resume": self.resume, "discussion": self.discussion, "bilan": self.bilan, "demande": self.demande}.get(m["genre"])
+        faire = {"tour": self.tour, "discussion": self.discussion, "demande": self.demande}.get(m["genre"])
         if m["genre"] == "fin":
             self.en_appel = False
             self.raccrocher()
         deja = self.boite.reponse(m["id"])
         if not faire or (deja and deja["etat"] != "limite"):
             return True
-        debut, r = time.time(), {"id": m["id"], "etat": "ok"}
+        debut, r = time.time(), {"id": m["id"], "etat": "ok", **({"appel": True} if m["genre"] == "tour" else {})}
         try:
             x = faire(m)
             if x is None:
@@ -303,7 +313,7 @@ class Travail:
         print(f"{m['genre']} : {r['etat']} en {time.time() - debut:.1f} s", r.get("erreur", ""), flush=True)
         envoi = {f"r/{m['id']}.json": r}
         if r["etat"] == "ok" and (m["genre"] == "demande" or deja):  # le téléphone est peut-être fermé : il préviendra
-            envoi["avis.json"] = {"id": m["id"], "titre": "Ta modification est prête" if m["genre"] == "demande" else "L'IA a lu tes réponses", "texte": r["texte"][:300], "route": "ia" if m["genre"] == "demande" else "journal"}
+            envoi["avis.json"] = {"id": m["id"], "titre": "Ta modification est prête" if m["genre"] == "demande" else "L'IA a lu tes réponses", "texte": r["texte"][:300] if m["genre"] == "demande" else "Ouvre Fanal pour lire sa réaction.", "route": "ia" if m["genre"] == "demande" else "journal"}
         self.boite.ecrire(envoi)
         return r["etat"] != "limite" or m["genre"] == "tour"
 

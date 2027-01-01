@@ -124,8 +124,8 @@
   };
   /* Sans IA (pas reliée, en panne, ou quota atteint) : tes questions préparées, et les réponses gardées pour plus tard. */
   async function secours(b, x, e) {
-    if (e?.raison === "limite") await dire(x, `Ton quota d'IA est atteint${e.reprise ? ` jusqu'à ${N.heureDite(`${new Date(e.reprise).getHours()}:${new Date(e.reprise).getMinutes()}`)}` : ""}. Je te pose les questions préparées, et l'IA lira tes réponses dès que possible.`);
-    else if (e?.raison === "panne") await dire(x, "L'IA ne répond pas. Je te pose les questions préparées, elle lira tes réponses plus tard.");
+    if (e?.raison === "limite") await dire(x, `Ton quota d'IA est atteint${e.reprise ? ` jusqu'à ${N.heureDite(`${new Date(e.reprise).getHours()}:${new Date(e.reprise).getMinutes()}`)}` : ""}. Je te pose les questions préparées. L'IA lira seulement ces réponses-là, dès que possible.`);
+    else if (e?.raison === "panne") await dire(x, "L'IA ne répond pas. Je te pose les questions préparées, et elle lira seulement ces réponses-là, plus tard.");
     const l = [];
     for (const q of b.secours || []) { const r = await demander(x, q, "texte", { long: true }); if (x.fini) break; if (r) { l.push([remplacer(q, x), r.texte]); ranger(x, "journal", r.texte, remplacer(q, x)); } }
     if (l.length && x.ia.reliee()) { x.S.file.push({ id: N.id(), t: x.maintenant().getTime(), genre: "discussion", sujet: b.sujet, reponses: l }); x.sauver(); }
@@ -183,7 +183,7 @@
     boite_plus: { f: "boite", phrase: "Ajouter [n] à la boîte [boite]", champs: { n: chiffre("Combien", 1, -9999, 9999), boite: parmi("boite", "La boîte", { def: "compteur" }) }, faire: (b, x) => { x.S.boites[b.boite] = (N.nombre(String(x.S.boites[b.boite] ?? 0)) || 0) + b.n; x.sauver(); } },
     boite_reponse: { f: "boite", phrase: "Garder ma dernière réponse dans la boîte [boite]", champs: { boite: parmi("boite", "La boîte", { def: "réponse" }) }, faire: (b, x) => { x.S.boites[b.boite] = x.derniere.n ?? x.derniere.texte; x.sauver(); } },
 
-    ia: { f: "ia", phrase: "Discuter avec l'IA de [sujet] pendant [minutes] minutes", champs: { sujet: texte("Le sujet", "ma journée : ce qui a marché, mes problèmes, mes idées"), minutes: chiffre("Minutes au maximum", 3, 1, 30), secours: liste("Questions préparées, si l'IA n'est pas disponible", ["Est-ce que tu as eu un problème aujourd'hui ?", "Qu'est-ce qu'on pourrait améliorer ?"]) }, faire: async (b, x) => {
+    ia: { f: "ia", phrase: "Discuter avec l'IA de [sujet] pendant [minutes] minutes", champs: { sujet: texte("Le sujet", N.SUJET_IA), minutes: chiffre("Minutes au maximum", 3, 1, 30), secours: liste("Questions préparées, si l'IA n'est pas disponible", ["Est-ce que tu as eu un problème aujourd'hui ?", "Qu'est-ce qu'on pourrait améliorer ?"]) }, faire: async (b, x) => {
       const e = await x.ia.preparer(remplacer(b.sujet, x)); if (x.fini) return; if (!e.ok) return secours(b, x, e);
       const h = [], fin = x.maintenant().getTime() + b.minutes * 6e4;
       for (;;) {
@@ -195,7 +195,6 @@
         if (!q) return; h.push(["moi", q.texte]);
       }
     } },
-    ia_resume: { f: "ia", phrase: "Faire résumer ma journée par l'IA après l'appel", faire: (b, x) => { x.resume = true; } },
     modification: { f: "ia", phrase: "Demander ce qu'il faut changer dans l'application", faire: async (b, x) => { const r = await demander(x, "Tu veux changer quelque chose dans l'application ?", "texte", { brut: true, long: true }); if (!r || (r.oui === false && N.mots(r.texte).length < 5)) return; let t = r.texte; if (r.oui && N.mots(t).length < 4) { const d = await demander(x, "Dis-moi quoi.", "texte", { brut: true, long: true }); if (!d) return; t = d.texte; } await changer(x, N.commande(t) || { type: "modifier_application", demande: t }); } },
 
     vibrer: { f: "tel", phrase: "Faire vibrer le téléphone", faire: (b, x) => x.tel.vibrer() },
@@ -218,7 +217,7 @@
     if (!essai) N.jour(S, N.jourDe(maintenant())).appels.push(a);
     appeler.arreter = (raison = "raccroche") => { x.fini ||= raison; voix.taire?.(); };
     try { await executer(programme.blocs, x); } finally {
-      a.fin = maintenant().getTime(); a.etat = x.fini === "plus-tard" ? "reporte" : x.fini === "raccroche" ? "raccroche" : "fini"; if (!essai) { S.dernierAppel = debut; if (x.resume && ia.reliee()) S.file.push({ id: N.id(), t: a.fin, genre: "resume", jour: N.jourDe(maintenant()) }); } sauver();
+      a.fin = maintenant().getTime(); a.etat = x.fini === "plus-tard" ? "reporte" : x.fini === "raccroche" ? "raccroche" : "fini"; if (!essai) S.dernierAppel = debut; sauver();
     }
     return { ...a, plusTard: x.plusTard, aOuvrir: x.aOuvrir };
   }
@@ -262,7 +261,7 @@
   // ---------- Programmes tout faits ----------
   const c = creer;
   const MODELES = {
-    soir: { nom: "Appel du soir", heure: "19:00", jours: N.TOUS, aide: "Tes objectifs, tes dépenses, ta journée", blocs: () => [c("dire", { texte: "Salut {prenom}, c'est Fanal. On fait le point sur ta journée." }), c("briefing"), c("objectifs"), c("depenses"), c("nombre"), c("si", { c: { k: "inf", n: 5 }, oui: [c("ouverte", { q: "Qu'est-ce qui n'a pas marché ?", ou: "rate" })], non: [c("ouverte", { q: "Qu'est-ce qui a bien marché ?", ou: "marche" })] }), c("projets"), c("ia"), c("ouverte", { q: "Une chose à ne pas oublier demain ?", ou: "demain" }), c("dire", { texte: "C'est noté. Bonne soirée {prenom} !" }), c("ia_resume")] },
+    soir: { nom: "Appel du soir", heure: "19:00", jours: N.TOUS, aide: "Tes objectifs, tes dépenses, ta journée", blocs: () => [c("dire", { texte: "Salut {prenom}, c'est Fanal. On fait le point sur ta journée." }), c("briefing"), c("objectifs"), c("depenses"), c("nombre"), c("si", { c: { k: "inf", n: 5 }, oui: [c("ouverte", { q: "Qu'est-ce qui n'a pas marché ?", ou: "rate" })], non: [c("ouverte", { q: "Qu'est-ce qui a bien marché ?", ou: "marche" })] }), c("projets"), c("ia"), c("ouverte", { q: "Une chose à ne pas oublier demain ?", ou: "demain" }), c("dire", { texte: "C'est noté. Bonne soirée {prenom} !" })] },
     matin: { nom: "Appel du matin", heure: "08:00", jours: [1, 2, 3, 4, 5], aide: "Court : rappels et priorité du jour", blocs: () => [c("dire", { texte: "Bonjour {prenom}. On est {jour}." }), c("briefing", { quoi: ["hier", "projets", "rappels"] }), c("ouverte", { q: "C'est quoi ta priorité aujourd'hui ?", ou: "journal" }), c("hasard")] },
     dimanche: { nom: "Bilan du dimanche", heure: "18:00", jours: [0], aide: "La semaine, ce qui marche, ce qu'on arrête", blocs: () => [c("dire", { texte: "C'est l'heure du bilan de la semaine {prenom}." }), c("argent", { quoi: "tout" }), c("solde"), c("ouverte", { q: "De quoi es-tu fier cette semaine ?", ou: "fierte" }), c("ouverte", { q: "Qu'est-ce que tu ne referas pas ?", ou: "jamais" }), c("projets"), c("modification"), c("dire", { texte: "Bonne semaine !" })] },
     vide: { nom: "Nouveau programme", heure: "12:00", jours: N.TOUS, aide: "Tu pars de zéro", blocs: () => [c("dire", { texte: "Salut {prenom} !" })] },

@@ -102,7 +102,7 @@ const Appel = (() => {
   function resume(r, ms) {
     const b = N.bilanJour(S), j = N.jourDe(), notes = r.lignes.filter((l) => l[0] === "moi").length;
     clearInterval(horloge); mode("fini"); $("time", ecran).textContent = ""; texte(b.prevu && b.fait === b.prevu ? "Journée parfaite" : "C'est noté"); moi(""); $(".appel-moi", ecran).textContent = `Appel de ${minutes(ms)}, ${notes} réponse${notes > 1 ? "s" : ""}`;
-    reponses(el("ul", { class: "appel-bilan" }, b.prevu ? el("li", {}, losange(b.fait / b.prevu), el("span", {}, `${b.fait} objectif${b.fait > 1 ? "s" : ""} sur ${b.prevu}`)) : null, r.changements.slice(0, 6).map((c) => el("li", {}, icone("coche"), el("span", {}, c.texte))), S.file.length && Ia.reliee() ? el("li", {}, icone("ia"), el("span", {}, "L'IA lit tes réponses et t'envoie son résumé.")) : null));
+    reponses(el("ul", { class: "appel-bilan" }, b.prevu ? el("li", {}, losange(b.fait / b.prevu), el("span", {}, `${b.fait} objectif${b.fait > 1 ? "s" : ""} sur ${b.prevu}`)) : null, r.changements.slice(0, 6).map((c) => el("li", {}, icone("coche"), el("span", {}, c.texte))), S.file.length && Ia.reliee() ? el("li", {}, icone("ia"), el("span", {}, "L'IA lira seulement tes réponses à ses questions.")) : null));
     bas(bouton("Voir ma journée", () => { fermer(); aller("jour/" + j); }, { classe: "bouton second" }), bouton("Terminé", () => { fermer(); aller("accueil"); }));
   }
   /* Un vrai appel téléphonique arrive, ou l'application passe derrière : on attend. */

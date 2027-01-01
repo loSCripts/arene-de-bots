@@ -4,7 +4,7 @@ const Recit = (() => {
   const grand = (chiffre, texte, classe = "") => el("div", { class: "carte-chiffre " + classe }, el("strong", {}, chiffre), el("p", {}, texte));
   const citations = (l) => el("ul", { class: "citations" }, [...l].sort((a, b) => b.texte.length - a.texte.length).slice(0, 5).sort((a, b) => a.t - b.t).map((c) => el("li", {}, el("p", {}, c.texte), el("span", {}, N.enLettres(N.jourDe(new Date(c.t)), true)))));
   /* Les cartes d'un récit. Une carte sans contenu n'est jamais montrée. */
-  function cartes(r, titre, texteIA) {
+  function cartes(r, titre) {
     const l = [["", el("div", { class: "carte-titre" }, lanterne(1, "grande"), el("h2", {}, titre), el("p", {}, r.jours ? `${un(r.jours, "jour raconté", "jours racontés")}, ${un(r.appels, "appel")}` : "Rien n'a encore été raconté"))]];
     if (r.appels) l.push(["Nos appels", grand(N.nombreDit(r.appels), `appel${r.appels > 1 ? "s" : ""}, ${un(r.minutes, "minute")} à se parler et ${un(r.reponses, "réponse")} de toi.`)]);
     if (r.taux !== null) l.push(["Tes objectifs", [grand(pct(r.taux), `d'objectifs tenus : ${N.nombreDit(r.fait)} sur ${N.nombreDit(r.prevu)}.${r.meilleurMois ? ` Ton meilleur mois : ${moisDit(r.meilleurMois.mois)}, avec ${pct(r.meilleurMois.taux)}.` : ""}`), el("ul", { class: "barres" }, r.suivi.slice(0, 6).map((o) => el("li", {}, el("span", {}, o.nom), el("i", {}, el("b", { style: `width:${Math.round((o.fait / o.prevu) * 100)}%` })), el("em", {}, pct(o.fait / o.prevu)))))]]);
@@ -13,13 +13,13 @@ const Recit = (() => {
     if (r.argent && (r.depense || r.recu || r.argent.debut !== r.argent.fin)) { const d = r.argent.fin - r.argent.debut; l.push(["Ton argent réel", [grand(N.montant(d, "EUR", true), `Tu es passé de ${N.montant(r.argent.debut)} à ${N.montant(r.argent.fin)}.`, etat(d)), r.categories.length ? el("ul", { class: "barres" }, r.categories.slice(0, 5).map(([c, n]) => el("li", {}, el("span", {}, c), el("i", {}, el("b", { style: `width:${Math.round((n / r.categories[0][1]) * 100)}%` })), el("em", {}, N.montant(n))))) : null]]); }
     if (r.pub) l.push(["Tes sites", grand(N.montant(r.pub, "USD"), "rapportés par Adsterra.")]);
     if (r.projets.finis.length || r.projets.enCours.length) l.push(["Tes projets", el("div", { class: "carte-liste" }, r.projets.finis.length ? [el("h3", {}, "Finis"), el("ul", {}, r.projets.finis.map((p) => el("li", {}, losange(1), p)))] : null, r.projets.enCours.length ? [el("h3", {}, "En cours"), el("ul", {}, r.projets.enCours.map((p) => el("li", {}, losange(0.4), p)))] : null)]);
-    if (r.message.length) l.push(["Tes messages à toi-même", citations(r.message)]); if (texteIA) l.push(["Le regard de l'IA", el("p", { class: "carte-ia" }, texteIA)]);
+    if (r.message.length) l.push(["Tes messages à toi-même", citations(r.message)]);
     l.push(["", el("div", { class: "carte-titre" }, lanterne(1, "grande"), el("h2", {}, "À toi d'écrire la suite"), el("p", {}, "Garde ce qui a marché. Laisse le reste ici."))]);
     return l;
   }
   /* Montre les cartes en plein écran : toucher à droite avance, à gauche recule. */
   function jouer(r, titre, o = {}) {
-    const l = cartes(r, titre, o.ia); let k = 0; const zone = el("div", { class: "recit-carte" }), barre = el("div", { class: "recit-barre", "aria-hidden": "true" }, l.map(() => el("i")));
+    const l = cartes(r, titre); let k = 0; const zone = el("div", { class: "recit-carte" }), barre = el("div", { class: "recit-barre", "aria-hidden": "true" }, l.map(() => el("i")));
     const d = el("dialog", { class: "recit", "aria-label": titre }, gerbe("88%", "17%", 30, 190, (x, y) => (y < -40 || y > 120 || x < -190 ? -1 : 1), 23), barre, el("div", { class: "recit-haut" }, el("span", {}, o.exemple ? "Exemple, avec de fausses données" : titre), rond("croix", "Fermer", () => fermer())), zone, el("button", { type: "button", class: "recit-gauche", "aria-label": "Carte précédente", onclick: () => aller(-1) }), el("button", { type: "button", class: "recit-droite", "aria-label": "Carte suivante", onclick: () => aller(1) }));
     const fermer = () => { d.close(); d.remove(); }; d.fermer = fermer;
     const aller = (n) => { if (k + n >= l.length) return fermer(); k = Math.max(0, k + n); zone.replaceChildren(...[l[k][0] ? el("h2", {}, l[k][0]) : null, l[k][1]].flat().filter(Boolean)); zone.classList.remove("entre"); void zone.offsetWidth; zone.classList.add("entre"); [...barre.children].forEach((b, i) => b.classList.toggle("vu", i <= k)); };

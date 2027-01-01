@@ -159,7 +159,7 @@
   const jourVide = () => ({ faits: {}, notes: [], mesures: {}, appels: [] });
   function neuf(t = horloge.maintenant()) {
     return { v: 1, prenom: "", cree: jourDe(t), pret: false, objectifs: [], projets: [], programmes: [], jours: {}, comptes: [{ id: "especes", nom: "Chez moi", genre: "especes", solde: 0 }, { id: "banque", nom: "Banque", genre: "banque", solde: 0 }],
-      mouvements: [], releves: {}, rappels: [], capsule: [], ouvertes: [], demandes: [], file: [], boites: {}, adsterra: { base: 0, depuis: null, deja: 0 }, ia: { reprise: 0 }, bilansIA: {},
+      mouvements: [], releves: {}, rappels: [], capsule: [], ouvertes: [], demandes: [], file: [], boites: {}, adsterra: { base: 0, depuis: null, deja: 0 }, ia: { reprise: 0 },
       reglages: { voix: "", vitesse: 1, sonnerie: "fanal", force: false, vibrer: true, rappels: 2, ecoute: true } };
   }
   /* Accepte une ancienne sauvegarde ou un fichier abîmé : ce qui manque est remis à neuf, ce qui est là est gardé. */
@@ -168,9 +168,13 @@
     if (!x || typeof x !== "object") return n;
     for (const k in n) if (x[k] === undefined || x[k] === null || Array.isArray(n[k]) !== Array.isArray(x[k]) || typeof n[k] !== typeof x[k]) x[k] = n[k];
     x.reglages = { ...n.reglages, ...x.reglages };
-    for (const j in x.jours) x.jours[j] = { ...jourVide(), ...x.jours[j] };
+    for (const j in x.jours) { x.jours[j] = { ...jourVide(), ...x.jours[j] }; delete x.jours[j].resume; }
+    /* L'IA ne lit plus tes journées : ce qui les lui envoyait s'en va des anciennes données. */
+    delete x.bilansIA; x.file = x.file.filter((m) => m?.genre === "discussion"); for (const p of [...x.programmes, ...x.projets]) if (Array.isArray(p?.blocs)) p.blocs = sansJournee(p.blocs);
     return x;
   }
+  const SUJET_IA = "ce qui me bloque, et ce que je pourrais améliorer";
+  const sansJournee = (l) => l.filter((b) => b?.t !== "ia_resume").map((b) => { if (b?.t === "ia" && b.sujet === "ma journée : ce qui a marché, mes problèmes, mes idées") b.sujet = SUJET_IA; for (const k in b) if (Array.isArray(b[k]) && b[k].some((y) => y?.t)) b[k] = sansJournee(b[k]); return b; });
   const jour = (S, j = jourDe()) => (S.jours[j] ||= jourVide());
 
   // ---------- Objectifs ----------
@@ -266,5 +270,5 @@
   }
 
   racine.Noyau = { horloge, JOURS, MOIS, TOUS, CATEGORIES, cle, jourDe, lire, decaler, semaine, ecartJours, enLettres, quandJour, heureDite, prochain, id, simple, mots, majuscule, nettoyer, nombreDit, montant, montantDit, nombres, nombre, ouiNon, controle, categorie, somme, heureDans, commande,
-    neuf, reparer, jour, actifs, prevus, reponse, estFait, questionDe, serie, bilanJour, trouver, coursDe, enEuros, faucet, revenus, adsterra, valeur, comptes, total, relever, veille, bouger, annulerMouvement, depenses, parCategorie, ACTIONS, appliquer, anneeCapsule, ouverture, recit };
+    SUJET_IA, neuf, reparer, jour, actifs, prevus, reponse, estFait, questionDe, serie, bilanJour, trouver, coursDe, enEuros, faucet, revenus, adsterra, valeur, comptes, total, relever, veille, bouger, annulerMouvement, depenses, parCategorie, ACTIONS, appliquer, anneeCapsule, ouverture, recit };
 })(globalThis);
